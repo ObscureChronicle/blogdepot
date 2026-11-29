@@ -27,7 +27,6 @@ const CATEGORY_TAG_SLUGS = {
     关卡: 'stage',
     技能: 'skill',
     军略: 'art-of-war',
-    列表: 'list',
     人物: 'biography',
     事典: 'encyclopedia',
     特性: 'trait',

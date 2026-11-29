@@ -6,7 +6,7 @@ import { getStaticPaths as getBlogPostPaths } from '../../src/pages/blog/[id].as
 import { getStaticPaths as getBlogCategoryPaths } from '../../src/pages/blog/category/[category]/[...page].astro';
 import { getStaticPaths as getBlogYearPaths } from '../../src/pages/blog/year/[year]/[...page].astro';
 import { getStaticPaths as getProjectPaths } from '../../src/pages/projects/[...id].astro';
-import { getProjectCategory } from '../../src/utils/neighbor-utils.ts';
+import { getProjectCategory, isOverviewProject, sortProjectsOverviewFirst } from '../../src/utils/neighbor-utils.ts';
 import { sortItemsByDateDesc } from '../../src/utils/data-utils.ts';
 import { sortPostsByTitlePinyin } from '../../src/utils/sort-by-pinyin.ts';
 
@@ -136,6 +136,26 @@ describe('tags/[id]/[...page].astro getStaticPaths', () => {
         expect(posts.map((p: any) => p.id)).toEqual(expectedOrder);
     });
 
+    it('pins overviews of a category tag ("equipment") on page 1 only and keeps them out of the paginated list', async () => {
+        const result = await getTagsPaths({ paginate: fakePaginate } as any);
+        const equipmentPages = (result as any[]).filter((r) => r.params.id === 'equipment');
+
+        const overviews = equipmentPages[0].props.overviews;
+        expect(overviews.length).toBeGreaterThan(0);
+        expect(overviews.every((p: any) => isOverviewProject(p))).toBe(true);
+        const listed = equipmentPages.flatMap((r) => r.props.page.data);
+        expect(listed.some((p: any) => isOverviewProject(p))).toBe(false);
+    });
+
+    it('does not pin overviews on a pinyin index tag ("wiki-b")', async () => {
+        const result = await getTagsPaths({ paginate: fakePaginate } as any);
+        const wikiBPages = (result as any[]).filter((r) => r.params.id === 'wiki-b');
+
+        expect(wikiBPages[0].props.overviews).toEqual([]);
+        // 兵种总览（00_total）打了 wiki-b，仍按拼音留在列表里
+        expect(wikiBPages.flatMap((r) => r.props.page.data).some((p: any) => isOverviewProject(p))).toBe(true);
+    });
+
     it('sorts a large projects tag ("biography") by pinyin BEFORE pagination, so order is continuous across page boundaries', async () => {
         const result = await getTagsPaths({ paginate: fakePaginate } as any);
         const bioPages = (result as any[]).filter((r) => r.params.id === 'biography').sort((a, b) => a.props.page.currentPage - b.props.page.currentPage);
@@ -194,14 +214,16 @@ describe('projects/[...id].astro getStaticPaths', () => {
         }
     });
 
-    it('chains each category in pinyin order: prev is earlier, next is later', async () => {
+    it('chains each category with the overview first, then pinyin order: prev is earlier, next is later', async () => {
         const projects = await getCollection('projects');
         const result = (await getProjectPaths()) as any[];
         const byId = new Map(result.map((r) => [r.params.id, r.props]));
 
-        const bios = sortPostsByTitlePinyin(projects.filter((p) => getProjectCategory(p) === 'biography'));
+        const bios = sortProjectsOverviewFirst(projects.filter((p) => getProjectCategory(p) === 'biography'));
         // 这个分类足够大，才能真正检验整条链
         expect(bios.length).toBeGreaterThan(100);
+        // 人物分类的总览（总人物属性表）排在链首
+        expect(isOverviewProject(bios[0])).toBe(true);
         expect(byId.get(bios[0].id).prevProject).toBeNull();
         expect(byId.get(bios.at(-1)!.id).nextProject).toBeNull();
         for (let i = 0; i < bios.length - 1; i++) {
