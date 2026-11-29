@@ -1,18 +1,20 @@
 ---
-title: 地域特性
+title: 特性
 tags:
   - list
-  - wiki-d
+  - wiki-t
 
 ---
 
 import TraitOwnersTable from "../../../components/Table_TraitOwners.astro";
 
-不同于军略，特性提供被动的能力加成，分为<a href='../00_regional/'>地域特性</a>与<a href='../00_personal/'>个人特性</a>。
+不同于军略，特性提供被动的能力加成，分为<a href='#regional'>地域特性</a>与<a href='#personal'>个人特性</a>。
+
+<h2 id='regional' class='section-title scroll-mt-28'>地域特性</h2>
 
 地域特性每人皆有且仅有一个，大体依据此人籍贯或生长环境决定，并可大体分为汉文化与少数民族文化两大类别。
 
-<h2 class='edition-title edition-title--base'>本传</h2>
+<h3 class='edition-title edition-title--base'>本传</h3>
 
 在《后汉稽异录》中，汉文化地域特性提供在特定地形的额外伤害系数，少数民族文化地域特性则提供特定兵种的额外伤害系数。
 
@@ -45,7 +47,7 @@ import TraitOwnersTable from "../../../components/Table_TraitOwners.astro";
 
 <img src='/image/Region_Base.png' />
 
-<h2 class='edition-title edition-title--dlc'>星命诀</h2>
+<h3 class='edition-title edition-title--dlc'>星命诀</h3>
 
 在《后汉稽异录外传：星命诀》中，汉文化所属地域特性提供对特定兵种的额外伤害减免，而北部边境汉文化所属地域特性额外提供担任「胡译」之选择；少数民族文化地域特性则提供特定兵种的额外伤害系数。
 
@@ -86,8 +88,44 @@ import TraitOwnersTable from "../../../components/Table_TraitOwners.astro";
 
 <img src='/image/Region_DLC.png' />
 
-<h2 class='section-title'>总地域特性表</h2>
+<h3 class='section-title'>总地域特性表</h3>
 
 本表用于给玩家提供一个总地域特性表及拥有者。如有DLC版本，对应特性拆分为两行。
 
 <TraitOwnersTable mode="regional" />
+
+<h2 id='personal' class='section-title scroll-mt-28'>个人特性</h2>
+
+个人特性上限至多为四个，除非含有某些特殊个人特性，否则敌军一旦拥有个人特性，将视为将领而失去高难度下的数值成长。
+
+<h3 class='edition-title edition-title--base'>本传</h3>
+
+在《后汉稽异录》中，个人特性分为：
+
+顶级专属个人特性
+
+专属个人特性
+
+一般个人特性
+
+负面个人特性
+
+<h3 class='edition-title edition-title--dlc'>星命诀</h3>
+
+在《后汉稽异录外传：星命诀》中，增添了大部分负面特性，且《后汉稽异录》的一般特性中大部分具有负面效果，即双刃剑个人特性。个人特性分为：
+
+顶级专属个人特性
+
+专属个人特性
+
+一般个人特性（双刃剑个人特性）
+
+负面个人特性
+
+大部分人物的个人特性大幅增多，且有许多为双刃剑效果/负面个人特性。
+
+<h3 class='section-title'>总特质表</h3>
+
+本表用于给玩家提供一个总特质表及拥有者。如有DLC版本，对应特质拆分为两行。
+
+<TraitOwnersTable mode="personal" />

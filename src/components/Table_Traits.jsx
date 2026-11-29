@@ -11,8 +11,8 @@ export default function FiveStringTable({ data = [], traitLevels = {} }) {
     const rowTitles = ['地域', '个人', '个人', '个人', '个人'];
 
     // 添加地域特质的链接
-    const regionTraitLink = '/projects/trait/00_regional/';
-    const personalTraitLink = '/projects/trait/00_personal/';
+    const regionTraitLink = '/projects/trait/00_trait/#regional';
+    const personalTraitLink = '/projects/trait/00_trait/#personal';
 
     // 获取特质颜色：强化别名（带 *）用 TRAIT_MAP 登记的配色，其余按词条 level 派生；普通特质沿用正文颜色
     const getTraitColor = (trait) => {
