@@ -136,12 +136,15 @@ describe('tags/[id]/[...page].astro getStaticPaths', () => {
         expect(posts.map((p: any) => p.id)).toEqual(expectedOrder);
     });
 
-    it('pins overviews of a category tag ("equipment") on page 1 only and keeps them out of the paginated list', async () => {
+    it('pins overviews of a category tag ("equipment") on every page and keeps them out of the paginated list', async () => {
         const result = await getTagsPaths({ paginate: fakePaginate } as any);
         const equipmentPages = (result as any[]).filter((r) => r.params.id === 'equipment');
 
+        // 分页有多页时才能检验「每一页都带总览」
+        expect(equipmentPages.length).toBeGreaterThan(1);
         const overviews = equipmentPages[0].props.overviews;
         expect(overviews.length).toBeGreaterThan(0);
+        expect(equipmentPages.every((r) => r.props.overviews === overviews)).toBe(true);
         expect(overviews.every((p: any) => isOverviewProject(p))).toBe(true);
         const listed = equipmentPages.flatMap((r) => r.props.page.data);
         expect(listed.some((p: any) => isOverviewProject(p))).toBe(false);

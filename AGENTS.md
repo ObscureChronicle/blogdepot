@@ -43,7 +43,7 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 - 附诗的本地化文本写在词条自身，每首附诗各带一组 `hant` / `ja` / `en`（`Layout_Equipments.astro` 不渲染它）：单首附诗用 `baseLocalization` / `dlcLocalization`，与 `baseDescription` / `dlcDescription` 一一对应；多首附诗写在 `baseVariants` / `dlcVariants` 每个形态的 `localization` 里。配饰类型页的「附诗一览」表（`Table_TreasurePoems.astro`）在构建时扫描写了本地化的词条自动生成，每首附诗单独成行、本地化跟行不跟词条，缺省语言显示「—」。不要再使用顶层 `poemLocalization` 或维护 `src/data/treasure-poems.ts` 集中清单，`check:content` 会报错。
 - frontmatter 只需要 `title` 和 `tags`（百科词条没有发布日期、摘要；`isFeatured`、`publishDate`、`excerpt` 已从 schema 删除，写了会被 `check:content` 提示为多余字段）。
 - tags 约定：一个分类标签（如 `biography`）+ 一个 `wiki-<拼音首字母>` 标签。`src/pages/projects/[...id].astro` 用"第一个非 `wiki-` 标签"分组，组内按标题拼音（`pinyin-pro`，`src/utils/sort-by-pinyin.ts`）排序，生成上一篇/下一篇。
-- 分类总览页（如兵种、特性、总人物属性表）同样只打所属分类标签，不再有「列表」标签。总览按文件名识别：`00_` 开头或 `-type` 结尾（`isOverviewPage`），新建总览要按此命名。总览在分类标签页第 1 页顶部置顶、在上一篇/下一篇中排在组首（`sortProjectsOverviewFirst`，`src/utils/neighbor-utils.ts`），也不参与名称 → 链接映射。
+- 分类总览页（如兵种、特性、总人物属性表）同样只打所属分类标签，不再有「列表」标签。总览按文件名识别：`00_` 开头或 `-type` 结尾（`isOverviewPage`），新建总览要按此命名。总览常驻在分类标签页每一页的顶部、在上一篇/下一篇中排在组首（`sortProjectsOverviewFirst`，`src/utils/neighbor-utils.ts`），也不参与名称 → 链接映射。
 - 标签显示名与 slug 的映射在 `src/utils/data-utils.ts` 的 `TAG_SLUG_MAP`；未登记的标签会被 `check:content` 报 warning。新增分类标签时要同步这里。
 - 重名词条（如人物「陈到」与同名特殊护卫）：在 `disambiguation/` 下建同名消歧义页（tags 为 `disambiguation` + `wiki-<首字母>`），正文链接到各个词条；被消歧义的原词条去掉 `wiki-` 音序标签，只保留分类标签，音序索引里只列消歧义页。`check:content` 会对缺消歧义页、原词条残留音序标签报 warning。
 

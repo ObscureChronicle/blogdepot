@@ -29,7 +29,7 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
         // 在分页之前排序，确保每一页内部顺序连续，而不是分页后再零散地重排当页内容。
         const sortedPosts = filteredPosts[0]?.collection === 'projects' ? sortPostsByTitlePinyin(filteredPosts) : filteredPosts;
 
-        // 分类标签的总览页（规则见 isOverviewProject）从列表里挑出来，只在第 1 页顶部置顶显示；
+        // 分类标签的总览页（规则见 isOverviewProject）从列表里挑出来，在每一页顶部常驻显示；
         // 音序标签（wiki-X）照常按拼音混排，不置顶。
         const overviews = isPinyinIndexTag(tag.id)
             ? []
@@ -63,7 +63,7 @@ const projectPosts = page.data.filter((item): item is CollectionEntry<'projects'
 >
     <h1 class="mb-12 text-2xl leading-tight font-serif font-semibold sm:mb-16 sm:text-4xl">{tag.name}</h1>
     {
-        overviews.length > 0 && page.currentPage === 1 && (
+        overviews.length > 0 && (
             <section class="overview-block mb-10 sm:mb-12" aria-labelledby="overview-label">
                 <p id="overview-label" class="mb-4 text-sm leading-normal">
                     总览
