@@ -1,6 +1,8 @@
 // 详情页「上一篇 / 下一篇」相关的纯函数。不导入 astro:content 运行时，
 // 因此可以直接用 node:test 测试。
 import { isPinyinIndexTag, SLUG_TAG_MAP } from './data-utils.ts';
+import { sortPostsByTitlePinyin } from './sort-by-pinyin.ts';
+import { isOverviewPage } from './wiki-link-parser.ts';
 
 export type WithNeighbors<T> = { item: T; prev: T | null; next: T | null };
 
@@ -33,6 +35,20 @@ export function getProjectCategory(entry: { id: string; data: { tags: string[] }
 /** 词条分类的中文显示名（与 /tags/ 页一致，如 'biography' → '人物'）；分类标签未登记时返回 null */
 export function getProjectCategoryName(entry: { id: string; data: { tags: string[] } }): string | null {
     return SLUG_TAG_MAP[getProjectCategory(entry)] ?? null;
+}
+
+/** 词条是不是分类的总览页：按 id 的最后一段（文件名）判断，规则见 isOverviewPage */
+export function isOverviewProject(entry: { id: string }): boolean {
+    return isOverviewPage(entry.id.split('/').pop() ?? '');
+}
+
+/**
+ * 分类内的词条顺序：总览页排在最前，其余按标题拼音；总览有多篇时彼此也按拼音。
+ * 分类标签页的列表和词条页的上一篇 / 下一篇共用，保证两处顺序一致。
+ */
+export function sortProjectsOverviewFirst<T extends { id: string; data: { title?: string } }>(entries: T[]): T[] {
+    const sorted = sortPostsByTitlePinyin(entries);
+    return [...sorted.filter(isOverviewProject), ...sorted.filter((entry) => !isOverviewProject(entry))];
 }
 
 /**

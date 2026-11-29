@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatProjectTitle, getProjectCategory, getProjectCategoryName, groupBy, pickFeaturedProjects, withNeighbors } from '../src/utils/neighbor-utils.ts';
+import {
+    formatProjectTitle,
+    getProjectCategory,
+    getProjectCategoryName,
+    groupBy,
+    isOverviewProject,
+    pickFeaturedProjects,
+    sortProjectsOverviewFirst,
+    withNeighbors
+} from '../src/utils/neighbor-utils.ts';
+import { projectEntry } from './helpers/fixtures.ts';
 
 test('withNeighbors: first item has no prev, last item has no next', () => {
     const result = withNeighbors(['a', 'b', 'c']);
@@ -67,4 +77,46 @@ test('pickFeaturedProjects: throws and names every missing id', () => {
 
 test('pickFeaturedProjects: an empty list returns an empty array', () => {
     assert.deepEqual(pickFeaturedProjects([], [{ id: 'bio/a' }]), []);
+});
+
+test('isOverviewProject: judges by the last segment of the id', () => {
+    assert.equal(isOverviewProject({ id: 'class/00_total' }), true);
+    assert.equal(isOverviewProject({ id: 'equipment/00_equipment-type' }), true);
+    assert.equal(isOverviewProject({ id: 'class/bubing' }), false);
+    // 目录名带 00_ 不算，只看文件名
+    assert.equal(isOverviewProject({ id: '00_dir/bubing' }), false);
+});
+
+test('sortProjectsOverviewFirst: the overview comes first, the rest stay in pinyin order', () => {
+    const entries = [
+        projectEntry('class/qibing', { title: '骑兵' }),
+        projectEntry('class/00_total', { title: '兵种' }),
+        projectEntry('class/bubing', { title: '步兵' })
+    ];
+    assert.deepEqual(
+        sortProjectsOverviewFirst(entries).map((e) => e.id),
+        ['class/00_total', 'class/bubing', 'class/qibing']
+    );
+});
+
+test('sortProjectsOverviewFirst: several overviews are sorted by pinyin among themselves', () => {
+    const entries = [
+        projectEntry('treasure/anzhu', { title: '暗珠' }),
+        projectEntry('treasure/00_treasure-type', { title: '配饰' }),
+        projectEntry('treasure/00_item-type', { title: '宝物' })
+    ];
+    assert.deepEqual(
+        sortProjectsOverviewFirst(entries).map((e) => e.id),
+        ['treasure/00_item-type', 'treasure/00_treasure-type', 'treasure/anzhu']
+    );
+});
+
+test('sortProjectsOverviewFirst: without an overview it equals plain pinyin order and does not mutate input', () => {
+    const entries = [projectEntry('stage/b', { title: '霸府' }), projectEntry('stage/a', { title: '阿贵' })];
+    const original = [...entries];
+    assert.deepEqual(
+        sortProjectsOverviewFirst(entries).map((e) => e.id),
+        ['stage/a', 'stage/b']
+    );
+    assert.deepEqual(entries, original);
 });
