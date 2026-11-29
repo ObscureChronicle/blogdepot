@@ -1,6 +1,8 @@
 ---
 // 词条页章节目录。h2 一部分来自布局组件，一部分直接写在 MDX 里，构建时拿不到统一的标题列表，
-// 所以服务端只输出空壳，由脚本读取正文里的 h2 生成目录、并给 h2 写上锚点 id。
+// 所以服务端只输出空壳，由脚本读取正文里的标题生成目录、并给标题写上锚点 id。
+// 收集的标题：带版本 / 分区标题类的 h2、h3（如特性、状态总览的小节），以及带 data-toc-title 的元素
+// （如兵种总览的兵种树卡片，以属性值作为目录文字）；后两者是三级条目，挂在前面最近的 h2 下。
 // 同一份目录渲染到三处：
 // - 标题下方的目录（宽屏有侧栏时隐藏）；
 // - 宽屏（≥1280px）正文右侧的固定侧栏，高亮当前章节；
@@ -32,14 +34,15 @@
 <script>
     import { buildToc, type TocEntry } from '../utils/entry-toc';
 
-    // 章节少于这个数时页面本身不长，不显示目录
+    // 章节（含三级条目）少于这个数时页面本身不长，不显示目录
     const MIN_HEADINGS = 4;
+    const HEADING_SELECTOR = 'article .wiki :is(h2, h3):is(.section-title, .edition-title, .edition-frame), article .wiki [data-toc-title]';
     const DESKTOP = '(min-width: 640px)';
     // 与「回到顶部」按钮同一个出现时机
     const FAB_SCROLL_Y = 300;
 
     // 当前页面的状态；ClientRouter 换页后由 init 重新填写
-    let headings: HTMLHeadingElement[] = [];
+    let headings: HTMLElement[] = [];
     let navHeight = 0;
     let activeId: string | null = null;
 
@@ -77,7 +80,7 @@
 
     // 当前章节：顶部已经越过吸顶导航下沿的最后一个标题
     function updateActive() {
-        let current: HTMLHeadingElement | undefined;
+        let current: HTMLElement | undefined;
         for (const h of headings) {
             if (h.getBoundingClientRect().top - navHeight - 16 <= 0) current = h;
             else break;
@@ -121,11 +124,16 @@
         const side = document.querySelector<HTMLElement>('[data-entry-toc-side]');
         if (!toc || !side) return;
 
-        const found = [...document.querySelectorAll<HTMLHeadingElement>('article .wiki h2:is(.section-title, .edition-title, .edition-frame)')];
+        const found = [...document.querySelectorAll<HTMLElement>(HEADING_SELECTOR)];
         if (found.length < MIN_HEADINGS) return;
 
         const { items, ids } = buildToc(
-            found.map((h) => ({ text: h.textContent ?? '', kind: h.matches('.edition-frame, .edition-title') ? 'group' : 'section', id: h.id || undefined }))
+            found.map((h) => ({
+                text: h.dataset.tocTitle ?? h.textContent ?? '',
+                kind: h.matches('.edition-frame, .edition-title') ? 'group' : 'section',
+                id: h.id || undefined,
+                level: h.tagName === 'H2' ? 2 : 3
+            }))
         );
         found.forEach((h, i) => (h.id = ids[i]));
         headings = found;

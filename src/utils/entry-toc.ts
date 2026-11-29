@@ -1,4 +1,4 @@
-// 词条页章节目录：由页面上的 h2 生成目录树与锚点 id。
+// 词条页章节目录：由页面上的 h2、h3（及带 data-toc-title 的元素）生成目录树与锚点 id。
 // 只做纯数据处理，读写 DOM 在 EntryToc.astro 的脚本里。
 
 export type TocHeading = {
@@ -7,6 +7,8 @@ export type TocHeading = {
     kind: 'group' | 'section';
     /** 标题上已有的 id，有就沿用 */
     id?: string;
+    /** 标题级别：2 = h2（默认）；3 = h3 或带 data-toc-title 的元素，挂在前面最近的 h2 条目下 */
+    level?: 2 | 3;
 };
 
 export type TocEntry = {
@@ -32,6 +34,8 @@ const toSlug = (text: string) =>
  * 把按页面顺序排列的标题整理成目录。
  * 版本标题之后的章节都归到该版本下面，id 加版本前缀（如「星命诀-说明」），
  * 这样不同版本里同名的小节也有各自的锚点；仍然重名时追加 -2、-3。
+ * 三级条目（level 3）不参与上面的版本分组，一律挂在前面最近的 h2 条目下，
+ * id 加该条目的前缀（如「地域特性-本传」）；前面没有 h2 时放在最外层。
  */
 export function buildToc(headings: TocHeading[]): Toc {
     const used = new Set<string>();
@@ -48,13 +52,23 @@ export function buildToc(headings: TocHeading[]): Toc {
     const items: TocEntry[] = [];
     const ids: string[] = [];
     let group: TocEntry | null = null;
+    let lastH2: TocEntry | null = null;
 
     for (const heading of headings) {
         const text = heading.text.replace(/\s+/g, ' ').trim();
+
+        if (heading.level === 3) {
+            const id = heading.id ?? unique((lastH2 ? `${toSlug(lastH2.text)}-` : '') + toSlug(text));
+            ids.push(id);
+            (lastH2 ? lastH2.children : items).push({ id, text, children: [] });
+            continue;
+        }
+
         const prefix = heading.kind === 'section' && group ? `${toSlug(group.text)}-` : '';
         const id = heading.id ?? unique(prefix + toSlug(text));
         const entry: TocEntry = { id, text, children: [] };
         ids.push(id);
+        lastH2 = entry;
 
         if (heading.kind === 'group') {
             group = entry;

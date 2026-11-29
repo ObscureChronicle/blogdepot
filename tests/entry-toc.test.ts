@@ -48,3 +48,52 @@ test('buildToc: existing ids are kept and generated ids avoid them', () => {
 test('buildToc: heading with no usable characters still gets an id', () => {
     assert.deepEqual(buildToc([section('——'), section('？')]).ids, ['section', 'section-2']);
 });
+
+const sub = (text: string, kind: TocHeading['kind'] = 'section', id?: string): TocHeading => ({ text, kind, id, level: 3 });
+
+test('buildToc: level-3 headings nest under the nearest h2 and take its name as prefix', () => {
+    // 特性总览：h2 分区下面是 h3 的版本标题与总表
+    const toc = buildToc([section('地域特性'), sub('本传', 'group'), sub('星命诀', 'group'), section('个人特性'), sub('本传', 'group')]);
+    assert.deepEqual(toc.ids, ['地域特性', '地域特性-本传', '地域特性-星命诀', '个人特性', '个人特性-本传']);
+    assert.deepEqual(
+        toc.items.map((e) => [e.text, e.children.map((c) => c.text)]),
+        [
+            ['地域特性', ['本传', '星命诀']],
+            ['个人特性', ['本传']]
+        ]
+    );
+});
+
+test('buildToc: a level-3 group does not start a version group for the following h2', () => {
+    const toc = buildToc([section('地域特性'), sub('本传', 'group'), section('个人特性')]);
+    assert.deepEqual(
+        toc.items.map((e) => e.text),
+        ['地域特性', '个人特性']
+    );
+});
+
+test('buildToc: level-3 headings under an h2 group, keeping existing ids', () => {
+    // 兵种总览：本传下面是带 id 的兵种树卡片
+    const toc = buildToc([group('本传'), sub('刀兵', 'section', 'ctree-刀兵'), sub('矛兵', 'section', 'ctree-矛兵'), group('星命诀')]);
+    assert.deepEqual(toc.ids, ['本传', 'ctree-刀兵', 'ctree-矛兵', '星命诀']);
+    assert.deepEqual(
+        toc.items[0].children.map((c) => c.id),
+        ['ctree-刀兵', 'ctree-矛兵']
+    );
+});
+
+test('buildToc: same-named level-3 headings under different h2 groups get distinct ids', () => {
+    const toc = buildToc([group('本传'), sub('有利状态'), group('星命诀'), sub('有利状态')]);
+    assert.deepEqual(toc.ids, ['本传', '本传-有利状态', '星命诀', '星命诀-有利状态']);
+});
+
+test('buildToc: a level-3 heading before any h2 stays at the top level', () => {
+    const toc = buildToc([sub('导言'), section('能力')]);
+    assert.deepEqual(
+        toc.items.map((e) => [e.text, e.children.length]),
+        [
+            ['导言', 0],
+            ['能力', 0]
+        ]
+    );
+});

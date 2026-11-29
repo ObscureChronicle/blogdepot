@@ -100,7 +100,8 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
             layouts.map(({ width, height, nodes, edges, markerId }, i) => (
                 <div
                     id={showJumpBar ? cardId(cards[i]) : undefined}
-                    class="min-w-0 scroll-mt-28 rounded-md border border-neutral-200 p-2 dark:border-neutral-700"
+                    data-toc-title={showJumpBar ? cards[i].root : undefined}
+                    class="min-w-0 rounded-md border border-neutral-200 p-2 dark:border-neutral-700"
                     data-ctree-scope
                 >
                     <div class="overflow-x-auto">
