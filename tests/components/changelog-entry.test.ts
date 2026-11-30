@@ -48,6 +48,13 @@ describe('ChangelogEntry.astro', () => {
         expect(await render({ initiallyOpen: true })).toMatch(/<details[^>]*\bopen\b/);
     });
 
+    it('renders the subtitle above the version when provided', async () => {
+        const html = await render({ version: 'E0.92', subtitle: 'Steam Ver.' });
+        expect(html).toMatch(
+            /<span class="changelog-entry__version"><span class="changelog-entry__subtitle">Steam Ver\.<\/span>E0\.92<\/span>/
+        );
+    });
+
     it('matches the snapshot', async () => {
         expect(stripDevAttrs(await render())).toMatchSnapshot();
     });

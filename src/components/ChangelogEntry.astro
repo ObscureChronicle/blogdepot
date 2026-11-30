@@ -4,9 +4,9 @@
 // 所以这里在节点上写好 data-* 供脚本读取。
 import { changelogTagClass, countChangelogCategories, parseChangelogItems } from '../utils/changelog-parser';
 
-type Props = { version: string; date: string; items: string[]; initiallyOpen?: boolean };
+type Props = { version: string; subtitle?: string; date: string; items: string[]; initiallyOpen?: boolean };
 
-const { version, date, items, initiallyOpen = false } = Astro.props;
+const { version, subtitle, date, items, initiallyOpen = false } = Astro.props;
 const lines = parseChangelogItems(items);
 const counts = countChangelogCategories(lines);
 const total = lines.filter((line) => line.kind === 'item').length;
@@ -14,7 +14,10 @@ const total = lines.filter((line) => line.kind === 'item').length;
 
 <details class="changelog-entry not-prose" id={version} data-changelog-entry data-year={date.slice(0, 4)} open={initiallyOpen}>
     <summary class="changelog-entry__summary">
-        <span class="changelog-entry__version">{version}</span>
+        <span class="changelog-entry__version">
+            {subtitle && <span class="changelog-entry__subtitle">{subtitle}</span>}
+            {version}
+        </span>
         <time class="changelog-entry__date" datetime={date.replaceAll('/', '-')}>{date}</time>
         <span class="changelog-entry__meta" data-changelog-meta>
             <span class="changelog-entry__total">{total} 项</span>
@@ -109,8 +112,19 @@ const total = lines.filter((line) => line.kind === 'item').length;
         outline-offset: 2px;
     }
     .changelog-entry__version {
+        position: relative;
         font-size: 1.125rem;
         font-weight: 600;
+    }
+    .changelog-entry__subtitle {
+        position: absolute;
+        left: 0;
+        bottom: 100%;
+        color: color-mix(in srgb, var(--text-main) 62%, transparent);
+        font-size: 0.75rem;
+        font-weight: 400;
+        line-height: 1;
+        white-space: nowrap;
     }
     .changelog-entry__date,
     .changelog-entry__total {
