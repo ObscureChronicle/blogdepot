@@ -18,7 +18,7 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -28,7 +28,7 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`\text{冷静}_{u}`} /> | 单位 <Katex math={String.raw`u`} /> 的冷静 |
 | <Katex math={String.raw`C_{w}`} /> | 武器必杀 |
 
-## 1. 基础值
+<h3 class='section-title section-title--sub section-title--base'>1. 基础值</h3>
 
 武勇型 / 统御型：
 
@@ -38,7 +38,7 @@ import Katex from '../../../components/Katex.astro';
 
 <Katex block math={String.raw`B_{0}=\frac{\text{武勇}_{u}}{2.3}+\text{气运}_{u}+C_{w}`} />
 
-## 2. 胆识与冷静修正
+<h3 class='section-title section-title--sub section-title--base'>2. 胆识与冷静修正</h3>
 
 <Katex block math={String.raw`\boxed{\text{爆发}_{u}=\left\lfloor B_{0}\cdot\left(1+0.02\left(\text{胆识}_{u}-\frac{\text{冷静}_{u}}{1.8}\right)\right)\right\rfloor}`} />
 
@@ -54,7 +54,7 @@ import Katex from '../../../components/Katex.astro';
 
 红色部分为与本传不同之处。
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--dlc'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -65,16 +65,16 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`C_{w}`} /> | 武器必杀 |
 | <Katex math={String.raw`L`} /> | 运势加值 |
 
-## 0. 运势加值
+<h3 class='section-title section-title--sub section-title--dlc'>0. 运势加值</h3>
 
 <Katex block math={String.raw`\htmlClass{dlc-diff}{L=\left\lfloor\sqrt{\text{运势}_{u}}\right\rfloor}`} />
 
-## 1. 基础值
+<h3 class='section-title section-title--sub section-title--dlc'>1. 基础值</h3>
 
 星命诀不再区分智略型与其他类型，运势也不再直接计入基础值。
 
 <Katex block math={String.raw`B_{0}=\htmlClass{dlc-diff}{\text{武勇}_{u}\cdot1.2}+C_{w}`} />
 
-## 2. 胆识与冷静修正
+<h3 class='section-title section-title--sub section-title--dlc'>2. 胆识与冷静修正</h3>
 
 <Katex block math={String.raw`\boxed{\text{爆发}_{u}=\left\lfloor B_{0}\cdot\left(1+0.02\left(\text{胆识}_{u}-\frac{\text{冷静}_{u}}{1.8}\right)\right)\right\rfloor\htmlClass{dlc-diff}{+L}}`} />

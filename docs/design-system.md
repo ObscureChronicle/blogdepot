@@ -223,12 +223,14 @@
 
 ## 6. 组件模式
 
-### 6.1 标题（两级，都只用语义类）
+### 6.1 标题（使用语义类）
 
 | 层级     | 类名 / 组件                                                                       | 外观                                |
 | -------- | --------------------------------------------------------------------------------- | ----------------------------------- |
 | 版本标题 | `.edition-title .edition-title--{base,dlc,collab}`；`<SectionTitle edition="…">`  | 版本底色 + 版本框线，`inline-block` |
 | 分区标题 | `.section-title [.section-title--{base,dlc,collab}]`；`<SectionTitle [tone="…"]>` | 无底色，下方整行文武线              |
+| 公式小节 | h3 `.section-title.section-title--sub`                                             | 较轻单线，用于公式分区内的步骤标题   |
+| 公式细目 | h4 `.section-title.section-title--detail`                                          | 正文级标题，用于步骤下的细分标题     |
 
 不要在标题上另写 Tailwind 的字号、字重、颜色（`check:content` 会拦截一部分违规写法）。
 

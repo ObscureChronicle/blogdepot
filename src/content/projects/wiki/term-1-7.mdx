@@ -20,7 +20,7 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -31,7 +31,7 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`c_{a}`} /> | 弓骑兵近距必杀加成系数 |
 | <Katex math={String.raw`D`} /> | 必杀前的伤害 |
 
-## 1. 必杀率
+<h3 class='section-title section-title--sub section-title--base'>1. 必杀率</h3>
 
 弓骑兵距离敌军愈近，必杀率愈高：
 
@@ -39,7 +39,7 @@ import Katex from '../../../components/Katex.astro';
 
 <Katex block math={String.raw`\boxed{\text{必杀率}=\min\left(\max\left(\text{爆发}_{\text{攻}}-\text{巧变}_{\text{守}}+A,\;0\right),\;100\right)}`} />
 
-## 2. 必杀倍率
+<h3 class='section-title section-title--sub section-title--base'>2. 必杀倍率</h3>
 
 <Katex block math={String.raw`C=\begin{cases} 1.2+\dfrac{\max\left(\text{武勇}_{\text{攻}}-60,\;0\right)}{200}, & \text{守方无「矫然」} \\[8pt] 0.8+\dfrac{\max\left(\text{武勇}_{\text{攻}}-60,\;0\right)}{200}, & \text{守方有「矫然」} \end{cases}`} />
 

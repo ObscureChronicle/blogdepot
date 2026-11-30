@@ -18,18 +18,18 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
 | <Katex math={String.raw`\text{智略}_{\text{攻}}`} /> | 攻方智略 |
 | <Katex math={String.raw`P'`} /> | 特攻前的攻方战力 |
 
-## 1. 特攻倍率
+<h3 class='section-title section-title--sub section-title--base'>1. 特攻倍率</h3>
 
 <Katex block math={String.raw`E=\begin{cases} 1.45+\dfrac{\max\left(\text{智略}_{\text{攻}}-60,\;0\right)}{250}, & \text{守方无「因势」} \\[8pt] 0.55+\dfrac{\max\left(\text{智略}_{\text{攻}}-60,\;0\right)}{250}, & \text{守方有「因势」} \end{cases}`} />
 
-## 2. 特攻后战力
+<h3 class='section-title section-title--sub section-title--base'>2. 特攻后战力</h3>
 
 <Katex block math={String.raw`\boxed{P''=\begin{cases} \left\lfloor P'\cdot E\right\rfloor, & \text{触发特攻} \\[4pt] P', & \text{未触发特攻} \end{cases}}`} />
 

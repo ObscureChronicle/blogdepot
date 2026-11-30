@@ -16,18 +16,18 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
 | <Katex math={String.raw`\text{魅力}_{\text{攻}}`} /> | 攻方魅力 |
 | <Katex math={String.raw`H_{w}`} /> | 攻方武器命中 |
 
-## 1 武勇型 / 统御型
+<h3 class='section-title section-title--sub section-title--base'>1 武勇型 / 统御型</h3>
 
 <Katex block math={String.raw`\text{士气}_{\text{攻}}=\begin{cases} H_{w}+\text{魅力}_{\text{攻}}\cdot1.4+10, & H_{w}+\text{魅力}_{\text{攻}}\cdot1.4>0 \\[4pt] H_{w}+\text{魅力}_{\text{攻}}\cdot1.4, & \text{否则} \end{cases}`} />
 
-## 2 智略型
+<h3 class='section-title section-title--sub section-title--base'>2 智略型</h3>
 
 <Katex block math={String.raw`\text{士气}_{\text{攻}}=H_{w}+\text{魅力}_{\text{攻}}\cdot1.3`} />
 
@@ -43,7 +43,7 @@ import Katex from '../../../components/Katex.astro';
 
 红色部分为与本传不同之处。
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--dlc'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -56,11 +56,11 @@ import Katex from '../../../components/Katex.astro';
 
 星命诀不再区分智略型与其他类型。
 
-## 0. 运势加值
+<h3 class='section-title section-title--sub section-title--dlc'>0. 运势加值</h3>
 
 <Katex block math={String.raw`\htmlClass{dlc-diff}{L=\left\lfloor\sqrt{\text{运势}_{\text{攻}}}\right\rfloor}`} />
 
-## 1. 士气
+<h3 class='section-title section-title--sub section-title--dlc'>1. 士气</h3>
 
 <Katex block math={String.raw`S_{0}=\left\lfloor\left(\text{魅力}_{\text{攻}}\cdot\htmlClass{dlc-diff}{1.6}\htmlClass{dlc-diff}{-H_{w}}\right)\cdot\htmlClass{dlc-diff}{\max\left(\frac{\text{部曲}_{\text{攻}}}{M_{\text{攻}}},\;\frac{\text{魅力}_{\text{攻}}}{100}\right)}\right\rfloor`} />
 

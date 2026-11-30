@@ -50,6 +50,7 @@ test('buildToc: heading with no usable characters still gets an id', () => {
 });
 
 const sub = (text: string, kind: TocHeading['kind'] = 'section', id?: string): TocHeading => ({ text, kind, id, level: 3 });
+const detail = (text: string): TocHeading => ({ text, kind: 'section', level: 4 });
 
 test('buildToc: level-3 headings nest under the nearest h2 and take its name as prefix', () => {
     // 特性总览：h2 分区下面是 h3 的版本标题与总表
@@ -60,6 +61,26 @@ test('buildToc: level-3 headings nest under the nearest h2 and take its name as 
         [
             ['地域特性', ['本传', '星命诀']],
             ['个人特性', ['本传']]
+        ]
+    );
+});
+
+test('buildToc: level-4 headings nest under the nearest h3 and use the full parent path as prefix', () => {
+    const toc = buildToc([group('本传'), section('公式'), sub('5. 命中差与随机'), detail('5.1 基础伤害'), detail('5.2 命中差'), sub('6. 暴击计算')]);
+
+    assert.deepEqual(toc.ids, [
+        '本传',
+        '本传-公式',
+        '公式-5-命中差与随机',
+        '公式-5-命中差与随机-5-1-基础伤害',
+        '公式-5-命中差与随机-5-2-命中差',
+        '公式-6-暴击计算'
+    ]);
+    assert.deepEqual(
+        toc.items[0].children[0].children.map((entry) => [entry.text, entry.children.map((child) => child.text)]),
+        [
+            ['5. 命中差与随机', ['5.1 基础伤害', '5.2 命中差']],
+            ['6. 暴击计算', []]
         ]
     );
 });

@@ -36,7 +36,7 @@
 
     // 章节（含三级条目）少于这个数时页面本身不长，不显示目录
     const MIN_HEADINGS = 4;
-    const HEADING_SELECTOR = 'article .wiki :is(h2, h3):is(.section-title, .edition-title, .edition-frame), article .wiki [data-toc-title]';
+    const HEADING_SELECTOR = 'article .wiki :is(h2, h3, h4):is(.section-title, .edition-title, .edition-frame), article .wiki [data-toc-title]';
     const DESKTOP = '(min-width: 640px)';
     // 与「回到顶部」按钮同一个出现时机
     const FAB_SCROLL_Y = 300;
@@ -132,7 +132,7 @@
                 text: h.dataset.tocTitle ?? h.textContent ?? '',
                 kind: h.matches('.edition-frame, .edition-title') ? 'group' : 'section',
                 id: h.id || undefined,
-                level: h.tagName === 'H2' ? 2 : 3
+                level: h.tagName === 'H2' ? 2 : h.tagName === 'H4' ? 4 : 3
             }))
         );
         found.forEach((h, i) => (h.id = ids[i]));

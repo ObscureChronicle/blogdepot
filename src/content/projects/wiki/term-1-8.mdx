@@ -22,7 +22,7 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -36,21 +36,21 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math="T" /> | 连击阈值，<Katex math={String.raw`T = 25 - c`} /> |
 | <Katex math="N" /> | 连击次数 |
 
-## 公式
+<h3 class='section-title section-title--sub section-title--base'>公式</h3>
 
-### 1. 单位指挥值
+<h4 class='section-title section-title--detail section-title--base'>1. 单位指挥值</h4>
 
 <Katex block math={String.raw`\text{指挥}_{u} = \max\left( \left\lfloor \frac{25.5 \cdot \text{魅力}_{u} + 81.8 \cdot \text{统御}_{u}}{\sqrt{\text{兵力}_{u} + 9000}} \right\rfloor, \left\lfloor \frac{93.2 \cdot \text{魅力}_{u} + 15.7 \cdot \text{统御}_{u}}{0.025 \cdot \text{兵力}_{u} + 88} \right\rfloor \right)`} />
 
-### 2. 连击阈值
+<h4 class='section-title section-title--detail section-title--base'>2. 连击阈值</h4>
 
 <Katex block math={String.raw`T = 25 - c`} />
 
-### 3. 连击次数
+<h4 class='section-title section-title--detail section-title--base'>3. 连击次数</h4>
 
 <Katex block math={String.raw`N = \begin{cases} \left\lfloor \dfrac{\text{指挥}_{\text{攻}} - \text{指挥}_{\text{守}}}{T} \right\rfloor + 1, & \text{指挥}_{\text{攻}} - \text{指挥}_{\text{守}} \ge T \\[6pt] 1, & \text{指挥}_{\text{攻}} - \text{指挥}_{\text{守}} < T \end{cases}`} />
 
-### 4. 合并总式
+<h4 class='section-title section-title--detail section-title--base'>4. 合并总式</h4>
 
 <Katex block math={String.raw`\boxed{ N = \begin{cases} \left\lfloor \dfrac{\text{指挥}_{\text{攻}} - \text{指挥}_{\text{守}}}{25-c} \right\rfloor + 1, & \text{指挥}_{\text{攻}} - \text{指挥}_{\text{守}} \ge 25-c \\[6pt] 1, & \text{指挥}_{\text{攻}} - \text{指挥}_{\text{守}} < 25-c \end{cases} }`} />
 

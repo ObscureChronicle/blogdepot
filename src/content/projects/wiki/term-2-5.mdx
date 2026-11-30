@@ -16,7 +16,7 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -24,7 +24,7 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`V`} /> | 辎重队的基础回复量 |
 | <Katex math={String.raw`M`} /> | 回复对象的兵力上限 |
 
-## 辎重队回复量
+<h3 class='section-title section-title--sub section-title--base'>辎重队回复量</h3>
 
 <Katex block math={String.raw`\boxed{\text{回复量}=\min\left(\left\lfloor V\cdot\left(1+\frac{\text{魅力}_{u}-60}{30}\right)\right\rfloor,\;M\right)}`} />
 

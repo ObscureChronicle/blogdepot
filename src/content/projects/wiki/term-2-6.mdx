@@ -19,7 +19,7 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -27,13 +27,13 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`r_{1}`} /> | 伤害随机数，<Katex math={String.raw`\in[0,100]`} /> |
 | <Katex math={String.raw`r`} /> | 成长随机数，<Katex math={String.raw`\in[0,90]`} /> |
 
-## 1. 伤害随机修正
+<h3 class='section-title section-title--sub section-title--base'>1. 伤害随机修正</h3>
 
 伤害取值随机数 <Katex math={String.raw`r_{1}`} /> 按气运修正（完整流程见「伤害」）：
 
 <Katex block math={String.raw`r_{1}\mathrel{+}=\begin{cases} \text{气运}_{u}/18, & \text{气运}_{u}>80 \\ -\text{气运}_{u}/8, & \text{气运}_{u}<40 \\ (\text{气运}_{u}-60)/15, & \text{否则} \end{cases}`} />
 
-## 2. 升级成长随机系数
+<h3 class='section-title section-title--sub section-title--base'>2. 升级成长随机系数</h3>
 
 升级时各项属性的增加量都会乘以此系数（向下取整）：
 
@@ -51,16 +51,16 @@ import Katex from '../../../components/Katex.astro';
 
 红色部分为与本传不同之处。
 
-## 1. 运势加值
+<h3 class='section-title section-title--sub section-title--dlc'>1. 运势加值</h3>
 
 运势加值加算于战力、士气、守备、爆发与巧变：
 
 <Katex block math={String.raw`\htmlClass{dlc-diff}{L=\left\lfloor\sqrt{\text{运势}_{u}}\right\rfloor}`} />
 
-## 2. 伤害随机修正
+<h3 class='section-title section-title--sub section-title--dlc'>2. 伤害随机修正</h3>
 
 与本传相同。
 
-## 3. 升级成长随机系数
+<h3 class='section-title section-title--sub section-title--dlc'>3. 升级成长随机系数</h3>
 
 星命诀中不适用。

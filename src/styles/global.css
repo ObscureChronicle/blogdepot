@@ -535,6 +535,18 @@ td:where(tbody td:first-child, tfoot td:first-child):not(:where([class~='not-pro
     position: relative;
 }
 
+.section-title--sub {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+    padding-bottom: calc(var(--spacing) * 2);
+}
+
+.section-title--detail {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+    padding-bottom: 0;
+}
+
 .section-title::after {
     content: '';
     position: absolute;
@@ -544,6 +556,16 @@ td:where(tbody td:first-child, tfoot td:first-child):not(:where([class~='not-pro
     border-top: 2px solid currentColor;
     border-bottom: 1px solid currentColor;
     pointer-events: none;
+}
+
+.section-title--sub::after {
+    height: 1px;
+    border-top-width: 1px;
+    border-bottom: 0;
+}
+
+.section-title--detail::after {
+    display: none;
 }
 
 /* 不放进 @layer：要压过 prose 对 h2 字号与颜色的设置，因此下面的深色与按版本着色也写成普通规则 */

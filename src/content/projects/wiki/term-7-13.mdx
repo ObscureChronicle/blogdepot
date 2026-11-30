@@ -18,7 +18,7 @@ import Katex from '../../../components/Katex.astro';
 
 下式为单次战斗获得经验的计算；反覆攻击同一敌军带来的衰减另行计算，未包含在内。
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -29,23 +29,23 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`k`} /> | 攻守方兵种阶级不同时的经验系数 |
 | <Katex math={String.raw`F`} /> | 经验倍率（见「智略」） |
 
-## 1. 等级差
+<h3 class='section-title section-title--sub section-title--base'>1. 等级差</h3>
 
 等级差最多按 4 计算：
 
 <Katex block math={String.raw`\Delta=\min\left(\text{等级}_{\text{守}}-\text{等级}_{\text{攻}},\;4\right)`} />
 
-## 2. 基础经验
+<h3 class='section-title section-title--sub section-title--base'>2. 基础经验</h3>
 
 <Katex block math={String.raw`n=\begin{cases} 5+\Delta, & \text{未对守方造成伤害} \\[4pt] 8+\Delta, & \text{造成伤害但未击破} \\[4pt] b+4\Delta+E_{\text{首领}}+E_{\text{兵种}}, & \text{击破且}\ \Delta>0 \\[4pt] b+2\Delta+E_{\text{首领}}+E_{\text{兵种}}, & \text{击破且}\ \Delta\le0 \end{cases}`} />
 
 守方兵种额外经验为负时，击破不获得经验。
 
-## 3. 兵种阶级修正
+<h3 class='section-title section-title--sub section-title--base'>3. 兵种阶级修正</h3>
 
 <Katex block math={String.raw`n'=\begin{cases} \left\lfloor n\cdot k\right\rfloor, & \text{攻守方兵种阶级不同} \\[4pt] n, & \text{否则} \end{cases}`} />
 
-## 4. 最终经验
+<h3 class='section-title section-title--sub section-title--base'>4. 最终经验</h3>
 
 最低按 1 点基础经验计算：
 
@@ -61,7 +61,7 @@ import Katex from '../../../components/Katex.astro';
 
 红色部分为与本传不同之处。
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--dlc'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -69,11 +69,11 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math="R" /> | 秩级序号（白身为 <Katex math="1" />，（比）二千石为 <Katex math="8" />） |
 | <Katex math="s" /> | 经验加成类特性提供的加成（%） |
 
-## 1. 战斗经验
+<h3 class='section-title section-title--sub section-title--dlc'>1. 战斗经验</h3>
 
 <Katex block math={String.raw`\htmlClass{dlc-diff}{\text{战斗获得经验}=0}`} />
 
-## 2. 道具/事件经验倍率
+<h3 class='section-title section-title--sub section-title--dlc'>2. 道具/事件经验倍率</h3>
 
 智略不再参与计算，改为按秩级递减：
 
@@ -81,6 +81,6 @@ import Katex from '../../../components/Katex.astro';
 
 <Katex block math={String.raw`F=\begin{cases} \dfrac{F_{0}}{100}\cdot2, & \text{难度选项「成长加倍」开启} \\[8pt] \dfrac{F_{0}}{100}, & \text{否则} \end{cases}`} />
 
-## 3. 道具/事件获得经验
+<h3 class='section-title section-title--sub section-title--dlc'>3. 道具/事件获得经验</h3>
 
 <Katex block math={String.raw`\boxed{\text{道具/事件获得经验}=\begin{cases} \htmlClass{dlc-diff}{0}, & \htmlClass{dlc-diff}{R\ge8\ \text{且无「雅望」}} \\[4pt] \min\left(\max\left(\left\lfloor e\cdot F\right\rfloor,\;0\right),\;100\right), & \text{否则} \end{cases}}`} />

@@ -18,7 +18,7 @@ import Katex from '../../../components/Katex.astro';
 
 <h2 class='section-title'>公式</h2>
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--base'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -29,13 +29,13 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`\text{等级}_{\text{攻}}`} /> | 攻方等级 |
 | <Katex math={String.raw`W`} /> | 攻方武器威力 |
 
-## 1. 智略型
+<h3 class='section-title section-title--sub section-title--base'>1. 智略型</h3>
 
 床弩、发石车、兵法书伤害类型为「智略型」。
 
 <Katex block math={String.raw`P=\text{智略}_{\text{攻}}\cdot3+\frac{\text{统御}_{\text{攻}}}{3}`} />
 
-## 2. 武勇型
+<h3 class='section-title section-title--sub section-title--base'>2. 武勇型</h3>
 
 除智略型外，将领主属性包含「武勇」时，伤害类型为「武勇型」。
 
@@ -43,13 +43,13 @@ import Katex from '../../../components/Katex.astro';
 
 <Katex block math={String.raw`P=\begin{cases} \left\lfloor\text{武勇}_{\text{攻}}/3\right\rfloor, & P_{0}<0\ \text{且}\ \text{武勇}_{\text{攻}}\ge0 \\[4pt] 0, & P_{0}<0\ \text{且}\ \text{武勇}_{\text{攻}}<0 \\[4pt] P_{0}, & P_{0}\ge0 \end{cases}`} />
 
-## 3. 统御型
+<h3 class='section-title section-title--sub section-title--base'>3. 统御型</h3>
 
 除智略型、武勇型外，伤害类型均为「统御型」。
 
 <Katex block math={String.raw`P=\left\lfloor\frac{\text{统御}_{\text{攻}}\cdot\left(\sqrt[3]{\text{兵力}_{\text{攻}}}-1\right)}{3}\right\rfloor`} />
 
-## 4. 武器威力加成
+<h3 class='section-title section-title--sub section-title--base'>4. 武器威力加成</h3>
 
 <Katex block math={String.raw`\boxed{\text{战力}=\begin{cases} 0, & \text{智略型且}\ W=0 \\[4pt] P\cdot\left(1+(W-1)\cdot0.1\right), & \text{否则} \end{cases}}`} />
 
@@ -65,7 +65,7 @@ import Katex from '../../../components/Katex.astro';
 
 红色部分为与本传不同之处。
 
-## 符号定义
+<h3 class='section-title section-title--sub section-title--dlc'>符号定义</h3>
 
 | 符号 | 含义 |
 |---|---|
@@ -76,25 +76,25 @@ import Katex from '../../../components/Katex.astro';
 | <Katex math={String.raw`W`} /> | 攻方武器威力 |
 | <Katex math={String.raw`L`} /> | 运势加值 |
 
-## 0. 运势加值
+<h3 class='section-title section-title--sub section-title--dlc'>0. 运势加值</h3>
 
 <Katex block math={String.raw`\htmlClass{dlc-diff}{L=\left\lfloor\sqrt{\text{运势}_{\text{攻}}}\right\rfloor}`} />
 
-## 1. 智略型
+<h3 class='section-title section-title--sub section-title--dlc'>1. 智略型</h3>
 
 与本传相同。
 
-## 2. 武勇型
+<h3 class='section-title section-title--sub section-title--dlc'>2. 武勇型</h3>
 
 <Katex block math={String.raw`P_{0}=\left\lfloor\frac{\text{统御}_{\text{攻}}\cdot\left(\htmlClass{dlc-diff}{\sqrt[3]{\text{部曲}_{\text{攻}}}}-3\right)}{3}\htmlClass{dlc-diff}{+\text{武勇}_{\text{攻}}}\right\rfloor`} />
 
 P 的取值与本传相同。
 
-## 3. 统御型
+<h3 class='section-title section-title--sub section-title--dlc'>3. 统御型</h3>
 
 与本传相同。
 
-## 4. 武器威力加成
+<h3 class='section-title section-title--sub section-title--dlc'>4. 武器威力加成</h3>
 
 <Katex block math={String.raw`\boxed{\text{战力}=\htmlClass{dlc-diff}{\lfloor}P\cdot\left(1+(W-1)\cdot0.1\right)\htmlClass{dlc-diff}{+L}\htmlClass{dlc-diff}{\rfloor}}`} />
 
