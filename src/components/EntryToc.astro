@@ -166,7 +166,7 @@
     document.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target : null;
         if (target?.closest('[data-entry-toc-fab]')) {
-            setPanelOpen(panel()?.hidden ?? false);
+            setPanelOpen(Boolean(panel()?.hidden));
             return;
         }
         // 点了面板里的链接，或者点在面板外面，都收起面板

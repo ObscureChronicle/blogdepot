@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { buildToc, type TocHeading } from '../src/utils/entry-toc.ts';
 
 const section = (text: string, id?: string): TocHeading => ({ text, kind: 'section', id });
