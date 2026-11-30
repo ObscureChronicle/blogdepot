@@ -104,25 +104,20 @@ describe('tags/[id]/[...page].astro getStaticPaths', () => {
     it('passes the resolved tag to every page, so the page itself never needs to re-query all tags', async () => {
         const result = (await getTagsPaths({ paginate: fakePaginate } as any)) as any[];
         expect(result.length).toBeGreaterThan(0);
-        for (const r of result) {
+        for (const r of result.filter((entry) => entry.props)) {
             expect(r.props.tag.id).toBe(r.params.id);
             expect(r.props.tag.name).toBeTruthy();
         }
     });
 
-    it('generates at least one page for a known blog-only tag, sorted by date descending', async () => {
-        const result = await getTagsPaths({ paginate: fakePaginate } as any);
-        const diaryPages = (result as any[]).filter((r) => r.params.id === 'diary');
-        expect(diaryPages.length).toBeGreaterThan(0);
+    it('generates tag pages only for projects, including the encyclopedia bibliography page', async () => {
+        const result = (await getTagsPaths({ paginate: fakePaginate } as any)) as any[];
+        const projectPages = result.filter((entry) => entry.props);
+        const referencePages = projectPages.filter((entry) => entry.params.id === 'reference');
 
-        const allDiaryPosts = diaryPages.flatMap((r) => r.props.page.data);
-        // 日志条目是单列（带摘要和「浏览全文」），每页固定 12 条
-        expect(diaryPages.every((r) => r.props.page.size === 12)).toBe(true);
-        expect(diaryPages.length).toBe(Math.ceil(allDiaryPosts.length / 12));
-        expect(allDiaryPosts.every((p: any) => p.collection === 'blog')).toBe(true);
-        for (let i = 1; i < allDiaryPosts.length; i++) {
-            expect(new Date(allDiaryPosts[i - 1].data.publishDate).getTime()).toBeGreaterThanOrEqual(new Date(allDiaryPosts[i].data.publishDate).getTime());
-        }
+        expect(projectPages.every((entry) => entry.props.page.data.every((post: any) => post.collection === 'projects'))).toBe(true);
+        expect(referencePages.flatMap((entry) => entry.props.page.data).some((post: any) => post.id === 'wiki/reference')).toBe(true);
+        expect(result.some((entry) => ['diary', 'changelog', 'wen-yan'].includes(entry.params.id))).toBe(false);
     });
 
     it('generates pages for a non-wiki projects tag ("equipment"), sorted by title pinyin (the item-5 bug fix)', async () => {

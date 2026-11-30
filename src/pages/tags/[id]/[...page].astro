@@ -1,33 +1,21 @@
 ---
 import type { GetStaticPathsOptions, Page } from 'astro';
-import { type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import Pagination from '../../../components/Pagination.astro';
-import PostPreview from '../../../components/PostPreview.astro';
 import ProjectPreview from '../../../components/ProjectPreview.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getAllPosts } from '../../../utils/content-utils';
 import { getAllTags, getPostsByTag, isPinyinIndexTag } from '../../../utils/data-utils';
 import { isOverviewProject } from '../../../utils/neighbor-utils';
 import { sortPostsByTitlePinyin } from '../../../utils/sort-by-pinyin';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-    const posts = await getAllPosts();
-    const tags = getAllTags(posts);
+    const projects = await getCollection('projects');
+    const tags = getAllTags(projects);
 
     return tags.flatMap((tag) => {
-        const filteredPosts = getPostsByTag(posts, tag.id);
-        // 页长按标签的内容类型决定，与条目顺序无关：
-        // - 只有日志（单列 PostPreview，带摘要和「浏览全文」）时每页 12 条，避免下拉分页过长；
-        // - 含百科条目（3 列网格 ProjectPreview，只有标题）时每页 24 条。
-        // 混合标签（blog + projects）按「含百科」处理，统一取 24，保证规则只由内容类型决定。
-        // 当前没有任何标签同时属于 blog 和 projects，这条规则用于将来兜底。
-        const hasProjects = filteredPosts.some((post) => post.collection === 'projects');
-        const pageSize = hasProjects ? 24 : 12;
-
-        // blog 和 projects 从不共用标签，同一个标签页下的内容永远只属于一种 collection：
-        // projects 是百科条目，按标题拼音排序；blog 保留 getAllPosts() 已经排好的日期倒序。
+        const filteredPosts = getPostsByTag(projects, tag.id);
         // 在分页之前排序，确保每一页内部顺序连续，而不是分页后再零散地重排当页内容。
-        const sortedPosts = filteredPosts[0]?.collection === 'projects' ? sortPostsByTitlePinyin(filteredPosts) : filteredPosts;
+        const sortedPosts = sortPostsByTitlePinyin(filteredPosts);
 
         // 分类标签的总览页（规则见 isOverviewProject）从列表里挑出来，在每一页顶部常驻显示；
         // 音序标签（wiki-X）照常按拼音混排，不置顶。
@@ -38,25 +26,23 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
         return paginate(listedPosts, {
             params: { id: tag.id },
             props: { tag, overviews },
-            pageSize
+            pageSize: 24
         });
     });
 }
 
 type Props = {
-    page: Page<CollectionEntry<'blog'> | CollectionEntry<'projects'>>;
+    page: Page<CollectionEntry<'projects'>>;
     tag: { id: string; name: string };
     overviews: CollectionEntry<'projects'>[];
 };
 
 const { page, tag, overviews } = Astro.props;
-const blogPosts = page.data.filter((item): item is CollectionEntry<'blog'> => item.collection === 'blog');
-const projectPosts = page.data.filter((item): item is CollectionEntry<'projects'> => item.collection === 'projects');
 ---
 
 <BaseLayout
     title={tag.name}
-    description={`Explore a curated collection of blog posts under ${tag.name}`}
+    description={`浏览${tag.name}相关的百科条目。`}
     image={{ src: '/title.png', alt: '后汉稽异录' }}
     showHeader={false}
     noindex
@@ -77,23 +63,9 @@ const projectPosts = page.data.filter((item): item is CollectionEntry<'projects'
         )
     }
     {
-        blogPosts.length > 0 && (
-            <div class="space-y-10 sm:space-y-12">
-                {blogPosts.map((post) => (
-                    <PostPreview post={post} />
-                ))}
-            </div>
-        )
-    }
-    {
-        projectPosts.length > 0 && (
-            <div
-                class:list={[
-                    'grid grid-cols-1 gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3',
-                    blogPosts.length > 0 && 'mt-10 sm:mt-12'
-                ]}
-            >
-                {projectPosts.map((project) => (
+        page.data.length > 0 && (
+            <div class="grid grid-cols-1 gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                {page.data.map((project) => (
                     <ProjectPreview project={project} />
                 ))}
             </div>

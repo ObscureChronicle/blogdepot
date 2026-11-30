@@ -53,7 +53,6 @@ const neighbors = [
     pageType="article"
     showHeader={false}
     breadcrumb={breadcrumb}
-    breadcrumbOwnTags={tags}
 >
     <article class:list={['mb-16 sm:mb-24', wenyanVariant && 'wenyan']}>
         <header class:list={['mb-8 font-serif sm:mb-10', wenyanVariant && 'wenyan-header']}>
@@ -103,7 +102,7 @@ const neighbors = [
             tags.length > 0 && (
                 <div class="mt-8 flex flex-wrap gap-3 font-serif sm:mt-12">
                     {tags.map(resolveTag).map((tag) => (
-                        <a class="bg-muted px-3 py-1 text-sm transition hover:underline" href={`/tags/${tag.id}/`}>
+                        <a class="bg-muted px-3 py-1 text-sm transition hover:underline" href={`/blog/category/${tag.id}/`}>
                             # {tag.name}
                         </a>
                     ))}
