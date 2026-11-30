@@ -27,7 +27,11 @@ const tierOrder = (trait: string) => {
     return 2;
 };
 
-const allTraits = Object.keys(traitOwners);
+const normalizeTraitName = (trait: string) => trait.replace(/\*+$/, '');
+const allTraits = [...new Set([
+    ...Object.keys(traitOwners),
+    ...Object.keys(TRAIT_MAP).map(normalizeTraitName)
+])];
 const filtered = mode === 'regional' ? allTraits.filter(isRegional) : allTraits.filter((t) => !isRegional(t));
 
 // 地域特性：地区分组与显示顺序
@@ -56,7 +60,9 @@ const regionRowspan = new Map<string, number>();
 if (mode === 'regional') {
     for (const t of sortedTraits) {
         const d = traitOwners[t] ?? {};
-        const rows = ((d.base?.length ?? 0) > 0 ? 1 : 0) + ((d.dlc?.length ?? 0) > 0 ? 1 : 0);
+        const hasBase = (d.base?.length ?? 0) > 0;
+        const hasDlc = (d.dlc?.length ?? 0) > 0;
+        const rows = hasBase || hasDlc ? (hasBase ? 1 : 0) + (hasDlc ? 1 : 0) : 1;
         const r = getRegion(t);
         regionRowspan.set(r, (regionRowspan.get(r) ?? 0) + rows);
     }
@@ -95,6 +101,7 @@ const traitStyle = (trait: string) => {
                             baseEnhanced={enhanced.base ?? []}
                             dlcEnhanced={enhanced.dlc ?? []}
                             groupRowspan={isFirstInRegion ? regionRowspan.get(region) : undefined}
+                            emptyPlaceholder="暂无"
                         >
                             <Fragment slot="group">{region}</Fragment>
                             <Fragment slot="entity">
