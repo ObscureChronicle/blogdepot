@@ -72,11 +72,11 @@ const { provider, version, open = false } = Astro.props as Props;
 
     /* 折叠状态提示，不做旋转动画 */
     .stage-guide__toggle::before {
-        content: '展开';
+        content: '展开▼';
     }
 
     .stage-guide[open] .stage-guide__toggle::before {
-        content: '收起';
+        content: '收起▲';
     }
 
     .stage-guide__body {
