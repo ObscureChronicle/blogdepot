@@ -4,6 +4,9 @@ import useChartTheme, { whenChartFontReady } from './useChartTheme';
 
 // 放在组件外：若在组件内每次渲染都新建数组，放进 effect 依赖后会导致每次渲染都重跑 effect
 const maxValues = [100, 100, 100, 100, 100];
+// 画布的逻辑尺寸：绘图代码都按这个坐标系写，实际位图尺寸按显示宽度 × devicePixelRatio 另算
+const WIDTH = 375;
+const HEIGHT = 270;
 
 // 本传与星命诀雷达图的差异：主题色、第 2 项属性名（气运 / 运势）、上限提示的倍数
 const VARIANTS = {
@@ -27,8 +30,8 @@ export default function RadarChart({ data, attributefigure, variant = 'base' }) 
         if (!canvas || !data) return;
         const ctx = canvas.getContext('2d');
         const RADIUS = 80;
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
+        const centerX = WIDTH / 2;
+        const centerY = HEIGHT / 2;
         const total = data.length;
         const layers = 5;
         // canvas 不继承 CSS 字体，标签和气泡文字都取正文字体，与页面一致
@@ -37,8 +40,24 @@ export default function RadarChart({ data, attributefigure, variant = 'base' }) 
         const points = [];
         const labelPositions = [];
 
+        // 位图按「实际显示宽度 × devicePixelRatio」分配，再把坐标系缩放回逻辑尺寸：
+        // 否则高分屏会把 375×270 的位图拉伸显示，文字发虚；手机上缩窄显示时也按实际尺寸重画而不是缩放位图
+        const setupCanvas = () => {
+            const displayWidth = canvas.getBoundingClientRect().width || WIDTH;
+            const dpr = window.devicePixelRatio || 1;
+            const bitmapWidth = Math.round(displayWidth * dpr);
+            const bitmapHeight = Math.round((displayWidth * dpr * HEIGHT) / WIDTH);
+            // 改 width/height 会清空画布并重置上下文，只在尺寸真的变化时才改
+            if (canvas.width !== bitmapWidth || canvas.height !== bitmapHeight) {
+                canvas.width = bitmapWidth;
+                canvas.height = bitmapHeight;
+            }
+            const k = bitmapWidth / WIDTH;
+            ctx.setTransform(k, 0, 0, k, 0, 0);
+        };
+
         const render = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, WIDTH, HEIGHT);
             labelPositions.length = 0;
 
             // 分层背景
@@ -161,6 +180,7 @@ export default function RadarChart({ data, attributefigure, variant = 'base' }) 
             }
         };
 
+        setupCanvas();
         render();
         const cancelFontWait = whenChartFontReady(`16px ${tooltipFont}`, (theme.labels ?? []).join('') + '加点消耗', render);
 
@@ -168,7 +188,7 @@ export default function RadarChart({ data, attributefigure, variant = 'base' }) 
         const handleMouseMove = (e) => {
             // 画布在窄屏上会按容器宽度缩小显示，鼠标坐标要换算回画布自身的坐标
             const rect = canvas.getBoundingClientRect();
-            const scale = canvas.width / rect.width;
+            const scale = WIDTH / rect.width;
             const mx = (e.clientX - rect.left) * scale;
             const my = (e.clientY - rect.top) * scale;
 
@@ -204,15 +224,44 @@ export default function RadarChart({ data, attributefigure, variant = 'base' }) 
         canvas.addEventListener('mousemove', handleMouseMove);
         canvas.addEventListener('mouseleave', handleMouseLeave);
 
+        const handleResize = () => {
+            setupCanvas();
+            render();
+        };
+        // 显示宽度变化（容器缩放、横竖屏切换）时重新分配位图
+        const resizeObserver = new ResizeObserver(handleResize);
+        resizeObserver.observe(canvas);
+        // devicePixelRatio 变化（浏览器缩放、窗口拖到另一块屏幕）不一定改变 CSS 尺寸，单独监听；
+        // 查询条件绑定当前 dpr，触发后要换成新 dpr 的查询重新监听
+        let dprQuery = null;
+        const watchDpr = () => {
+            dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+            dprQuery.addEventListener('change', handleDprChange, { once: true });
+        };
+        const handleDprChange = () => {
+            handleResize();
+            watchDpr();
+        };
+        watchDpr();
+
         return () => {
             cancelFontWait();
             canvas.removeEventListener('mousemove', handleMouseMove);
             canvas.removeEventListener('mouseleave', handleMouseLeave);
+            resizeObserver.disconnect();
+            dprQuery?.removeEventListener('change', handleDprChange);
         };
     }, [data, hoverIndex, hoverLabelIndex, attributefigure, theme, colors]);
 
     return (
-        // 固定绘图尺寸，显示时不超过容器宽度（手机内容区只有 343px）
-        <canvas ref={canvasRef} width={375} height={270} className="mx-auto" style={{ display: 'block', maxWidth: '100%', height: 'auto' }} />
+        // 显示尺寸由 CSS 固定为逻辑尺寸、不超过容器宽度（手机内容区只有 343px）；
+        // 位图尺寸在 effect 里按 devicePixelRatio 设置，所以 CSS 宽度和宽高比必须写死，不能依赖位图的固有尺寸
+        <canvas
+            ref={canvasRef}
+            width={WIDTH}
+            height={HEIGHT}
+            className="mx-auto"
+            style={{ display: 'block', width: WIDTH, maxWidth: '100%', height: 'auto', aspectRatio: `${WIDTH} / ${HEIGHT}` }}
+        />
     );
 }

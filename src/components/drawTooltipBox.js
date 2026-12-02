@@ -1,6 +1,6 @@
 /**
- * canvas 图表（RadarChart / BarChart）的 hover 气泡：直角双框，外框实色、主框 60% 透明度（外框离主框 2px），
- * 与全站直角古籍风一致。坐标取整后偏移 0.5px，让 1px 线正好落在像素格上，不发虚。
+ * canvas 图表（RadarChart）的 hover 气泡：直角双框，外框实色、主框 60% 透明度（外框离主框 2px），
+ * 与全站直角古籍风一致。坐标取整后偏移 0.5px，让 1px 线正好落在像素格上，不发虚（RadarChart 按 devicePixelRatio 整体缩放坐标系后仍成立）。
  * 外框比气泡四周各多出 3px，调用方定位时要留出来。
  *
  * @param {CanvasRenderingContext2D} ctx
