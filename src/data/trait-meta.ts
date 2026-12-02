@@ -129,6 +129,7 @@ export const TRAIT_MAP: Record<string, TraitInfo> = {
     '矫然': { link: '/projects/trait/jiaoran/' },
     '桀犬': { link: '/projects/trait/jiequan/' },
     '精骑': { link: '/projects/trait/jingqi/' },
+    '金汤': { link: '/projects/trait/jintang/' },
     '九变': { link: '/projects/trait/jiubian/' },
     '倨傲': { link: '/projects/trait/juao/' },
     '抗音': { link: '/projects/trait/kangyin/' },
