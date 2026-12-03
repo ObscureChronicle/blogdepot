@@ -8,6 +8,7 @@
  */
 import { DLC_SOURCE } from '../utils/rank-parser';
 import { getRankRows, getRankSources } from '../utils/rank-data';
+import FloatTableHead from './FloatTableHead.astro';
 
 const rows = getRankRows();
 const sources = getRankSources();
@@ -27,47 +28,45 @@ const columns = [
 
 // 数据来源标签配色沿用项目既有约定：本传（各形态）=蓝、星命诀=黄
 const sourceTagClass = (source: string) =>
-    source === DLC_SOURCE ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
+    source === DLC_SOURCE
+        ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300'
+        : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
 ---
 
-<div data-rank-wrapper>
-    <div class="flex flex-wrap gap-x-5 gap-y-1 mb-1 text-sm">
+<div data-rank-wrapper data-float-head>
+    <!-- 筛选项：样式见 global.css 的 .filter-chip（勾选时两端套鱼尾），复选框本身视觉隐藏、仍可用键盘操作 -->
+    <div class="flex flex-wrap gap-x-2 gap-y-1 mb-1 text-sm">
         {
             sources.map((label, i) => (
-                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                    <input type="checkbox" checked data-source-filter={String(i)} class="accent-blue-600" />
+                <label class="filter-chip">
+                    <input type="checkbox" checked data-source-filter={String(i)} />
                     {label}
                 </label>
             ))
         }
-        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-            <input type="radio" data-source-mode="max" class="accent-blue-600" />
+        <label class="filter-chip">
+            <input type="radio" data-source-mode="max" />
             最高数值
         </label>
     </div>
 
-    <div class="flex flex-wrap gap-x-5 gap-y-1 mb-2 text-sm">
+    <div class="flex flex-wrap gap-x-2 gap-y-1 mb-2 text-sm">
         {
             columns
                 .slice(2)
                 .filter((col) => col.key !== 'zonghe')
                 .map((col) => (
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                        <input type="checkbox" checked data-col-filter={col.key} class="accent-blue-600" />
+                    <label class="filter-chip">
+                        <input type="checkbox" checked data-col-filter={col.key} />
                         {col.label}
                     </label>
                 ))
         }
     </div>
 
-    <!-- 悬浮表头：由下方脚本填入表头的复制品，滚过表头后固定在吸顶导航下方 -->
-    <div class="rank-float" data-rank-float aria-hidden="true" hidden>
-        <table class="text-sm"></table>
-    </div>
-
-    <!-- 列数多，手机上放不下：放进横向滚动容器，避免撑宽整页 -->
-    <div class="overflow-x-auto" data-rank-scroller>
-        <table data-rank-table class="w-full text-sm">
+    <!-- 列数多，手机上放不下：放进横向滚动容器，避免撑宽整页；人物名一列固定在左侧，表头滚过后悬浮（FloatTableHead） -->
+    <div class="overflow-x-auto" data-rank-scroller data-float-scroller>
+        <table data-rank-table class="table-sticky-col w-full text-sm">
             <thead>
                 <tr>
                     {
@@ -89,7 +88,7 @@ const sourceTagClass = (source: string) =>
                 {
                     rows.map((row) => (
                         <tr data-source-index={String(row.sourceIndex)}>
-                            <td data-col="name" data-sort={row.pinyin}>
+                            <td data-col="name" data-sort={row.pinyin} class="whitespace-nowrap">
                                 <a href={row.href} class="text-blue-600 hover:text-blue-800 hover:underline">
                                     {row.name}
                                 </a>
@@ -262,103 +261,4 @@ const sourceTagClass = (source: string) =>
     });
 </script>
 
-<script>
-    // 悬浮表头。表格放在横向滚动容器里，thead 的 position: sticky 会被这个容器截住，
-    // 所以复制一份表头，滚过原表头后固定在吸顶导航下方，并跟随容器的横向滚动。
-    // 复制品只负责显示：点击时转发给原表头，排序、箭头和列筛选都沿用上面的逻辑，
-    // 原表头每次变化（排序、显示/隐藏列、窗口尺寸）后重新复制一次。
-    type FloatHead = { table: HTMLTableElement; scroller: HTMLElement; float: HTMLElement; inner: HTMLTableElement };
-
-    let floats: FloatHead[] = [];
-    let navHeight = 0;
-
-    // 按原表头当前的列宽复制一份；table-layout: fixed 让复制品严格按这些宽度排列
-    function rebuild(f: FloatHead) {
-        const head = f.table.tHead;
-        if (!head) return;
-        const copy = head.cloneNode(true) as HTMLTableSectionElement;
-        const cells = copy.querySelectorAll<HTMLElement>('th');
-        head.querySelectorAll('th').forEach((th, i) => {
-            cells[i].style.width = `${th.getBoundingClientRect().width}px`;
-        });
-        f.inner.replaceChildren(copy);
-        f.inner.style.width = `${f.table.offsetWidth}px`;
-    }
-
-    // 原表头滚出吸顶导航下沿、且表格还剩不止一个表头高度时显示
-    function position(f: FloatHead) {
-        const rect = f.table.getBoundingClientRect();
-        const headHeight = f.table.tHead?.offsetHeight ?? 0;
-        const show = rect.top < navHeight && rect.bottom > navHeight + headHeight * 2;
-        if (show && f.float.hidden) rebuild(f);
-        f.float.hidden = !show;
-        if (!show) return;
-        const box = f.scroller.getBoundingClientRect();
-        f.float.style.top = `${navHeight}px`;
-        f.float.style.left = `${box.left}px`;
-        f.float.style.width = `${f.scroller.clientWidth}px`;
-        f.inner.style.transform = `translateX(${-f.scroller.scrollLeft}px)`;
-    }
-
-    function init() {
-        navHeight = document.querySelector<HTMLElement>('.nav-bar')?.offsetHeight ?? 0;
-        floats = [];
-        document.querySelectorAll<HTMLElement>('[data-rank-wrapper]').forEach((wrapper) => {
-            const table = wrapper.querySelector<HTMLTableElement>('table[data-rank-table]');
-            const scroller = wrapper.querySelector<HTMLElement>('[data-rank-scroller]');
-            const float = wrapper.querySelector<HTMLElement>('[data-rank-float]');
-            const inner = float?.querySelector('table');
-            if (!table || !scroller || !float || !inner) return;
-            const f: FloatHead = { table, scroller, float, inner };
-            floats.push(f);
-
-            // 点悬浮表头 = 点原表头
-            float.addEventListener('click', (event) => {
-                const col = (event.target as Element | null)?.closest<HTMLElement>('th[data-col]')?.dataset.col;
-                if (col) table.querySelector<HTMLElement>(`thead th[data-col="${col}"]`)?.click();
-            });
-            // 原表头的排序监听挂在 th 上，冒泡到 thead 时箭头已经更新；列筛选改的是复选框
-            table.tHead?.addEventListener('click', () => rebuild(f));
-            wrapper.addEventListener('change', () => {
-                rebuild(f);
-                position(f);
-            });
-            scroller.addEventListener('scroll', () => position(f), { passive: true });
-            position(f);
-        });
-    }
-
-    let frame = 0;
-    function onScroll() {
-        if (frame) return;
-        frame = requestAnimationFrame(() => {
-            frame = 0;
-            floats.forEach(position);
-        });
-    }
-
-    document.addEventListener('astro:page-load', init);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => {
-        navHeight = document.querySelector<HTMLElement>('.nav-bar')?.offsetHeight ?? 0;
-        floats.forEach((f) => {
-            if (!f.float.hidden) rebuild(f);
-            position(f);
-        });
-    });
-</script>
-
-<style>
-    /* 层级低于吸顶导航（z-30），盖住下方表格行；底线与三线表的表头下线一致 */
-    .rank-float {
-        position: fixed;
-        z-index: 20;
-        overflow: hidden;
-        background-color: var(--bg-main);
-        border-bottom: 1px solid color-mix(in srgb, var(--text-main) 70%, transparent);
-    }
-    .rank-float table {
-        margin: 0;
-        table-layout: fixed;
-    }
-</style>
+<FloatTableHead />

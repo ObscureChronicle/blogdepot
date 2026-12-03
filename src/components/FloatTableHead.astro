@@ -1,0 +1,123 @@
+---
+/**
+ * 长表格的悬浮表头（只有脚本，没有标记）。
+ *
+ * 用法：在表格组件里放一个 <FloatTableHead />，并把表格包成
+ *   <div data-float-head>
+ *       <div class="overflow-x-auto" data-float-scroller><table>…</table></div>
+ *   </div>
+ *
+ * 表格放在横向滚动容器里，thead 的 position: sticky 会被这个容器截住，
+ * 所以脚本复制一份表头，原表头滚出吸顶导航下沿后固定在导航下方，并跟随容器的横向滚动；
+ * 表格带 .table-sticky-col（固定首列）时，复制品的第一格也留在左侧。
+ * 复制品只负责显示（aria-hidden）：点击时转发给原表头的同一格，排序等逻辑由各表格自己的脚本处理。
+ * 原表头点击后、包装元素内有 change 事件（筛选）后、窗口尺寸变化后重新复制一次，保证列宽和箭头一致。
+ * 样式在 global.css 的 .float-head。
+ */
+---
+
+<script>
+    type FloatHead = { table: HTMLTableElement; scroller: HTMLElement; float: HTMLElement; inner: HTMLTableElement; stickyCol: boolean };
+
+    let floats: FloatHead[] = [];
+    let navHeight = 0;
+
+    // 按原表头当前的列宽复制一份；table-layout: fixed 让复制品严格按这些宽度排列
+    function rebuild(f: FloatHead) {
+        const head = f.table.tHead;
+        if (!head) return;
+        const copy = head.cloneNode(true) as HTMLTableSectionElement;
+        const cells = copy.querySelectorAll<HTMLElement>('th');
+        head.querySelectorAll('th').forEach((th, i) => {
+            cells[i].style.width = `${th.getBoundingClientRect().width}px`;
+        });
+        f.inner.replaceChildren(copy);
+        f.inner.style.width = `${f.table.offsetWidth}px`;
+    }
+
+    // 原表头滚出吸顶导航下沿、且表格还剩不止一个表头高度时显示
+    function position(f: FloatHead) {
+        const rect = f.table.getBoundingClientRect();
+        const headHeight = f.table.tHead?.offsetHeight ?? 0;
+        const show = rect.top < navHeight && rect.bottom > navHeight + headHeight * 2;
+        if (show && f.float.hidden) rebuild(f);
+        f.float.hidden = !show;
+        if (!show) return;
+        const box = f.scroller.getBoundingClientRect();
+        const scrollLeft = f.scroller.scrollLeft;
+        f.float.style.top = `${navHeight}px`;
+        f.float.style.left = `${box.left}px`;
+        f.float.style.width = `${f.scroller.clientWidth}px`;
+        f.inner.style.transform = `translateX(${-scrollLeft}px)`;
+        if (f.stickyCol) {
+            const first = f.inner.querySelector<HTMLElement>('th');
+            if (first) first.style.transform = `translateX(${scrollLeft}px)`;
+            f.float.toggleAttribute('data-scrolled', scrollLeft > 0);
+        }
+    }
+
+    function init() {
+        navHeight = document.querySelector<HTMLElement>('.nav-bar')?.offsetHeight ?? 0;
+        floats = [];
+        document.querySelectorAll<HTMLElement>('[data-float-head]').forEach((wrapper) => {
+            const scroller = wrapper.querySelector<HTMLElement>('[data-float-scroller]');
+            const table = scroller?.querySelector<HTMLTableElement>('table');
+            if (!scroller || !table?.tHead) return;
+
+            // 换页回来时同一份 DOM 可能已经初始化过
+            let float = wrapper.querySelector<HTMLElement>(':scope > .float-head');
+            const fresh = !float;
+            if (!float) {
+                float = document.createElement('div');
+                float.className = 'float-head';
+                float.setAttribute('aria-hidden', 'true');
+                float.hidden = true;
+                float.append(document.createElement('table'));
+                wrapper.append(float);
+            }
+            const inner = float.querySelector('table') as HTMLTableElement;
+            // 复制表格自身的类名，表头沿用原表格的样式（.wiki-table 的表头线、字号等）
+            inner.className = table.className;
+            const f: FloatHead = { table, scroller, float, inner, stickyCol: table.classList.contains('table-sticky-col') };
+            floats.push(f);
+
+            if (fresh) {
+                // 点悬浮表头 = 点原表头的同一格
+                float.addEventListener('click', (event) => {
+                    const th = (event.target as Element | null)?.closest('th');
+                    if (!th) return;
+                    const index = [...inner.querySelectorAll('th')].indexOf(th);
+                    table.tHead?.querySelectorAll<HTMLElement>('th')[index]?.click();
+                });
+                // 原表头的排序监听挂在 th 上，冒泡到 thead 时箭头已经更新；筛选改的是复选框
+                table.tHead.addEventListener('click', () => rebuild(f));
+                wrapper.addEventListener('change', () => {
+                    rebuild(f);
+                    position(f);
+                });
+                scroller.addEventListener('scroll', () => position(f), { passive: true });
+            }
+            position(f);
+        });
+    }
+
+    let frame = 0;
+    function onScroll() {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+            frame = 0;
+            floats.forEach(position);
+        });
+    }
+
+    // 模块脚本只执行一次：window 上的监听换页后依然有效，表格在每次换页后重新收集
+    document.addEventListener('astro:page-load', init);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+        navHeight = document.querySelector<HTMLElement>('.nav-bar')?.offsetHeight ?? 0;
+        floats.forEach((f) => {
+            if (!f.float.hidden) rebuild(f);
+            position(f);
+        });
+    });
+</script>

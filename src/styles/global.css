@@ -182,6 +182,17 @@ html.dark {
     transform: translateY(20px);
 }
 
+/*
+ * 页尾安全区：窄屏时正文伸到右下角悬浮按钮（回到顶部，有目录时再叠一个目录按钮）的下方。
+ * 页脚底部留出与按钮组等高的空白，滚到底时「下一篇」、评论提交、页脚链接都不会被按钮盖住。
+ * 64rem 以上正文两侧的留白足够放下按钮，不需要。
+ */
+@media (width < 64rem) {
+    .site-footer {
+        padding-bottom: calc(2.5rem + 2 * 44px + 0.75rem + 1rem);
+    }
+}
+
 /* 全站中文用 'Huiwen' 字体族：常规字重显示汇文明朝，字重 600 及以上（font-semibold、font-bold、
    strong、表头等）自动换成汇文正楷，以楷体代替加粗，不再合成粗体。
    汇文缺的字（少量符号、注音符号）回退到思源宋体；font-serif 的英文仍用 Newsreader */
@@ -395,6 +406,30 @@ html.dark {
         }
     }
 
+    /*
+     * 固定首列：.table-sticky-col 加在表格上（可与 .wiki-table 叠用，也可用于普通表格）。
+     * 表格在 overflow-x-auto 容器里横向滚动时，每行第一格（行标题）留在左侧。
+     * 跨列的组标题行不固定整格（它和表格一样宽，固定不住），而是让里面的 .sticky-col-label 留在左侧。
+     * 固定格要有不透明底色盖住滑过的内容；悬停行高亮的选择器更具体，会照常把底色换成 bg-muted。
+     * 滑动后固定格右侧出现一道竖线（界栏），提示左边还有内容；没有横向滚动时不出现，见下方 @supports。
+     */
+    .table-sticky-col :where(tr)> :first-child:not([colspan]) {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background-color: var(--bg-main);
+        background-image: linear-gradient(var(--sticky-col-rule), var(--sticky-col-rule));
+        background-repeat: no-repeat;
+        background-position: right top;
+        background-size: 1px 100%;
+    }
+
+    .table-sticky-col .sticky-col-label {
+        position: sticky;
+        left: 0.5rem;
+        display: inline-block;
+    }
+
     @media (prefers-reduced-motion: reduce) {
 
         /* 悬停过渡规则的选择器更具体，这里用 !important 统一关闭 */
@@ -402,6 +437,51 @@ html.dark {
             transition: none !important;
         }
     }
+}
+
+/* 固定首列右侧的竖线颜色（.table-sticky-col），由滚动驱动动画从透明过渡到表头下粗线的浓度 */
+@property --sticky-col-rule {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: transparent;
+}
+
+@keyframes sticky-col-rule {
+    from {
+        --sticky-col-rule: transparent;
+    }
+
+    2%,
+    to {
+        --sticky-col-rule: color-mix(in srgb, var(--text-main) 70%, transparent);
+    }
+}
+
+/*
+ * 悬浮表头（FloatTableHead.astro 的脚本生成）：表格放在横向滚动容器里，thead 的 position: sticky 会被容器截住，
+ * 所以复制一份表头固定在吸顶导航下方。层级低于吸顶导航（z-30），盖住下方表格行。
+ * 表格有固定首列时，第一格不随横向滚动移动（由脚本反向平移），滑动后右侧同样出现竖线。
+ */
+.float-head {
+    position: fixed;
+    z-index: 20;
+    overflow: hidden;
+    background-color: var(--bg-main);
+}
+
+.float-head>table {
+    margin: 0;
+    table-layout: fixed;
+}
+
+.float-head[data-scrolled]>table th:first-child {
+    position: relative;
+    z-index: 1;
+    background-color: var(--bg-main);
+    background-image: linear-gradient(color-mix(in srgb, var(--text-main) 70%, transparent), color-mix(in srgb, var(--text-main) 70%, transparent));
+    background-repeat: no-repeat;
+    background-position: right top;
+    background-size: 1px 100%;
 }
 
 /*
@@ -449,6 +529,17 @@ html.dark {
                 #000 var(--scroll-fade-start),
                 #000 calc(100% - var(--scroll-fade-end)),
                 transparent);
+    }
+
+    /* 固定首列的表格左侧不淡出：行标题一直在左边，淡出会把它抹掉；滑动后由固定格右侧的竖线提示 */
+    .wiki .overflow-x-auto:has(> .table-sticky-col) {
+        mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade-end)), transparent);
+    }
+
+    /* 固定格右侧竖线：跟随所在滚动容器的横向位置，一滑动就出现；表格放得下时时间线无效，不出现 */
+    .table-sticky-col :where(tr)> :first-child:not([colspan]) {
+        animation: sticky-col-rule linear both;
+        animation-timeline: scroll(nearest inline);
     }
 
     /*
@@ -721,7 +812,7 @@ html.dark .section-title--collab {
  * 鱼尾用固定像素尺寸、垂直居中，不随元素高度拉伸：拉伸会让 V 口斜边接近竖直、小数像素让竖线发虚，锯齿明显。
  * 两档尺寸的 SVG 都按整数像素画：竖线 2px、间隙 1px，其余是鱼尾。
  */
-:is(.fishtail, .changelog-chip[aria-pressed='true']) {
+:is(.fishtail, .changelog-chip[aria-pressed='true'], .filter-chip:has(> input:checked)) {
     --fishtail-w: 10px;
     --fishtail-h: 20px;
     --fishtail-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Crect width='2' height='20'/%3E%3Cpolygon points='3,0 10,0 6.5,10 10,20 3,20'/%3E%3C/svg%3E");
@@ -739,8 +830,8 @@ html.dark .section-title--collab {
     padding-inline: calc(var(--fishtail-w) + 0.25em);
 }
 
-:is(.fishtail, .changelog-chip[aria-pressed='true'])::before,
-:is(.fishtail, .changelog-chip[aria-pressed='true'])::after {
+:is(.fishtail, .changelog-chip[aria-pressed='true'], .filter-chip:has(> input:checked))::before,
+:is(.fishtail, .changelog-chip[aria-pressed='true'], .filter-chip:has(> input:checked))::after {
     content: '';
     position: absolute;
     top: 50%;
@@ -752,14 +843,60 @@ html.dark .section-title--collab {
     pointer-events: none;
 }
 
-:is(.fishtail, .changelog-chip[aria-pressed='true'])::before {
+:is(.fishtail, .changelog-chip[aria-pressed='true'], .filter-chip:has(> input:checked))::before {
     left: 0;
     transform: translateY(-50%);
 }
 
-:is(.fishtail, .changelog-chip[aria-pressed='true'])::after {
+:is(.fishtail, .changelog-chip[aria-pressed='true'], .filter-chip:has(> input:checked))::after {
     right: 0;
     transform: translateY(-50%) scaleX(-1);
+}
+
+/*
+ * 筛选项（总人物属性表的数据来源、列显示）：<label class="filter-chip"><input type="checkbox|radio" />文字</label>。
+ * 不用浏览器原生的蓝色勾选框：输入框视觉隐藏（仍可聚焦、读屏可读），勾选时两端套鱼尾（「已筛选」，见上方 .fishtail），
+ * 未勾选时用 72% 墨色。左右 padding 常驻预留鱼尾宽度，勾选时宽度不跳动；高 32px，满足触控下限。
+ */
+.filter-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0.25rem calc(10px + 0.25em);
+    cursor: pointer;
+    user-select: none;
+    color: color-mix(in srgb, var(--text-main) 72%, transparent);
+    transition: background-color 150ms ease-out;
+}
+
+.filter-chip:has(> input:checked) {
+    color: var(--text-main);
+}
+
+.filter-chip>input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.filter-chip:has(> input:focus-visible) {
+    outline: 2px solid var(--border-main);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .filter-chip:hover {
+        background-color: var(--bg-muted);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-chip {
+        transition: none;
+    }
 }
 
 /*

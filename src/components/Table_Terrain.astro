@@ -5,9 +5,11 @@
  * 数据来自 src/data/terrain.ts，按地形大类分组（rowgroup 组标题行）。
  * - view="bonus"：守备加值、各兵种地形克度、备注
  * - view="move"：各移动类型的移动消耗，「×」为不可通行
+ * 表格很长（50 多行）、手机上要横滑：地形名一列固定在左侧（.table-sticky-col），表头滚过后悬浮（FloatTableHead）。
  */
 import { TERRAIN_GROUPS, TERRAIN_MOVE_TYPES, TERRAIN_UNIT_TYPES } from '../data/terrain';
 import { formatMoveCost, formatSigned, terrainNotes } from '../utils/terrain';
+import FloatTableHead from './FloatTableHead.astro';
 
 interface Props {
     view: 'bonus' | 'move';
@@ -20,67 +22,71 @@ const columnCount = view === 'bonus' ? TERRAIN_UNIT_TYPES.length + 3 : TERRAIN_M
 const toneClass = { pos: 'text-stat-pos', neg: 'text-stat-neg', zero: 'terrain-zero' } as const;
 ---
 
-<div class="overflow-x-auto">
-    <table class="wiki-table wiki-table--hover wiki-table--matrix not-prose mt-2 w-full" data-terrain-table={view}>
-        <thead>
-            <tr>
-                <th scope="col">地形</th>
-                {
-                    view === 'bonus' ? (
-                        <>
-                            <th scope="col" class="terrain-num">
-                                守备
-                            </th>
-                            {TERRAIN_UNIT_TYPES.map((unit) => (
+<div data-float-head>
+    <div class="overflow-x-auto" data-float-scroller>
+        <table class="wiki-table wiki-table--hover wiki-table--matrix table-sticky-col not-prose mt-2 w-full" data-terrain-table={view}>
+            <thead>
+                <tr>
+                    <th scope="col">地形</th>
+                    {
+                        view === 'bonus' ? (
+                            <>
                                 <th scope="col" class="terrain-num">
-                                    {unit}
+                                    守备
                                 </th>
-                            ))}
-                            <th scope="col">备注</th>
-                        </>
-                    ) : (
-                        TERRAIN_MOVE_TYPES.map((move) => (
-                            <th scope="col" class="terrain-num">
-                                {move}
-                            </th>
-                        ))
-                    )
-                }
-            </tr>
-        </thead>
-        {
-            TERRAIN_GROUPS.map((group) => (
-                <tbody>
-                    <tr>
-                        <th scope="rowgroup" colspan={columnCount}>
-                            {group.title}
-                        </th>
-                    </tr>
-                    {group.terrains.map((terrain) => (
+                                {TERRAIN_UNIT_TYPES.map((unit) => (
+                                    <th scope="col" class="terrain-num">
+                                        {unit}
+                                    </th>
+                                ))}
+                                <th scope="col">备注</th>
+                            </>
+                        ) : (
+                            TERRAIN_MOVE_TYPES.map((move) => (
+                                <th scope="col" class="terrain-num">
+                                    {move}
+                                </th>
+                            ))
+                        )
+                    }
+                </tr>
+            </thead>
+            {
+                TERRAIN_GROUPS.map((group) => (
+                    <tbody>
                         <tr>
-                            <th scope="row">{terrain.name}</th>
-                            {view === 'bonus' ? (
-                                <>
-                                    {[terrain.defense, ...(terrain.unitBonus ?? ZERO_BONUS)].map((value) => {
-                                        const cell = formatSigned(value);
-                                        return <td class:list={['terrain-num', toneClass[cell.tone]]}>{cell.text}</td>;
-                                    })}
-                                    <td>{terrainNotes(terrain).join('；')}</td>
-                                </>
-                            ) : (
-                                terrain.moveCost.map((cost) => (
-                                    <td class:list={['terrain-num', { 'terrain-zero': cost === null }]} title={cost === null ? '不可通行' : undefined}>
-                                        {formatMoveCost(cost)}
-                                    </td>
-                                ))
-                            )}
+                            <th scope="rowgroup" colspan={columnCount}>
+                                <span class="sticky-col-label">{group.title}</span>
+                            </th>
                         </tr>
-                    ))}
-                </tbody>
-            ))
-        }
-    </table>
+                        {group.terrains.map((terrain) => (
+                            <tr>
+                                <th scope="row">{terrain.name}</th>
+                                {view === 'bonus' ? (
+                                    <>
+                                        {[terrain.defense, ...(terrain.unitBonus ?? ZERO_BONUS)].map((value) => {
+                                            const cell = formatSigned(value);
+                                            return <td class:list={['terrain-num', toneClass[cell.tone]]}>{cell.text}</td>;
+                                        })}
+                                        <td>{terrainNotes(terrain).join('；')}</td>
+                                    </>
+                                ) : (
+                                    terrain.moveCost.map((cost) => (
+                                        <td class:list={['terrain-num', { 'terrain-zero': cost === null }]} title={cost === null ? '不可通行' : undefined}>
+                                            {formatMoveCost(cost)}
+                                        </td>
+                                    ))
+                                )}
+                            </tr>
+                        ))}
+                    </tbody>
+                ))
+            }
+        </table>
+    </div>
 </div>
+
+<FloatTableHead />
 
 <style>
     .terrain-num {

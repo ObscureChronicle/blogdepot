@@ -35,6 +35,17 @@ describe('Table_Terrain.astro', () => {
         expect(html).toContain('荆扬特性 +20');
     });
 
+    it('pins the terrain column and floats the header on long, wide tables', async () => {
+        for (const view of ['bonus', 'move'] as const) {
+            const html = await render(view);
+            // 悬浮表头：包装元素 + 横向滚动容器，脚本按这两个属性找表格
+            expect(html).toMatch(/data-float-head[\s\S]*class="overflow-x-auto"[^>]*data-float-scroller/);
+            expect(html).toMatch(/<table[^>]*class="[^"]*\btable-sticky-col\b/);
+            // 跨列的组标题行固定不住整格，组名放进 .sticky-col-label 留在左侧
+            expect(html.match(/class="sticky-col-label"/g)).toHaveLength(TERRAIN_GROUPS.length);
+        }
+    });
+
     it('marks impassable terrain in the move view', async () => {
         const html = await render('move');
         expect(html).toContain('>步兵</th>');

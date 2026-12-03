@@ -16,14 +16,14 @@ const { items, current, ownTags = [], class: className } = Astro.props;
         {
             items.map((item) => (
                 <li class="breadcrumb-item">
-                    <a href={item.href} class="hover:underline hover:underline-offset-2 hover:decoration-1">
+                    <a href={item.href} class="inline-block py-1.5 -my-1.5 hover:underline hover:underline-offset-2 hover:decoration-1">
                         {item.label}
                     </a>
                 </li>
             ))
         }
         <li id="breadcrumb-dynamic" class="breadcrumb-item" data-own-tags={JSON.stringify(ownTags)} hidden>
-            <a href="#" class="hover:underline hover:underline-offset-2 hover:decoration-1" data-breadcrumb-dynamic-link>
+            <a href="#" class="inline-block py-1.5 -my-1.5 hover:underline hover:underline-offset-2 hover:decoration-1" data-breadcrumb-dynamic-link>
                 &nbsp;
             </a>
         </li>
@@ -32,6 +32,7 @@ const { items, current, ownTags = [], class: className } = Astro.props;
 </nav>
 
 <style>
+    /* 链接上下各加 6px 内边距、再用负外边距抵消：点击区域高 32px（触控下限 24px），版面不变 */
     .breadcrumb-item:not(:last-child)::after {
         content: '›';
         display: inline-block;
