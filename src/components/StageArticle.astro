@@ -1,6 +1,7 @@
 ---
-// 关卡词条正文的外壳：把渲染好的 MDX 正文交给 stage-content.ts 做排版增强（出阵名单、战利品链接），
+// 关卡词条正文的外壳：把渲染好的 MDX 正文交给 stage-content.ts 做排版增强（出阵名单、战利品链接、阵营着色），
 // 正文里有两条以上攻略注解时，在开头放「展开全部注解」开关。只在服务端运行，可以导入 wiki-links.ts。
+import type { Edition } from '../data/editions';
 import { ITEMS } from '../data/items';
 import { countStageGuides, enhanceStageHtml } from '../utils/stage-content';
 import { getWikiLink } from '../utils/wiki-links';
@@ -8,11 +9,21 @@ import { getWikiLink } from '../utils/wiki-links';
 // 道具（src/content/projects/item/）不在 wiki-links 的物品映射里，按 ITEMS 的名称补上
 const consumableLinks = new Map(Object.entries(ITEMS).map(([slug, item]) => [item.name, `/projects/item/${slug}/`]));
 
+type Props = {
+    /** 关卡所属版本，决定阵营配色（本传 / 星命诀不同） */
+    edition?: Edition;
+};
+
+const { edition = 'base' } = Astro.props as Props;
 const html = await Astro.slots.render('default');
-const enhanced = enhanceStageHtml(html, {
-    character: (name) => getWikiLink('character', name),
-    item: (name) => getWikiLink('item', name) ?? consumableLinks.get(name) ?? null
-});
+const enhanced = enhanceStageHtml(
+    html,
+    {
+        character: (name) => getWikiLink('character', name),
+        item: (name) => getWikiLink('item', name) ?? consumableLinks.get(name) ?? null
+    },
+    edition
+);
 const guideCount = countStageGuides(html);
 ---
 

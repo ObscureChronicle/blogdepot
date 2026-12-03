@@ -257,6 +257,23 @@ html.dark {
             transition: none;
         }
     }
+
+    /* 关卡阵营色（版本 → 阵营 → 颜色的对应在 src/data/sides.ts），由 stage-content.ts 的 colorSides 加上 */
+    .side-blue {
+        color: var(--side-blue);
+    }
+
+    .side-red {
+        color: var(--side-red);
+    }
+
+    .side-green {
+        color: var(--side-green);
+    }
+
+    .side-yellow {
+        color: var(--side-yellow);
+    }
 }
 
 /*

@@ -108,7 +108,7 @@ const breadcrumb = {
                 stageCatalog ? (
                     <StageCatalog entries={stageCatalog.entries} endings={stageCatalog.endings} />
                 ) : isStage ? (
-                    <StageArticle>
+                    <StageArticle edition={stageOutline?.edition ?? 'base'}>
                         <Content />
                     </StageArticle>
                 ) : (

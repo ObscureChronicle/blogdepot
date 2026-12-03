@@ -1,3 +1,4 @@
+import { sideColorVar } from '../data/sides';
 import { getWikiLink } from '../utils/wiki-links';
 
 // 关卡名 → 关卡页链接，按 variant 区分本传（base）与星命诀（dlc）
@@ -70,11 +71,7 @@ const CAMPAIGN_LINKS = {
     },
 };
 
-// 阵营 → 颜色，颜色变量定义在 global.css；助战军按我军处理
-const SIDE_COLORS = {
-    base: { '我军': 'var(--side-blue)', '盟军': 'var(--side-green)', '敌军': 'var(--side-red)' }, // 本传：我军蓝、盟军绿、敌军红
-    dlc: { '我军': 'var(--side-red)', '盟军': 'var(--side-yellow)', '敌军': 'var(--side-blue)' }, // 星命诀：我军红、盟军黄、敌军蓝
-};
+// 阵营 → 颜色：本传 / 星命诀的配色规则在 src/data/sides.ts，与关卡正文的阵营着色共用
 
 const FACTION_LINKS = {
     '敌军': '',
@@ -131,7 +128,7 @@ export default function StageStringTable({ data, variant = 'base' }) {
     const getCellColor = (value, colIndex) => {
         if (colIndex === 1) {
             const side = value === '助战军' ? '我军' : value;
-            if (SIDE_COLORS[variant][side]) return SIDE_COLORS[variant][side];
+            if (side === '我军' || side === '盟军' || side === '敌军') return sideColorVar(variant, side);
         }
         return 'inherit'; // 默认沿用正文颜色
     };
