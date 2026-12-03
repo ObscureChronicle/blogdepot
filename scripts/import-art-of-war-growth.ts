@@ -20,6 +20,13 @@ const BIO_DIR = 'src/content/projects/bio';
 const NAME_ALIASES: Record<string, string> = { 麴演: '麹演', 毌丘俭: '毋丘俭', 毌丘甸: '毋丘甸' };
 /** 表格里的特质名与特质词条写法不同时登记在这里 */
 const TRAIT_ALIASES: Record<string, string> = { 犄角: '掎角' };
+/**
+ * 表格中某条路线的特质名写错时按人物词条更正：人物 → 路线 → { 表格写法: 更正后 }，习得等级沿用表格。
+ * 廖豪的智略路线在表格里照抄了武勇路线的「长驱」「骁勇」，词条中对应形态（军师刺史）为「明候」「审慎」。
+ */
+const ROUTE_TRAIT_FIXES: Record<string, Record<string, Record<string, string>>> = {
+    廖豪: { 智略路线: { 长驱: '明候', 骁勇: '审慎' } }
+};
 
 // ---------- 读取 xlsx ----------
 
@@ -199,7 +206,10 @@ for (const sheet of readSheets(INPUT)) {
     const title = NAME_ALIASES[sheet.name] ?? sheet.name;
     const bio = bioByTitle.get(title);
     if (!bio) throw new Error(`工作表「${sheet.name}」找不到对应的人物词条（可在 NAME_ALIASES 登记）`);
-    const routes = parseSheet(sheet);
+    const routes = parseSheet(sheet).map((route) => {
+        const fixes = route.route ? ROUTE_TRAIT_FIXES[title]?.[route.route] : undefined;
+        return fixes ? { ...route, traits: route.traits.map((t) => (fixes[t.name] ? { ...t, name: fixes[t.name] } : t)) } : route;
+    });
     growth[bio.slug] = { name: title, routes };
 
     // 核对：表格里的特质应出现在人物词条的 baseForms 里（带 * 的强化版去星比较）

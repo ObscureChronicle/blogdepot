@@ -112,6 +112,14 @@ test('ART_OF_WAR_GROWTH (real data): every art has a 本传 entry with enough le
     }
 });
 
+test('ART_OF_WAR_GROWTH (real data): 廖豪的智略路线使用更正后的特质，而不是表格照抄的武勇路线', () => {
+    const traits = ART_OF_WAR_GROWTH.liaohao.routes.map((r) => [r.route, r.traits.map((t) => t.name)]);
+    assert.deepEqual(traits, [
+        ['武勇路线', ['青徐', '豪桀', '长驱', '骁勇']],
+        ['智略路线', ['青徐', '豪桀', '明候', '审慎']]
+    ]);
+});
+
 test('ART_OF_WAR_GROWTH (real data): every trait links to a trait entry', () => {
     for (const character of Object.values(ART_OF_WAR_GROWTH)) {
         for (const route of character.routes) {

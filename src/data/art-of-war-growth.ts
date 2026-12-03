@@ -45,8 +45,8 @@ export const ART_OF_WAR_GROWTH: Readonly<Record<string, CharacterGrowth>> = {
                 traits: [
                     { name: '青徐', level: '初始' },
                     { name: '豪桀', level: '初始' },
-                    { name: '长驱', level: 19 },
-                    { name: '骁勇', level: 29 }
+                    { name: '明候', level: 19 },
+                    { name: '审慎', level: 29 }
                 ]
             }
         ]
