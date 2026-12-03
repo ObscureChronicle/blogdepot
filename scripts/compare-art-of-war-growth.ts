@@ -181,7 +181,6 @@ function parseSheet(sheet: Sheet): GrowthRoute[] {
             return {
                 name,
                 levels: filled,
-                ...(Array.isArray(name) ? { note: '剧情领悟，按能力值判定为霸道、王道或帝道' } : {}),
                 ...(notes.length ? { note: notes.join('；') } : {})
             };
         }),

@@ -161,7 +161,8 @@ describe('BiographyLayout.astro 军略成长', () => {
         ...(name ? { route: name } : {}),
         arts: [
             { name: art, levels: ['33/剧情', null, 12] },
-            { name: ['霸道', '王道', '帝道'], levels: ['剧情'] }
+            { name: ['霸道', '王道', '帝道'], levels: ['剧情'], note: '剧情领悟' },
+            { name: '奇袭', levels: [3], note: '' }
         ],
         traits
     });
@@ -193,8 +194,9 @@ describe('BiographyLayout.astro 军略成长', () => {
         expect(section).toContain('<a href="/projects/art-of-war/guwu/">鼓舞</a>');
         expect(section).toContain('Lv33 或剧情');
         expect(section).toContain('>—</td>');
-        // 三选一的军略没写 note 时显示通用说明
-        expect(section).toContain('剧情领悟，按能力值判定为霸道、王道或帝道');
+        // 写了 note 的军略在表格下方出附注；note 为空不出
+        expect(section).toContain('霸道 / 王道 / 帝道：剧情领悟');
+        expect(section).not.toContain('奇袭：');
         expect(section).toContain('>特质习得</h2>');
         // 写成「豪桀*」的强化版：链接到去星的词条，星号标成上标
         expect(section).toMatch(/>豪桀<\/a><sup>\*<\/sup>/);

@@ -17,6 +17,7 @@ export type GrowthArt = {
     name: string | readonly string[];
     /** 按技能等级排列（下标 0 为 Ⅰ）；null 表示该人物没有这一级 */
     levels: readonly (ArtRequirement | null)[];
+    /** 附注：不为空时显示在军略表下方，写成「军略名：附注」 */
     note?: string;
 };
 
@@ -47,9 +48,6 @@ export type CharacterGrowth = {
 
 export const ROMAN_LEVELS = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'] as const;
 
-/** 三选一的军略没写 note 时显示的说明 */
-export const BRANCH_ART_NOTE = '剧情领悟，按能力值判定为霸道、王道或帝道';
-
 /** 领悟条件的显示文字 */
 export function formatRequirement(requirement: ArtRequirement | null): string {
     if (requirement === null) return '—';
@@ -68,9 +66,6 @@ export const artNames = (art: GrowthArt): readonly string[] => (typeof art.name 
 
 /** 军略名的显示文字（三选一的军略用「/」连接） */
 export const artLabel = (art: GrowthArt): string => artNames(art).join(' / ');
-
-/** 军略的说明：三选一的军略没写 note 时用通用说明 */
-export const artNote = (art: GrowthArt): string | undefined => art.note ?? (typeof art.name === 'string' ? undefined : BRANCH_ART_NOTE);
 
 /** 去掉强化版特质名末尾的星号，得到特质词条名 */
 export const plainTraitName = (name: string): string => name.replace(/\*+$/, '');

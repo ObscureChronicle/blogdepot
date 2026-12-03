@@ -5,8 +5,6 @@ import path from 'node:path';
 import { TRAIT_MAP } from '../src/data/trait-meta.ts';
 import {
     artNames,
-    artNote,
-    BRANCH_ART_NOTE,
     buildGrowthIndex,
     extractGrowthRoutes,
     findArtLearners,
@@ -118,8 +116,9 @@ test('extractGrowthRoutes: parses the MDX prop, including 三选一 arts, null l
     assert.equal(routes[1].form, undefined);
     assert.deepEqual(routes[0].arts[0], { name: '鼓舞', levels: ['剧情', 5, '33/剧情', null, '仅剧情'] });
     assert.deepEqual(routes[0].arts[1].name, ['霸道', '王道', '帝道']);
-    assert.equal(artNote(routes[0].arts[1]), BRANCH_ART_NOTE);
-    assert.equal(artNote(routes[0].arts[2]), 'Ⅰ：说明');
+    // note 只取词条里写的，不再为三选一的军略自动补说明
+    assert.equal(routes[0].arts[1].note, undefined);
+    assert.equal(routes[0].arts[2].note, 'Ⅰ：说明');
     assert.deepEqual(routes[0].traits[1], { name: '悬壶', level: 12, replaces: '针砭' });
     assert.equal(plainTraitName(routes[0].traits[0].name), '豪桀');
 });
