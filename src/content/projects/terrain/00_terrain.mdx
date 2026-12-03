@@ -1,0 +1,24 @@
+---
+title: 地形
+tags:
+  - terrain
+  - wiki-d
+---
+
+import TableTerrain from '../../../components/Table_Terrain.astro';
+
+部队所处的地形会影响其守备、所能造成的伤害与行军速度。地形提供的守备加值直接计入<a href='/projects/term/3-9/'>守备</a>；地形克度与兵种相乘，影响<a href='/projects/term/1-6/'>伤害</a>上限。
+
+<h2 class="edition-title edition-title--base">本传</h2>
+
+<h3 class="section-title section-title--base">守备与地形克度</h3>
+
+「守备」为地形提供的守备加值；各兵种一栏为该兵种部队处于此地形时的地形克度修正（%）。「高地」等为地形标注；部分地形对持有特定汉文化<a href='/projects/trait/00_trait/'>地域特性</a>的将领另有加成，列于备注。
+
+<TableTerrain view="bonus" />
+
+<h3 class="section-title section-title--base">移动消耗</h3>
+
+部队进入该地形所需消耗的机动。「×」表示不可通行。
+
+<TableTerrain view="move" />

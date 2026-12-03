@@ -24,6 +24,7 @@ const CATEGORY_TAG_SLUGS = {
     // wiki
     兵种: 'class',
     兵装: 'equipment',
+    地形: 'terrain',
     关卡: 'stage',
     技能: 'skill',
     军略: 'art-of-war',

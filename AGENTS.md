@@ -83,6 +83,7 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 
 ### 其他
 
+- 地形总览（`projects/terrain/00_terrain.mdx`）的两张表由 `Table_Terrain.astro` 渲染，数据在 `src/data/terrain.ts`（从游戏工程文件的地形数据库整理，以「地形标识」图块组为准，例外写在文件头注释里）；改数值时改这个文件，不要在 MDX 里手写表格。
 - 站点配置（导航、Hero 等）在 `src/data/site-config.ts`。
 - GA4、Algolia、Waline 的 ID 和地址集中在 `site-config.ts` 的具名导出 `thirdParty`（都是公开的客户端配置，项目不依赖 `.env`）。客户端 `<script>` 只导入 `thirdParty`，不要导入默认的 `siteConfig`，否则整份站点配置会被打进浏览器 JS。
 - 评论（`WalineComments.astro`）、搜索框（`AlgoliaSearch.astro`，只在 `/tags/` 使用）、回到顶部按钮都是普通 Astro `<script>`，在 `astro:page-load` 里初始化以兼容 ClientRouter 换页；React 只用于人物页和 blog 里的图表。
