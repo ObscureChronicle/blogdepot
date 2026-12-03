@@ -1,0 +1,346 @@
+---
+// 本传流程总览（00_stage）的「野心走势」：三条参考路线（霸道 / 王道 / 帝道）逐个决策点的野心值。
+// 服务端渲染的 SVG，不带脚本；数据在 src/data/ambition-routes.ts（整理自 zgzilmm 攻略注解），下方附同一份数据的表格。
+import { AMBITION_POINTS, AMBITION_ROUTES, type AmbitionPoint, type AmbitionRoute } from '../data/ambition-routes';
+
+// 画布（viewBox 单位，按 1:1 像素设计；窄屏横向滚动，不缩小字号）
+const WIDTH = 720;
+const PLOT = { left: 36, right: WIDTH - 92, top: 28, bottom: 248 };
+const LABEL_TOP = PLOT.bottom + 12;
+const HEIGHT = LABEL_TOP + 104;
+
+const n = AMBITION_POINTS.length;
+const xAt = (i: number) => PLOT.left + (i * (PLOT.right - PLOT.left)) / (n - 1);
+const yAt = (v: number) => PLOT.bottom - (v / 100) * (PLOT.bottom - PLOT.top);
+const fmt = (v: number) => Math.round(v * 10) / 10;
+
+const TICKS = [0, 25, 50, 75, 100];
+
+const lines = AMBITION_ROUTES.map((route) => ({
+    route,
+    path: AMBITION_POINTS.map((p, i) => `${i ? 'L' : 'M'}${fmt(xAt(i))} ${fmt(yAt(p.routes[route.id].value))}`).join(' '),
+    end: AMBITION_POINTS[n - 1].routes[route.id].value
+}));
+
+// 三线取同一值的点只画一个（不分路线），其余每条路线各画一个
+const allSame = (p: AmbitionPoint) => AMBITION_ROUTES.every((r) => p.routes[r.id].value === p.routes.ba.value && p.routes[r.id].choice === p.routes.ba.choice);
+const pointLabel = (p: AmbitionPoint) => (p.stage ? `${p.stageTitle} · ${p.event}` : '初始');
+type Dot = { x: number; y: number; route: AmbitionRoute | null; title: string };
+const dots: Dot[] = AMBITION_POINTS.flatMap((p, i): Dot[] => {
+    if (allSame(p)) {
+        const c = p.routes.ba;
+        return [{ x: xAt(i), y: yAt(c.value), route: null, title: `${pointLabel(p)} · ${p.stage ? `三线均选「${c.choice}」 · ` : ''}野心 ${c.value}` }];
+    }
+    return AMBITION_ROUTES.map((r) => {
+        const c = p.routes[r.id];
+        return { x: xAt(i), y: yAt(c.value), route: r.id, title: `${pointLabel(p)} · ${r.name}线选「${c.choice}」 · 野心 ${c.value}` };
+    });
+});
+
+// 横轴：同一关卡的决策点共用一个关卡名，标在这几个点的正中
+const groups: { title: string; slug: string | null; from: number; to: number }[] = [];
+AMBITION_POINTS.forEach((p, i) => {
+    const last = groups.at(-1);
+    if (last && last.slug === p.stage) last.to = i;
+    else groups.push({ title: p.stageTitle, slug: p.stage, from: i, to: i });
+});
+// 判定发生在定军山之战战后，即最后一个决策点
+const judgmentX = xAt(n - 1);
+
+const ends = lines.map((l) => `${l.route.name}线终于 ${l.end}`).join('，');
+const summary = `三条参考路线均从野心 50 出发，到北海之战私藏玉玺后同为 75；邯郸之战起分道，定军山之战战后判定时${ends}。`;
+
+// 表格：同一关卡的连续行合并关卡格
+const rows = AMBITION_POINTS.map((p, i) => {
+    const group = groups.find((g) => g.from <= i && i <= g.to)!;
+    return { point: p, rowspan: group.from === i ? group.to - group.from + 1 : 0, same: allSame(p) };
+});
+const href = (slug: string) => `/projects/stage/${slug}/`;
+const bandText = (band: readonly [number, number]) => `${band[0]}–${band[1]}`;
+---
+
+<h2 id="ambition-trend" class="section-title">野心走势（三线参考）</h2>
+<p>
+    定军山之战战后按隐藏数值「野心」判定终极军略：{AMBITION_ROUTES.map((r, i) => <>{i > 0 && '、'}{bandText(r.band)} 习得「{r.name}Ⅲ」</>)}。初始野心为
+    50，下图是三条参考路线逐个决策点的野心值。
+</p>
+<figure class="ambition not-prose">
+    <div class="ambition__scroll">
+        <svg class="ambition__chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby="ambition-title ambition-desc">
+            <title id="ambition-title">野心走势（三线参考）</title>
+            <desc id="ambition-desc">{summary}</desc>
+
+            {/* 判定区间：淡色横带，右端标注 */}
+            {
+                AMBITION_ROUTES.map((r) => (
+                    <rect
+                        class:list={['ambition__band', `ambition__band--${r.id}`]}
+                        x={PLOT.left}
+                        y={fmt(yAt(r.band[1]))}
+                        width={PLOT.right - PLOT.left}
+                        height={fmt(yAt(r.band[0]) - yAt(r.band[1]))}
+                    />
+                ))
+            }
+
+            {/* 纵轴刻度与网格 */}
+            {
+                TICKS.map((t) => (
+                    <>
+                        <line class="ambition__grid" x1={PLOT.left} x2={PLOT.right} y1={fmt(yAt(t))} y2={fmt(yAt(t))} />
+                        <text class="ambition__tick" x={PLOT.left - 8} y={fmt(yAt(t))} text-anchor="end" dominant-baseline="middle">
+                            {t}
+                        </text>
+                    </>
+                ))
+            }
+
+            {/* 判定线 */}
+            <line class="ambition__judgment" x1={fmt(judgmentX)} x2={fmt(judgmentX)} y1={PLOT.top - 6} y2={PLOT.bottom} />
+            <text class="ambition__judgment-label" x={fmt(judgmentX)} y={PLOT.top - 12} text-anchor="middle">判定</text>
+
+            {/* 横轴：决策点刻度 + 竖排关卡名 */}
+            <line class="ambition__axis" x1={PLOT.left} x2={PLOT.right} y1={PLOT.bottom} y2={PLOT.bottom} />
+            {AMBITION_POINTS.map((_, i) => <line class="ambition__axis" x1={fmt(xAt(i))} x2={fmt(xAt(i))} y1={PLOT.bottom} y2={PLOT.bottom + 4} />)}
+            {
+                groups.map((g) => (
+                    <text class="ambition__stage" x={fmt((xAt(g.from) + xAt(g.to)) / 2)} y={LABEL_TOP}>
+                        {g.title}
+                    </text>
+                ))
+            }
+
+            {/* 三条折线 */}
+            {lines.map((l) => <path class:list={['ambition__line', `ambition__line--${l.route.id}`]} d={l.path} />)}
+
+            {/* 决策点：悬停显示「关卡 · 事件 · 选择 · 野心 N」 */}
+            {
+                dots.map((d) => (
+                    <circle class:list={['ambition__dot', d.route ? `ambition__dot--${d.route}` : 'ambition__dot--all']} cx={fmt(d.x)} cy={fmt(d.y)} r="3.5">
+                        <title>{d.title}</title>
+                    </circle>
+                ))
+            }
+
+            {/* 线尾直接标注路线名与判定区间，不另设图例 */}
+            {
+                lines.map((l) => (
+                    <text class="ambition__end" x={PLOT.right + 10} y={fmt(yAt(l.end))} dominant-baseline="middle">
+                        <tspan class:list={['ambition__end-name', `ambition__end-name--${l.route.id}`]}>{l.route.name}</tspan>
+                        <tspan class="ambition__end-band" dx="6">
+                            {bandText(l.route.band)}
+                        </tspan>
+                    </text>
+                ))
+            }
+        </svg>
+    </div>
+    <figcaption class="ambition__source">整理自zgzilmm攻略（各关卡「攻略注解」中的「当前野心」记录）。</figcaption>
+</figure>
+
+<div class="ambition__table-wrap not-prose">
+    <table class="wiki-table ambition__table">
+        <caption class="sr-only">野心走势数据：各决策点三条路线的选择与野心值</caption>
+        <thead>
+            <tr>
+                <th scope="col" rowspan="2">关卡</th>
+                <th scope="col" rowspan="2">事件</th>
+                {
+                    AMBITION_ROUTES.map((r) => (
+                        <th scope="colgroup" colspan="2">
+                            {r.name}
+                        </th>
+                    ))
+                }
+            </tr>
+            <tr>
+                {
+                    AMBITION_ROUTES.map(() => (
+                        <>
+                            <th scope="col">选择</th>
+                            <th scope="col">野心</th>
+                        </>
+                    ))
+                }
+            </tr>
+        </thead>
+        <tbody>
+            {
+                rows.map(({ point, rowspan, same }) => (
+                    <tr>
+                        {rowspan > 0 && (
+                            <th scope="rowgroup" rowspan={rowspan} class="ambition__table-stage">
+                                {point.stage ? <a href={href(point.stage)}>{point.stageTitle}</a> : point.stageTitle}
+                            </th>
+                        )}
+                        <td>{point.event}</td>
+                        {same ? (
+                            <>
+                                <td colspan="5" class="ambition__table-same">
+                                    {point.stage && <>三线均选「{point.routes.ba.choice}」</>}
+                                    {point.routes.ba.policy && <span class="ambition__policy">（政策：{point.routes.ba.policy}）</span>}
+                                    {point.stage && '，'}野心 {point.routes.ba.value}
+                                </td>
+                            </>
+                        ) : (
+                            AMBITION_ROUTES.map((r) => {
+                                const c = point.routes[r.id];
+                                return (
+                                    <>
+                                        <td>
+                                            {c.choice}
+                                            {c.policy && <span class="ambition__policy">（政策：{c.policy}）</span>}
+                                        </td>
+                                        <td class="ambition__value">{c.value}</td>
+                                    </>
+                                );
+                            })
+                        )}
+                    </tr>
+                ))
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .ambition {
+        margin: 1rem 0 0;
+    }
+
+    /* 窄屏横向滚动，保持图上字号可读 */
+    .ambition__scroll {
+        overflow-x: auto;
+    }
+
+    .ambition__chart {
+        display: block;
+        width: 100%;
+        min-width: 640px;
+        height: auto;
+        font-size: 12px;
+    }
+
+    .ambition__band--ba {
+        fill: color-mix(in srgb, var(--chart-dan) 10%, transparent);
+    }
+
+    .ambition__band--wang {
+        fill: color-mix(in srgb, var(--text-main) 8%, transparent);
+    }
+
+    .ambition__band--di {
+        fill: color-mix(in srgb, var(--chart-leng) 10%, transparent);
+    }
+
+    .ambition__grid {
+        stroke: var(--chart-grid);
+        stroke-width: 0.5;
+    }
+
+    .ambition__axis {
+        stroke: var(--text-main);
+        stroke-width: 0.5;
+    }
+
+    .ambition__tick,
+    .ambition__end-band {
+        fill: var(--chart-text-muted);
+    }
+
+    .ambition__stage {
+        fill: var(--text-main);
+        writing-mode: vertical-rl;
+    }
+
+    .ambition__judgment {
+        stroke: var(--seal-ink);
+        stroke-width: 1;
+        stroke-dasharray: 3 3;
+    }
+
+    .ambition__judgment-label {
+        fill: var(--seal-ink);
+    }
+
+    .ambition__line {
+        fill: none;
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+    }
+
+    .ambition__line--ba {
+        stroke: var(--chart-dan);
+    }
+
+    .ambition__line--wang {
+        stroke: var(--text-main);
+        stroke-dasharray: 6 4;
+    }
+
+    .ambition__line--di {
+        stroke: var(--chart-leng);
+        stroke-dasharray: 0.5 4;
+    }
+
+    .ambition__dot {
+        stroke: var(--bg-main);
+        stroke-width: 1.5;
+    }
+
+    .ambition__dot--ba,
+    .ambition__end-name--ba {
+        fill: var(--chart-dan);
+    }
+
+    .ambition__dot--wang,
+    .ambition__dot--all,
+    .ambition__end-name--wang {
+        fill: var(--text-main);
+    }
+
+    .ambition__dot--di,
+    .ambition__end-name--di {
+        fill: var(--chart-leng);
+    }
+
+    .ambition__end {
+        font-size: 13px;
+    }
+
+    .ambition__source {
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        color: color-mix(in srgb, var(--text-main) 72%, transparent);
+    }
+
+    .ambition__table-wrap {
+        margin: 1rem 0 2rem;
+        overflow-x: auto;
+    }
+
+    .ambition__table {
+        width: 100%;
+        min-width: 40rem;
+    }
+
+    .ambition__table-stage {
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .ambition__table-same {
+        color: color-mix(in srgb, var(--text-main) 72%, transparent);
+    }
+
+    .ambition__value {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    .ambition__policy {
+        font-size: 0.875em;
+        color: color-mix(in srgb, var(--text-main) 72%, transparent);
+    }
+</style>

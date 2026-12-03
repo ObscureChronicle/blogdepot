@@ -43,6 +43,7 @@ const href = (slug: string) => `/projects/stage/${slug}/`;
         </>
     ))
 }
+<slot name="before-endings" />
 {
     endings.length > 0 && (
         <>

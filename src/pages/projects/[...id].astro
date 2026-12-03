@@ -4,6 +4,7 @@ import EntryToc from '../../components/EntryToc.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import StageArticle from '../../components/StageArticle.astro';
 import StageCatalog from '../../components/StageCatalog.astro';
+import AmbitionChart from '../../components/AmbitionChart.astro';
 import StageMeta from '../../components/StageMeta.astro';
 import WalineComments from '../../components/WalineComments.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -106,7 +107,9 @@ const breadcrumb = {
         <div class="max-w-none prose sm:prose-lg font-serif wiki">
             {
                 stageCatalog ? (
-                    <StageCatalog entries={stageCatalog.entries} endings={stageCatalog.endings} />
+                    <StageCatalog entries={stageCatalog.entries} endings={stageCatalog.endings}>
+                        {project.id === 'stage/00_stage' && <AmbitionChart slot="before-endings" />}
+                    </StageCatalog>
                 ) : isStage ? (
                     <StageArticle edition={stageOutline?.edition ?? 'base'}>
                         <Content />
