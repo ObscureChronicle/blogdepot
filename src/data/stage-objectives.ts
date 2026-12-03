@@ -1,9 +1,12 @@
-// 本传各关卡的胜败条件：由 SRPG Studio 工程文件（.srpgs）的地图数据与「变更胜利/败北条件」事件整理而来。
+// 各关卡的胜败条件：由 SRPG Studio 工程文件（.srpgs）的地图数据与「变更胜利/败北条件」事件整理而来。
+// 本传取自本传工程文件，星命诀（stage_DLC_*）取自星命诀工程文件。
 //
 // - 文字照录游戏原文，只去掉句末的「。」；「？？？」是游戏内隐藏的条件，原样保留。
 // - `changes` 是战斗中由事件改写的条件，按通常的触发先后排列；某一侧省略表示该侧不变。
-// - 难度分支取自事件里的难度条件：敉宁、信步为一组，履冰为一组，危亡及以上为一组。
-// - 星命诀（DLC）的关卡不在本传工程文件里，未收录。
+// - 本传的难度分支取自事件里的难度条件：敉宁、信步为一组，履冰为一组，危亡及以上为一组。
+// - 星命诀的难度由变量判定，工程文件里只能看出条件写在「难度设定」事件里，无法确定对应哪一档难度，故注为「视难度而定」。
+// - 星命诀的「星命之夜」（stage_DLC_10）没有战斗，「官渡之战（袁绍方）」（stage_DLC_13）是分支导览页，均不登记；
+//   工程文件里的「东武阳围城战」尚无词条，未收录。
 
 export interface StageObjectiveSet {
     /** 胜利条件，省略表示不变 */
@@ -26,6 +29,9 @@ export interface StageObjectives {
 
 const LIAOHAO = '廖豪败退';
 const CAOCAO = '曹操败退';
+const JUSHOU = '沮授败退';
+const YUANSHAO = '袁绍败退';
+const DLC_DIFFICULTY = '视难度而定';
 
 /** 键为关卡词条的 slug（src/content/projects/stage/ 下的文件名）。 */
 export const STAGE_OBJECTIVES: Readonly<Record<string, StageObjectives>> = {
@@ -174,5 +180,48 @@ export const STAGE_OBJECTIVES: Readonly<Record<string, StageObjectives>> = {
             { trigger: '我军接近西南脱逃点后', difficulty: '敉宁、信步、履冰', victory: ['击退王昶，且廖纮抵达西南角', '？？？'], defeat: ['廖纮败退'] },
             { trigger: '我军接近西南脱逃点后', difficulty: '危亡及以上', victory: ['击退西南晋军，且廖纮抵达西南角', '？？？'], defeat: ['廖纮败退'] }
         ]
-    }
+    },
+    stage_DLC_01: { initial: { victory: ['击退曹操'], defeat: [YUANSHAO] } },
+    stage_DLC_02: {
+        initial: { victory: ['击退挛鞮於夫罗'], defeat: [JUSHOU] },
+        changes: [{ trigger: '开场（「难度设定」事件）', difficulty: DLC_DIFFICULTY, defeat: [JUSHOU, '麹义败退'] }]
+    },
+    stage_DLC_03: {
+        initial: { victory: ['坚持15回合', '击退麹义'], defeat: [JUSHOU, '耿武、闵纯、郭图均败退'] },
+        changes: [{ trigger: '公孙瓒到来后', victory: ['坚守15回合', '击退公孙瓒'] }]
+    },
+    stage_DLC_04: {
+        initial: { victory: ['击退眭固、白绕'], defeat: [JUSHOU] },
+        changes: [{ trigger: '开场（「难度设定」事件）', difficulty: DLC_DIFFICULTY, defeat: [JUSHOU, CAOCAO] }]
+    },
+    stage_DLC_05: {
+        initial: { victory: ['坚持15回合', '击退公孙瓒'], defeat: [JUSHOU] },
+        changes: [{ trigger: '开场（「难度设定」事件）', difficulty: DLC_DIFFICULTY, defeat: [YUANSHAO, JUSHOU] }]
+    },
+    stage_DLC_06: {
+        initial: { victory: ['击退所有敌军'], defeat: [JUSHOU] },
+        changes: [{ trigger: '打通黑山两处道路后', victory: ['击退张燕'] }]
+    },
+    stage_DLC_08: {
+        initial: { victory: ['击退公孙瓒'], defeat: [JUSHOU, '麹义败退'] },
+        changes: [
+            { trigger: '田畴到来后', victory: ['保护田畴'], defeat: [JUSHOU, '麹义败退', '田畴败退'] },
+            { trigger: '田畴攻破易京城门后', victory: ['击退公孙纪'], defeat: [JUSHOU, '麹义败退', '田畴败退'] }
+        ]
+    },
+    stage_DLC_09: {
+        initial: { victory: ['突破易京', '击退公孙瓒'], defeat: [JUSHOU, YUANSHAO] },
+        changes: [{ trigger: '田畴的地道完成后', victory: ['击退公孙瓒'] }]
+    },
+    stage_DLC_11: {
+        initial: { victory: ['击退黎阳守军'], defeat: [JUSHOU, '颜良败退'] },
+        changes: [
+            { trigger: '攻下黎阳、准备渡河后（或曹操先行到来时）', victory: ['击退白马守军'] },
+            { trigger: '看破曹操伏兵后', victory: ['击退曹操'] }
+        ]
+    },
+    stage_DLC_12: { initial: { victory: ['击退曹操'], defeat: [JUSHOU, '文丑败退', '刘备败退'] } },
+    stage_DLC_13_1: { initial: { victory: ['击退曹操'], defeat: [YUANSHAO] } },
+    stage_DLC_13_2: { initial: { victory: ['击退曹军所有主帅'], defeat: [YUANSHAO, JUSHOU] } },
+    stage_DLC_13_3: { initial: { victory: ['击退曹操、夏侯惇', '击退荀彧、廖豪'], defeat: [YUANSHAO, JUSHOU] } }
 };

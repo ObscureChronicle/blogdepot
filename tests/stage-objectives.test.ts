@@ -4,13 +4,16 @@ import { describe, it } from 'node:test';
 import { STAGE_OBJECTIVES } from '../src/data/stage-objectives.ts';
 
 const STAGE_DIR = 'src/content/projects/stage';
-// 本传关卡：stage_01 ~ stage_46 及其 ex 分支；星命诀（stage_DLC_*）不在本传工程文件里
+// 有战斗的关卡：本传 stage_01 ~ stage_46 及其 ex 分支，星命诀 stage_DLC_*；
+// 「星命之夜」没有战斗、「官渡之战（袁绍方）」是分支导览页，不登记
+const NO_BATTLE = new Set(['stage_DLC_10', 'stage_DLC_13']);
 const baseStages = readdirSync(STAGE_DIR)
-    .filter((file) => /^stage_\d+(ex)?\.mdx$/.test(file))
-    .map((file) => file.replace(/\.mdx$/, ''));
+    .filter((file) => /^stage_(\d+(ex)?|DLC_\d+(_\d+)?)\.mdx$/.test(file))
+    .map((file) => file.replace(/\.mdx$/, ''))
+    .filter((stage) => !NO_BATTLE.has(stage));
 
 describe('STAGE_OBJECTIVES', () => {
-    it('covers every base-game stage entry and nothing else', () => {
+    it('covers every stage entry with a battle and nothing else', () => {
         assert.deepEqual(Object.keys(STAGE_OBJECTIVES).sort(), [...baseStages].sort());
     });
 

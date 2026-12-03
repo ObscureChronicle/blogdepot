@@ -29,6 +29,6 @@ describe('StageObjectives.astro', () => {
     });
 
     it('throws for an unregistered stage', async () => {
-        await expect(render('stage_DLC_01')).rejects.toThrow('未登记关卡');
+        await expect(render('stage_DLC_10')).rejects.toThrow('未登记关卡');
     });
 });
