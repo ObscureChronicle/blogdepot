@@ -20,7 +20,7 @@ type TreasureVariant = {
     localization?: PoemLocalization;
     equipment: EquipmentData;
     owner?: string[];
-    materials?: string[];
+    materials?: Materials;
 };
 
 type EquipmentWikiProps = {
@@ -33,8 +33,9 @@ type EquipmentWikiProps = {
     dlcVariants?: TreasureVariant[];
     baseOwner?: string[];
     dlcOwner?: string[];
-    baseMaterials?: string[];
-    dlcMaterials?: string[];
+    /** 合成素材：数量多于 1 时写 { name, count }；有多种配方时写成二维数组，每个子数组是一种配方 */
+    baseMaterials?: Materials;
+    dlcMaterials?: Materials;
     /** 正主以外的关联人物（不分版本）；人物页的「关联装备」由正主和这里反查生成，同一人不要两处都写 */
     relatedPeople?: string[];
     /** 单首附诗的本地化文本；只在配饰附诗总览表里使用，本组件不渲染 */
@@ -66,6 +67,7 @@ import WikiLink from './WikiLink.astro';
 import VariantToggle from './VariantToggle.astro';
 import { STATUS_MAP } from '../utils/wiki-links';
 import { linkStatusNames, linkStatusTokens, type StatusTextPart } from '../utils/status-link-parts';
+import { normalizeRecipes, type MaterialSlot, type Materials } from '../utils/materials';
 
 // 「免疫」「效果」里的状态名 → 状态词条；免疫中的非状态名（如「所有不良状态」）回退到状态总览
 const STATUS_OVERVIEW = '/projects/status/00_status/';
@@ -104,7 +106,8 @@ type ResolvedVariant = {
     equipment?: EquipmentData;
     linkedValues: Record<string, StatusTextPart[]>;
     owner: string[];
-    materials: string[];
+    /** 每个元素是一种配方 */
+    recipes: MaterialSlot[][];
 };
 
 // 单首附诗的旧写法也统一成只有一个元素的数组，渲染时不用分两套
@@ -113,7 +116,7 @@ const resolveVariants = (
     description: string | undefined,
     equipment: EquipmentData | undefined,
     owner: string[],
-    materials: string[]
+    materials: Materials
 ): ResolvedVariant[] => {
     const list = variants && variants.length > 0 ? variants : [{ description: description ?? '', equipment, owner, materials }];
     return list.map((v, i) => ({
@@ -122,7 +125,7 @@ const resolveVariants = (
         equipment: v.equipment,
         linkedValues: buildLinkedValues(v.equipment),
         owner: v.owner ?? owner,
-        materials: v.materials ?? materials
+        recipes: normalizeRecipes(v.materials ?? materials)
     }));
 };
 
@@ -140,8 +143,8 @@ const showBaseEquip = some(base, (v) => hasEquipment(v.equipment));
 const showDlcEquip = some(dlc, (v) => hasEquipment(v.equipment));
 const showBaseOwner = some(base, (v) => v.owner.length > 0);
 const showDlcOwner = some(dlc, (v) => v.owner.length > 0);
-const showBaseMaterials = some(base, (v) => v.materials.length > 0);
-const showDlcMaterials = some(dlc, (v) => v.materials.length > 0);
+const showBaseMaterials = some(base, (v) => v.recipes.length > 0);
+const showDlcMaterials = some(dlc, (v) => v.recipes.length > 0);
 
 // 多首附诗时每个内容块带上分组属性，非首个默认隐藏；只有一首时不加属性，输出与原来一致
 const variantAttrs = (edition: Edition, i: number) =>
@@ -239,15 +242,25 @@ const variantAttrs = (edition: Edition, i: number) =>
                     <Fragment slot={edition}>
                         {editions[edition].map((v, i) => (
                             <table class="wiki-table wiki-table--list not-prose mt-2 max-w-[20rem]" {...variantAttrs(edition, i)}>
-                                <tbody>
-                                    {v.materials.map((item) => (
-                                        <tr>
-                                            <td>
-                                                <WikiLink kind="item" name={item} bare />
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
+                                {v.recipes.map((recipe, r) => (
+                                    <tbody>
+                                        {v.recipes.length > 1 && (
+                                            <tr>
+                                                <th scope="rowgroup" colspan={2}>
+                                                    配方{CHINESE_NUMERALS[r] ?? r + 1}
+                                                </th>
+                                            </tr>
+                                        )}
+                                        {recipe.map((item) => (
+                                            <tr>
+                                                <td>
+                                                    <WikiLink kind="item" name={item.name} bare />
+                                                </td>
+                                                <td class="w-12 text-right">{item.count > 1 ? `×${item.count}` : ''}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                ))}
                             </table>
                         ))}
                     </Fragment>

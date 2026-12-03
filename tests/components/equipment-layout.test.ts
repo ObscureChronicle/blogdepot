@@ -85,3 +85,20 @@ describe('Layout_Equipments.astro 关联人物', () => {
         expect(html).not.toContain('关联人物');
     });
 });
+
+describe('Layout_Equipments.astro 素材', () => {
+    it('shows counts above one and links material names', async () => {
+        const html = await render({ baseMaterials: [{ name: '两刃矛', count: 2 }, '方天'] });
+        expect(html).toContain('>素材</h2>');
+        expect(html).toContain('×2');
+        expect(html).toMatch(/<a href="\/projects\/weapon\/liangrenmao\/"[^>]*>两刃矛<\/a>/);
+        expect(html).not.toContain('配方一');
+    });
+
+    it('labels each recipe when there are several', async () => {
+        const html = await render({ baseMaterials: [['思召', '心月'], ['心月·改']] });
+        expect(html.match(/scope="rowgroup"/g)).toHaveLength(2);
+        expect(html).toContain('配方一');
+        expect(html).toContain('配方二');
+    });
+});
