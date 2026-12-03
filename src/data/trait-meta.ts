@@ -94,6 +94,7 @@ export const TRAIT_MAP: Record<string, TraitInfo> = {
     '持重': { link: '/projects/trait/chizhong/' },
     '赤心': { link: '/projects/trait/chixin/' },
     '冲粹': { link: '/projects/trait/chongcui/' },
+    '出车': { link: '/projects/trait/chuche/' },
     '处下': { link: '/projects/trait/chuxia/' },
     '摧锋': { link: '/projects/trait/cuifeng/' },
     '大族': { link: '/projects/trait/dazu/' },
