@@ -475,7 +475,7 @@ export const SHOPS: readonly Shop[] = [
         maps: [40, 41, 43, 45, 46, 48, 44, 49, 51, 42, 52, 57, 53],
         entries: [
             { kind: 'item', name: '倚天·改', stock: 1 },
-            { kind: 'item', name: '倚天·改（附诗「天命反侧，何罚何祐？」）', stock: 1 },
+            { kind: 'item', name: '心月·改', stock: 1 },
             { kind: 'item', name: '赮虹', stock: 1 },
             { kind: 'item', name: '绿沉', stock: 1, maps: [41, 43, 45, 46, 48, 51, 42, 52, 57, 53] },
             { kind: 'weapon', name: '飞石车', stock: 1, maps: [43, 45, 46, 48, 44, 49, 51, 42, 52, 57, 53], conditional: true },
@@ -654,7 +654,7 @@ export const SHOPS: readonly Shop[] = [
             { kind: 'weapon', name: '诸葛连弩·改', stock: 1, maps: [54, 55, 56, 58, 59, 60, 61, 62, 63], conditional: true },
             { kind: 'item', name: '碧落', stock: 1, maps: [55, 56, 58, 59, 60, 61, 62, 63] },
             { kind: 'item', name: '赮虹·改', stock: 1 },
-            { kind: 'item', name: '倚天·改（附诗「出车襄猃狁，戎衣关洛定。」）', stock: 1, maps: [58, 59, 60, 61, 62, 63] },
+            { kind: 'item', name: '丹心·改', stock: 1, maps: [58, 59, 60, 61, 62, 63] },
             { kind: 'item', name: '双侧马镫', stock: 1, maps: [58, 59, 60, 61, 62, 63] },
             { kind: 'weapon', name: '椎斧', stock: 2, maps: [58, 59, 60, 62, 63] },
             { kind: 'item', name: '离', stock: 1, maps: [56, 58, 59, 60, 61, 62, 63], conditional: true },
