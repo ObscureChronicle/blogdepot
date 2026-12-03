@@ -1,0 +1,55 @@
+---
+// 顶栏的字体切换按钮：改用设备自带的中文字体，不再下载汇文 / 思源宋体分片，适合流量紧张时使用。
+// 状态是 <html>.font-system，存在 localStorage.font；首屏前的读取和换页后的恢复在 BaseLayout.astro 的内联脚本里，
+// 这里只负责点击切换和同步按钮状态。对应的字体栈在 global.css（--cjk-font）与 wenyan.css（--wenyan-font）。
+---
+
+<button
+    type="button"
+    class="font-toggle w-8 h-8 flex items-center justify-center cursor-pointer"
+    aria-label="使用系统字体"
+    aria-pressed="false"
+    title="改用系统字体（不下载网络字体，省流量）"
+    data-font-toggle
+>
+    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 7V4h14v3M12 4v16M9 20h6"></path>
+        <path class="font-toggle-slash" d="M4 3l16 18"></path>
+    </svg>
+</button>
+
+<style>
+    /* 斜线表示「网络字体已关闭」，状态由 <html>.font-system 驱动 */
+    .font-toggle-slash {
+        display: none;
+    }
+    :global(html.font-system) .font-toggle-slash {
+        display: inline;
+    }
+</style>
+
+<script>
+    function syncButtons() {
+        const isSystem = document.documentElement.classList.contains('font-system');
+        document.querySelectorAll<HTMLButtonElement>('[data-font-toggle]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(isSystem));
+            button.title = isSystem ? '恢复汇文字体' : '改用系统字体（不下载网络字体，省流量）';
+        });
+    }
+
+    // 委托在 document 上：模块脚本只执行一次，ClientRouter 换页后顶栏被替换，按钮依然有效
+    document.addEventListener('click', (event) => {
+        const trigger = event.target instanceof Element ? event.target.closest('[data-font-toggle]') : null;
+        if (!trigger) return;
+        const isSystem = document.documentElement.classList.toggle('font-system');
+        try {
+            if (isSystem) localStorage.setItem('font', 'system');
+            else localStorage.removeItem('font');
+        } catch {
+            // 隐私模式等禁用 localStorage 时只在当前页生效
+        }
+        syncButtons();
+    });
+
+    document.addEventListener('astro:page-load', syncButtons);
+</script>

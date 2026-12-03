@@ -1,4 +1,5 @@
 ---
+import FontToggle from './FontToggle.astro';
 import NavLink from './NavLink.astro';
 import NavSearch from './NavSearch.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -39,6 +40,7 @@ const navLinks = siteConfig.headerNavLinks || [];
         )
     }
     <div class="absolute right-0 top-3 z-10 flex items-center gap-2 md:top-8">
+        <FontToggle />
         <NavSearch />
         <ThemeToggle />
     </div>

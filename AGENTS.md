@@ -73,6 +73,7 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 
 - 中文用 `global.css` 里的 `'Huiwen'` 字体族：常规字重显示汇文明朝，字重 600 及以上（`font-semibold`、`font-bold`、`strong`、表头）自动换成汇文正楷，以楷体代替加粗；文存版式用只含正楷的 `'Huiwen ZhengKai'`。缺字回退到思源宋体（`@fontsource-variable/noto-serif-sc`），英文 `font-serif` 仍用 Newsreader。不想显示楷体的地方用 `font-medium`，不要用 `font-semibold`/`font-bold`。
 - 汇文字形很精细，按整个字库切片时每页要下载数 MB，所以 `src/assets/fonts/` 下只放**站内用到的字**，按页面字频分片（每片 30 字），产物提交进仓库。新内容出现子集之外的字时会显示成思源宋体，需要重新生成：`npm run build && node scripts/split-fonts.ts && npm run build`。
+- 中文字体族统一经 `global.css` 的 `--cjk-font` 引用，不要在别处直接写 `'Huiwen'`：顶栏的「系统字体」开关（`FontToggle.astro`，首屏读取在 `BaseLayout.astro` 的 `is:inline` 脚本）给 `<html>` 加 `.font-system`，把它（及文存的 `--wenyan-font`）换成设备自带字体，从而完全不下载中文字体分片。
 - 原始 TTF 放在 `fonts-src/`（已 gitignore，不进仓库）。切片依赖开发依赖 `cn-font-split`；它的 `subsetRemainChars: false` 不生效，脚本会自行删掉子集之外的分片。
 
 ### 测试分层

@@ -24,7 +24,9 @@ const CELL_W = 86;
 const ROW_H = 84;
 const PAD = 10;
 
-// 三行的配色：基础 / 中阶 / 高阶；数值在 global.css 的 --ctree-*（SVG 属性不认 var()，用 style 写）
+// 三行的配色：基础 / 中阶 / 高阶；数值在 global.css 的 --ctree-*（SVG 属性不认 var()，用 style 写）。
+// 节点是「墨框色签」：纸底墨框墨字，左侧色条表示阶位；当前兵种墨底反白（样式见下方 <style>）。
+const BAR_W = 4;
 const TIER_COLORS = ['var(--ctree-tier-0)', 'var(--ctree-tier-1)', 'var(--ctree-tier-2)'];
 const LINE_COLOR = 'var(--ctree-line)';
 
@@ -137,29 +139,19 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
                                             y={node.y - 4}
                                             width={NODE_W + 8}
                                             height={NODE_H + 8}
-                                            rx="6"
                                             style={`fill: ${TIER_COLORS[node.tier]}`}
                                         />
-                                        <rect
-                                            x={node.x}
-                                            y={node.y}
-                                            width={NODE_W}
-                                            height={NODE_H}
-                                            rx="3"
-                                            style={`fill: ${TIER_COLORS[node.tier]}; stroke: ${node.name === current ? '#ffffff' : 'var(--ctree-node-stroke)'}`}
-                                            stroke-width={node.name === current ? 2 : 1.2}
-                                        />
+                                        {/* 框线落在半像素上，1px 墨线不发虚 */}
+                                        <rect class="ctree-box" x={node.x + 0.5} y={node.y + 0.5} width={NODE_W - 1} height={NODE_H - 1} />
+                                        <rect x={node.x} y={node.y} width={BAR_W} height={NODE_H} style={`fill: ${TIER_COLORS[node.tier]}`} />
                                         <text
-                                            x={node.x + NODE_W / 2}
+                                            class="ctree-label"
+                                            x={node.x + (NODE_W + BAR_W) / 2}
                                             y={node.y + NODE_H / 2 + 1}
                                             text-anchor="middle"
                                             dominant-baseline="central"
                                             font-size="14"
                                             font-weight="600"
-                                            fill="#ffffff"
-                                            stroke="#111111"
-                                            stroke-width="1.5"
-                                            paint-order="stroke"
                                         >
                                             {node.name}
                                         </text>
@@ -225,6 +217,28 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
     }
     .ctree-node {
         text-decoration: none;
+    }
+    /* 墨框色签：纸底、1px 墨框、墨字；当前兵种墨底反白；悬停 / 聚焦时底色加深、框线加粗，并亮起阶位色光晕 */
+    .ctree-box {
+        fill: var(--bg-main);
+        stroke: var(--text-main);
+        stroke-width: 1;
+        transition:
+            fill 0.15s,
+            stroke-width 0.15s;
+    }
+    .ctree-label {
+        fill: var(--text-main);
+    }
+    .ctree-node.is-current .ctree-box {
+        fill: var(--text-main);
+    }
+    .ctree-node.is-current .ctree-label {
+        fill: var(--bg-main);
+    }
+    .class-tree-card .ctree-node.is-active:not(.is-current) .ctree-box {
+        fill: var(--bg-muted);
+        stroke-width: 1.5;
     }
     .ctree-node:focus {
         outline: none;

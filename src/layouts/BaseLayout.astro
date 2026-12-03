@@ -17,6 +17,22 @@ const { showHeader = true, breadcrumb, breadcrumbOwnTags = [], ...head } = Astro
 <!doctype html>
 <html lang="zh" class="antialiased break-words">
     <head>
+        {/* 字体切换（FontToggle.astro）：必须是 is:inline 同步脚本，在浏览器排版、开始下载汇文分片之前就换好字体栈；
+            ClientRouter 换页会用新页面的 <html> 属性覆盖 class，所以在 after-swap 里补回（只注册一次） */}
+        <script is:inline>
+            (() => {
+                const apply = () => {
+                    try {
+                        if (localStorage.getItem('font') === 'system') document.documentElement.classList.add('font-system');
+                    } catch {}
+                };
+                apply();
+                if (!window.__fontToggleBound) {
+                    window.__fontToggleBound = true;
+                    document.addEventListener('astro:after-swap', apply);
+                }
+            })();
+        </script>
         <BaseHead breadcrumb={breadcrumb} {...head} />
         <script>
             if (localStorage.theme === 'dark') {

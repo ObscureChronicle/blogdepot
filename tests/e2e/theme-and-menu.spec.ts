@@ -26,6 +26,33 @@ test.describe('主题切换', () => {
     });
 });
 
+test.describe('系统字体开关', () => {
+    test('开启后刷新与站内换页都保留，且不再加载汇文字体', async ({ page }) => {
+        await page.goto('/');
+        const html = page.locator('html');
+        const button = page.locator('[data-font-toggle]');
+        await expect(button).toHaveAttribute('aria-pressed', 'false');
+
+        await button.click();
+        await expect(html).toHaveClass(/font-system/);
+        await expect(button).toHaveAttribute('aria-pressed', 'true');
+
+        await page.reload();
+        await expect(html).toHaveClass(/font-system/);
+        await page.evaluate(() => document.fonts.ready);
+        const loadedHuiwen = await page.evaluate(() => [...document.fonts].filter((f) => f.family.includes('Huiwen') && f.status !== 'unloaded').length);
+        expect(loadedHuiwen).toBe(0);
+
+        await page.locator('#menu-items a[href="/blog/"]').evaluate((a: HTMLAnchorElement) => a.click());
+        await page.waitForURL('**/blog/');
+        await expect(html).toHaveClass(/font-system/);
+        await expect(page.locator('[data-font-toggle]')).toHaveAttribute('aria-pressed', 'true');
+
+        await page.locator('[data-font-toggle]').click();
+        await expect(html).not.toHaveClass(/font-system/);
+    });
+});
+
 test.describe('移动端导航菜单', () => {
     test('点击展开按钮会打开菜单，再点一次会关闭', async ({ page }) => {
         onlyOn('mobile', '菜单展开按钮 md:hidden，只在窄视口下可见');

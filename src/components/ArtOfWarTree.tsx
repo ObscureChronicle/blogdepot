@@ -7,6 +7,10 @@ const CELL_H = 90;
 const NODE_W = 56;
 const NODE_H = 32;
 const PAD = 18;
+// 节点是「墨框色签」（与兵种树一致）：纸底墨框墨字，左侧色条表示军略类别；颜色取主题变量，亮暗自动切换
+const BAR_W = 4;
+const INK = 'var(--text-main)';
+const PAPER = 'var(--bg-main)';
 
 const width = PAD * 2 + (treeColumns - 1) * CELL_W + NODE_W;
 const height = PAD * 2 + (treeLevels - 1) * CELL_H + NODE_H;
@@ -65,21 +69,18 @@ export default function ArtOfWarTree() {
                             <marker id="aow-exclusive" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
                                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff4d4d" />
                             </marker>
-                            {/* 渐变发光：由内到外多层模糊叠加，形成柔和的光晕 */}
-                            <filter id="aow-glow" x="-80%" y="-80%" width="260%" height="260%">
-                                <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="far" />
-                                <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="near" />
-                                <feMerge>
-                                    <feMergeNode in="far" />
-                                    <feMergeNode in="near" />
-                                    <feMergeNode in="SourceGraphic" />
-                                </feMerge>
-                            </filter>
                         </defs>
 
                         {/* 等级行标识 */}
                         {Array.from({ length: treeLevels }, (_, i) => (
-                            <text key={i} x={2} y={PAD + i * CELL_H + NODE_H / 2} dominantBaseline="central" fontSize={11} fill="#9ca3af">
+                            <text
+                                key={i}
+                                x={2}
+                                y={PAD + i * CELL_H + NODE_H / 2}
+                                dominantBaseline="central"
+                                fontSize={11}
+                                style={{ fill: 'color-mix(in srgb, var(--text-main) 62%, transparent)' }}
+                            >
                                 LV{i + 1}
                             </text>
                         ))}
@@ -112,7 +113,8 @@ export default function ArtOfWarTree() {
                                 const isActive = active === node.slug;
                                 const isRelated = !related || related.has(node.slug);
                                 const relatedKind = related?.get(node.slug);
-                                // 悬停目标用自身配色发光，相关军略按关系类型用蓝/红发光
+                                // 悬停目标用自身配色发光，相关军略按关系类型用蓝/红发光；
+                                // 光晕是直角的，保留模糊发光以拉开与周围节点的对比（设计规范 §6.14）
                                 const haloColor = isActive ? node.color : relatedKind === 'pre' ? '#5b9bd5' : relatedKind === 'exclusive' ? '#ff4d4d' : null;
                                 return (
                                     <a
@@ -122,45 +124,38 @@ export default function ArtOfWarTree() {
                                         onMouseLeave={() => setActive(null)}
                                         onFocus={() => setActive(node.slug)}
                                         onBlur={() => setActive(null)}
-                                        style={{ opacity: isRelated || isActive ? 1 : 0.25 }}
+                                        // 正文链接的虚线下划线会画到节点文字下方，这里关掉
+                                        style={{ opacity: isRelated || isActive ? 1 : 0.25, textDecoration: 'none' }}
                                     >
                                         <title>{`${node.name}（${node.group}）`}</title>
-                                        {haloColor && (
-                                            <rect
-                                                x={nodeX(node) - (isActive ? 5 : 4)}
-                                                y={nodeY(node) - (isActive ? 5 : 4)}
-                                                width={NODE_W + (isActive ? 10 : 8)}
-                                                height={NODE_H + (isActive ? 10 : 8)}
-                                                rx={isActive ? 7 : 6}
-                                                fill={haloColor}
-                                                fillOpacity={isActive ? 0.35 : 0.25}
-                                                stroke={haloColor}
-                                                strokeWidth={isActive ? 2.5 : 2}
-                                                filter="url(#aow-glow)"
-                                                pointerEvents="none"
-                                            />
-                                        )}
+                                        {/* 光晕与兵种树一致：比节点四周各大 4px 的直角色块，模糊 3px，悬停项 0.9、相关项 0.55 */}
                                         <rect
-                                            x={nodeX(node)}
-                                            y={nodeY(node)}
-                                            width={NODE_W}
-                                            height={NODE_H}
-                                            rx={3}
-                                            fill={node.color}
-                                            stroke={isActive ? '#111827' : '#374151'}
-                                            strokeWidth={isActive ? 2.2 : 1.2}
+                                            x={nodeX(node) - 4}
+                                            y={nodeY(node) - 4}
+                                            width={NODE_W + 8}
+                                            height={NODE_H + 8}
+                                            fill={haloColor ?? node.color}
+                                            pointerEvents="none"
+                                            style={{ opacity: isActive ? 0.9 : haloColor ? 0.55 : 0, filter: 'blur(3px)', transition: 'opacity 0.15s' }}
                                         />
+                                        {/* 框线落在半像素上，1px 墨线不发虚；悬停时底色加深、框线加粗 */}
+                                        <rect
+                                            x={nodeX(node) + 0.5}
+                                            y={nodeY(node) + 0.5}
+                                            width={NODE_W - 1}
+                                            height={NODE_H - 1}
+                                            style={{ fill: isActive ? 'var(--bg-muted)' : PAPER, stroke: INK }}
+                                            strokeWidth={isActive ? 1.5 : 1}
+                                        />
+                                        <rect x={nodeX(node)} y={nodeY(node)} width={BAR_W} height={NODE_H} fill={node.color} />
                                         <text
-                                            x={nodeX(node) + NODE_W / 2}
+                                            x={nodeX(node) + (NODE_W + BAR_W) / 2}
                                             y={nodeY(node) + NODE_H / 2 + 1}
                                             textAnchor="middle"
                                             dominantBaseline="central"
                                             fontSize={16}
                                             fontWeight={600}
-                                            fill="#ffffff"
-                                            stroke="#111111"
-                                            strokeWidth={1.5}
-                                            paintOrder="stroke"
+                                            style={{ fill: INK }}
                                         >
                                             {node.name}
                                         </text>

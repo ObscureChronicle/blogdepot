@@ -28,4 +28,15 @@ describe('Nav.astro', () => {
         expect(html).toContain('href="/blog/"');
         expect(html).toMatch(/<button id="theme-toggle"[^>]*aria-label="切换深色模式"[^>]*><svg[^>]*theme-toggle-icon/);
     });
+
+    it('系统字体开关排在检索、深浅色按钮左侧', async () => {
+        const html = await render();
+        expect(html).toMatch(/<button[^>]*aria-label="使用系统字体"[^>]*aria-pressed="false"/);
+        const font = html.indexOf('data-font-toggle');
+        const search = html.indexOf('data-nav-search');
+        const theme = html.indexOf('id="theme-toggle"');
+        expect(font).toBeGreaterThan(-1);
+        expect(font).toBeLessThan(search);
+        expect(search).toBeLessThan(theme);
+    });
 });

@@ -11,6 +11,11 @@
     --wenyan-rule: color-mix(in srgb, var(--text-main) 45%, transparent);
 }
 
+/* 顶栏「系统字体」开关（FontToggle.astro）：去掉汇文正楷，直接用系统楷体 */
+html.font-system {
+    --wenyan-font: 'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+}
+
 /* 题头：标题居中，题解小字，下方一道细双线 */
 .wenyan-header {
     /* 与正文同宽：正文是 sm:prose-lg（18px）下的 max-w-[38em]，换算成 rem 是 42.75rem */
