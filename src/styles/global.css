@@ -543,6 +543,11 @@ html.dark {
     color: var(--wiki-link);
 }
 
+/* 着阵营色、朱批里的链接沿用外层颜色：颜色表示阵营 / 强调，链接靠下划线辨认（设计规范 §6.4） */
+.wiki :is(.side-blue, .side-red, .side-green, .side-yellow, .zhupi) a {
+    color: inherit;
+}
+
 table th:where(thead th:last-child):not(:where([class~='not-prose'], [class~='not-prose'] *)),
 tbody td:where(tbody td:last-child, tfoot td:last-child):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
     padding-inline-end: 0.75em;

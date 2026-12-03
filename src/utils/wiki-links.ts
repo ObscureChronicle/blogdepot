@@ -25,6 +25,11 @@ export const CLASS_MAP = maps.class;
 export const STATUS_MAP = maps.status;
 export const ART_MAP = maps.art;
 
+/** 某类映射里能链接的全部名称（关卡正文按这份名单扫描人名） */
+export function getWikiNames(kind: WikiLinkKind): string[] {
+    return Object.keys(maps[kind]);
+}
+
 /** 名称对应的词条链接；没有对应词条时返回 null */
 export function getWikiLink(kind: WikiLinkKind, name: string): string | null {
     return maps[kind][name] ?? null;

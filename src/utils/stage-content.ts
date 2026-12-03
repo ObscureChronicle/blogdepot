@@ -127,10 +127,120 @@ export function colorSides(html: string, edition: Edition, isCharacter: (name: s
     );
 }
 
+// ---- 正文人名链接 ----
+
+// 拆分 HTML：script / style / 注释整段，其余标签各自成段；文本段与标签段交替出现
+const HTML_TOKENS = /(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]*>)/;
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+/** 里面的人名不加链接：标题（目录会收录）、注解的折叠行、已有链接、代码 */
+const SKIP_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'summary', 'a', 'code', 'pre', 'button']);
+/** 带这些类的元素里不加链接：墨钉（链接色会盖过透明字，彩蛋会露出来） */
+const SKIP_CLASS = /(?:^|\s)moding(?:\s|$)/;
+const STAGE_GUIDE = /(?:^|\s)stage-guide(?:\s|$)/;
+
+interface OpenElement {
+    tag: string;
+    /** 元素内不加链接 */
+    skip: boolean;
+    /** 是攻略注解：关闭时恢复外层区块的已链接记录 */
+    guide: boolean;
+}
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** 文本里落在这些片段内的位置：【…】标签（兵种、物品、「郭图线」这类路线名）与登记的误判上下文 */
+function blockedRanges(text: string, falseHits: readonly string[]): [number, number][] {
+    const ranges: [number, number][] = [];
+    for (const m of text.matchAll(/【[^【】]*】/g)) ranges.push([m.index, m.index + m[0].length]);
+    for (const hit of falseHits) {
+        for (let at = text.indexOf(hit); at >= 0; at = text.indexOf(hit, at + 1)) ranges.push([at, at + hit.length]);
+    }
+    return ranges;
+}
+
+export interface CharacterLinkOptions {
+    /** 可链接的人名（本名与别名） */
+    names: readonly string[];
+    /** 人名 → 词条链接 */
+    character: WikiLinker;
+    /** 误判的上下文（含人名的整段文字，如「无法正面」），其中的人名不加链接 */
+    falseHits?: readonly string[];
+}
+
+/**
+ * 正文里的人名加链接，每个区块只链第一次出现：区块是 h2 分区，每条攻略注解（默认折叠）单独算一个区块。
+ * 已有链接里的人名（出阵名单、手写链接）计入所在区块。标题、折叠行、墨钉、【…】标签里的人名不链接。
+ * 阵营着色先做：链接落在 <span class="side-…"> 里面，颜色由样式继承阵营色。
+ */
+export function linkCharacters(html: string, { names, character, falseHits = [] }: CharacterLinkOptions): string {
+    const sorted = [...new Set(names)].filter((name) => name.length >= 2).sort((a, b) => b.length - a.length);
+    if (sorted.length === 0) return html;
+    const pattern = new RegExp(sorted.map(escapeRegExp).join('|'), 'g');
+
+    const stack: OpenElement[] = [];
+    const savedBlocks: Set<string>[] = [];
+    let seen = new Set<string>();
+    const skipping = () => stack.length > 0 && stack[stack.length - 1].skip;
+
+    return html
+        .split(HTML_TOKENS)
+        .map((token, index) => {
+            if (index % 2 === 0) {
+                if (!token) return token;
+                // 已有链接里的人名记为已链接
+                if (stack.some((el) => el.tag === 'a')) {
+                    const name = token.trim();
+                    if (character(name)) seen.add(name);
+                    return token;
+                }
+                if (skipping()) return token;
+                const blocked = blockedRanges(token, falseHits);
+                return token.replace(pattern, (name: string, at: number) => {
+                    if (seen.has(name) || blocked.some(([start, end]) => at >= start && at + name.length <= end)) return name;
+                    const href = character(name);
+                    if (!href) return name;
+                    seen.add(name);
+                    return linkTo(href, name);
+                });
+            }
+
+            const m = /^<(\/?)([a-zA-Z][\w-]*)([^>]*)>$/.exec(token);
+            if (!m) return token; // 注释、script、style、doctype
+            const [, closing, rawTag, attrs] = m;
+            const tag = rawTag.toLowerCase();
+            if (closing) {
+                const at = stack.map((el) => el.tag).lastIndexOf(tag);
+                if (at >= 0) {
+                    for (const el of stack.splice(at).reverse()) if (el.guide) seen = savedBlocks.pop() ?? new Set();
+                }
+                return token;
+            }
+            if (VOID_TAGS.has(tag) || attrs.trimEnd().endsWith('/')) return token;
+            const className = /\bclass="([^"]*)"/.exec(attrs)?.[1] ?? '';
+            const guide = tag === 'details' && STAGE_GUIDE.test(className);
+            if (guide) {
+                savedBlocks.push(seen);
+                seen = new Set();
+            } else if (tag === 'h2' && !stack.some((el) => el.guide)) {
+                seen = new Set(); // 新的 h2 分区
+            }
+            stack.push({ tag, guide, skip: skipping() || SKIP_TAGS.has(tag) || SKIP_CLASS.test(className) });
+            return token;
+        })
+        .join('');
+}
+
 /** 关卡正文的全部增强 */
-export function enhanceStageHtml(html: string, linkers: StageContentLinkers, edition: Edition = 'base'): string {
+export function enhanceStageHtml(
+    html: string,
+    linkers: StageContentLinkers,
+    edition: Edition = 'base',
+    characterNames: readonly string[] = [],
+    falseHits: readonly string[] = []
+): string {
     const linked = linkLootItems(formatRosters(html, linkers.character), linkers.item);
-    return colorSides(linked, edition, (name) => linkers.character(name) !== null);
+    const colored = colorSides(linked, edition, (name) => linkers.character(name) !== null);
+    return linkCharacters(colored, { names: characterNames, character: linkers.character, falseHits });
 }
 
 /** 正文里攻略注解（StageGuide）的个数 */

@@ -1,10 +1,11 @@
 ---
-// 关卡词条正文的外壳：把渲染好的 MDX 正文交给 stage-content.ts 做排版增强（出阵名单、战利品链接、阵营着色），
+// 关卡词条正文的外壳：把渲染好的 MDX 正文交给 stage-content.ts 做排版增强（出阵名单、战利品链接、阵营着色、人名链接），
 // 正文里有两条以上攻略注解时，在开头放「展开全部注解」开关。只在服务端运行，可以导入 wiki-links.ts。
 import type { Edition } from '../data/editions';
 import { ITEMS } from '../data/items';
+import { STAGE_NAME_FALSE_HITS } from '../data/stage-name-false-hits';
 import { countStageGuides, enhanceStageHtml } from '../utils/stage-content';
-import { getWikiLink } from '../utils/wiki-links';
+import { getWikiLink, getWikiNames } from '../utils/wiki-links';
 
 // 道具（src/content/projects/item/）不在 wiki-links 的物品映射里，按 ITEMS 的名称补上
 const consumableLinks = new Map(Object.entries(ITEMS).map(([slug, item]) => [item.name, `/projects/item/${slug}/`]));
@@ -22,7 +23,9 @@ const enhanced = enhanceStageHtml(
         character: (name) => getWikiLink('character', name),
         item: (name) => getWikiLink('item', name) ?? consumableLinks.get(name) ?? null
     },
-    edition
+    edition,
+    getWikiNames('character'),
+    STAGE_NAME_FALSE_HITS
 );
 const guideCount = countStageGuides(html);
 ---

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { colorSides, countStageGuides, enhanceStageHtml, formatRosters, linkLootItems, linkRosterNames } from '../src/utils/stage-content.ts';
+import { colorSides, countStageGuides, enhanceStageHtml, formatRosters, linkCharacters, linkLootItems, linkRosterNames } from '../src/utils/stage-content.ts';
 
 const characters: Record<string, string> = { 廖豪: '/projects/bio/liaohao/', 荀彧: '/projects/bio/xunyu/', 李严: '/projects/bio/liyan/', 沮授: '/projects/bio/jushou/' };
 const items: Record<string, string> = { 太平清领书: '/projects/treasure/taipingqinglingshu/', 铜剑: '/projects/weapon/tongjian/', 鼓: '/projects/item/gu/' };
@@ -102,12 +102,55 @@ describe('colorSides', () => {
     });
 });
 
+describe('linkCharacters', () => {
+    const people: Record<string, string> = { ...characters, 法正: '/projects/bio/fazheng/', 郭图: '/projects/bio/guotu/', 於夫罗: '/projects/bio/yufuluo/', 夫罗: '/x/' };
+    const options = { names: Object.keys(people), character: (name: string) => people[name] ?? null, falseHits: ['无法正'] };
+    const a = (name: string) => `<a href="${people[name]}">${name}</a>`;
+
+    it('links only the first occurrence in each h2 section, longest name first', () => {
+        assert.equal(
+            linkCharacters('<p>廖豪与於夫罗交战，廖豪胜。</p><h2 class="section-title">战场</h2><p>廖豪出击。</p>', options),
+            `<p>${a('廖豪')}与${a('於夫罗')}交战，廖豪胜。</p><h2 class="section-title">战场</h2><p>${a('廖豪')}出击。</p>`
+        );
+    });
+
+    it('gives each stage guide its own block and restores the outer block afterwards', () => {
+        const html =
+            '<p>荀彧。</p><details class="stage-guide"><summary>荀彧</summary><div class="stage-guide__body"><p>荀彧、荀彧</p></div></details><p>荀彧</p>';
+        assert.equal(
+            linkCharacters(html, options),
+            `<p>${a('荀彧')}。</p><details class="stage-guide"><summary>荀彧</summary><div class="stage-guide__body"><p>${a('荀彧')}、荀彧</p></div></details><p>荀彧</p>`
+        );
+    });
+
+    it('counts existing links (roster, hand-written) as the first occurrence', () => {
+        assert.equal(linkCharacters('<dd><a href="/projects/bio/liaohao/">廖豪</a></dd><p>廖豪</p>', options), '<dd><a href="/projects/bio/liaohao/">廖豪</a></dd><p>廖豪</p>');
+    });
+
+    it('skips headings, summaries, moding spoilers, 【…】 labels and registered false hits', () => {
+        const html = '<h3>廖豪</h3><p><span class="moding" tabindex="0">廖豪</span>【郭图线】侯和无法正面抗衡</p>';
+        assert.equal(linkCharacters(html, options), html);
+        assert.equal(linkCharacters('<p>【郭图线】郭图、法正</p>', options), `<p>【郭图线】${a('郭图')}、${a('法正')}</p>`);
+    });
+
+    it('puts the link inside a side-colored span', () => {
+        assert.equal(linkCharacters('<p><span class="side-red">沮授军</span>作为</p>', options), `<p><span class="side-red">${a('沮授')}军</span>作为</p>`);
+    });
+});
+
 describe('enhanceStageHtml / countStageGuides', () => {
     it('applies roster and loot together', () => {
         const html = '<p>【强制出击】廖豪。</p><p>获得【鼓】。</p>';
         assert.equal(
-            enhanceStageHtml(html, { character, item }),
+            enhanceStageHtml(html, { character, item }, 'base', Object.keys(characters)),
             '<dl class="stage-roster not-prose"><div class="stage-roster__row"><dt>强制出击</dt><dd><a href="/projects/bio/liaohao/">廖豪</a></dd></div></dl>\n<p>获得【<a href="/projects/item/gu/">鼓</a>】。</p>'
+        );
+    });
+
+    it('colors sides before linking names, so links sit inside the colored span', () => {
+        assert.equal(
+            enhanceStageHtml('<p>沮授作为敌军登场</p>', { character, item }, 'base', Object.keys(characters)),
+            '<p><span class="side-red"><a href="/projects/bio/jushou/">沮授</a></span>作为<span class="side-red">敌军</span>登场</p>'
         );
     });
 
