@@ -1,0 +1,120 @@
+---
+// 道具词条（src/content/projects/item/）：数据在 src/data/items.ts，出售地点由 src/data/shops.ts 反查。
+// 只收录本传；星命诀的道具尚未整理。
+import SectionTitle from './SectionTitle.astro';
+import { ITEM_GROUPS, ITEMS } from '../data/items';
+import { getItemSales, groupMapsByChapter } from '../utils/item-shops';
+
+type Props = {
+    /** src/data/items.ts 中 ITEMS 的键，与词条文件名相同 */
+    item: string;
+};
+
+const { item: slug } = Astro.props as Props;
+const item = ITEMS[slug];
+if (!item) throw new Error(`Layout_Items: src/data/items.ts 中没有登记道具「${slug}」`);
+
+const group = ITEM_GROUPS.find((g) => g.id === item.group);
+const sales = getItemSales(item.name);
+
+const stats: [string, string][] = [
+    ['类型', group?.title ?? ''],
+    ['价格', String(item.price)],
+    ['使用次数', item.uses > 0 ? String(item.uses) : '不可使用']
+];
+if (item.priceVariable) stats.push(['价格浮动', `随${item.priceVariable}变化`]);
+---
+
+<SectionTitle>说明</SectionTitle>
+<p class="whitespace-pre-line text-base leading-relaxed">{item.description}</p>
+
+<SectionTitle>参数</SectionTitle>
+<table class="wiki-table wiki-table--hover not-prose mt-2 max-w-[30rem]">
+    <tbody>
+        {
+            stats.map(([key, value]) => (
+                <tr>
+                    <th scope="row" class="w-28">
+                        {key}
+                    </th>
+                    <td class="text-right">{value}</td>
+                </tr>
+            ))
+        }
+        {
+            item.effects?.map((effect, i) => (
+                <tr>
+                    {i === 0 && (
+                        <th scope="row" class="w-28" rowspan={item.effects?.length}>
+                            施政影响
+                        </th>
+                    )}
+                    <td class="text-right">{effect}</td>
+                </tr>
+            ))
+        }
+    </tbody>
+</table>
+
+{
+    sales.length > 0 && (
+        <>
+            <SectionTitle>出售</SectionTitle>
+            <table class="wiki-table wiki-table--hover not-prose mt-2">
+                <thead>
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap">
+                            设施
+                        </th>
+                        <th scope="col" class="whitespace-nowrap">
+                            价格
+                        </th>
+                        <th scope="col">出现关卡</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {sales.map((sale) => (
+                        <tr>
+                            <td class="whitespace-nowrap align-top">
+                                {sale.facility}
+                                {sale.conditional && <span class="text-sm text-(--wiki-label)">（有条件）</span>}
+                            </td>
+                            <td class="whitespace-nowrap align-top">
+                                {sale.merit !== undefined ? `功勋 ${sale.merit}` : item.price}
+                                {sale.stock && <span class="text-sm text-(--wiki-label)">（限购 {sale.stock}）</span>}
+                            </td>
+                            <td>
+                                {groupMapsByChapter(sale.maps).map(({ chapter, maps }) => (
+                                    <div>
+                                        <span class="text-(--wiki-label)">{chapter}：</span>
+                                        {maps.map((map, i) => (
+                                            <>
+                                                {i > 0 && '、'}
+                                                {map.stage ? (
+                                                    <a href={`/projects/stage/${map.stage}/`} class="text-(--wiki-link) hover:underline">
+                                                        {map.name}
+                                                    </a>
+                                                ) : (
+                                                    map.name
+                                                )}
+                                            </>
+                                        ))}
+                                    </div>
+                                ))}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </>
+    )
+}
+
+{
+    item.note && (
+        <>
+            <SectionTitle>备注</SectionTitle>
+            <p class="whitespace-pre-line text-base leading-relaxed">{item.note}</p>
+        </>
+    )
+}

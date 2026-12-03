@@ -1,0 +1,58 @@
+---
+// 道具总览（item/00_consumable-type.mdx）：按 ITEM_GROUPS 分组列出 src/data/items.ts 的全部道具。
+import SectionTitle from './SectionTitle.astro';
+import { ITEM_GROUPS, ITEMS } from '../data/items';
+import { getItemFacilities } from '../utils/item-shops';
+
+const groups = ITEM_GROUPS.map((group) => ({
+    ...group,
+    items: Object.entries(ITEMS)
+        .filter(([, item]) => item.group === group.id)
+        .map(([slug, item]) => ({ slug, ...item, facilities: getItemFacilities(item.name) }))
+})).filter((group) => group.items.length > 0);
+---
+
+{
+    groups.map((group) => (
+        <>
+            <SectionTitle>{group.title}</SectionTitle>
+            <p class="text-base leading-relaxed">{group.description}</p>
+            <div class="overflow-x-auto">
+                <table class="wiki-table wiki-table--hover not-prose mt-2">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="whitespace-nowrap">
+                                名称
+                            </th>
+                            <th scope="col">说明</th>
+                            <th scope="col" class="whitespace-nowrap text-right">
+                                价格
+                            </th>
+                            <th scope="col" class="whitespace-nowrap text-right">
+                                次数
+                            </th>
+                            <th scope="col" class="whitespace-nowrap">
+                                出售设施
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {group.items.map((item) => (
+                            <tr>
+                                <td class="whitespace-nowrap">
+                                    <a href={`/projects/item/${item.slug}/`} class="text-(--wiki-link) hover:underline">
+                                        {item.name}
+                                    </a>
+                                </td>
+                                <td>{item.description}</td>
+                                <td class="whitespace-nowrap text-right">{item.price}</td>
+                                <td class="whitespace-nowrap text-right">{item.uses > 0 ? item.uses : '—'}</td>
+                                <td class="whitespace-nowrap">{item.facilities.length > 0 ? item.facilities.join('、') : '—'}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </>
+    ))
+}

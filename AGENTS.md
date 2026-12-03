@@ -85,6 +85,7 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 
 - 地形总览（`projects/terrain/00_terrain.mdx`）的两张表由 `Table_Terrain.astro` 渲染，数据在 `src/data/terrain.ts`（从游戏工程文件的地形数据库整理，以「地形标识」图块组为准，例外写在文件头注释里）；改数值时改这个文件，不要在 MDX 里手写表格。
 - 本传关卡词条「战场」下的胜败条件表由 `StageObjectives.astro` 渲染（`<StageObjectives stage="stage_xx" />`），数据在 `src/data/stage-objectives.ts`（照录工程文件的地图胜败条件与「变更条件」事件，含难度分支）；`tests/stage-objectives.test.ts` 要求每个本传关卡词条都登记并放置一次。星命诀关卡不在本传工程文件里，未收录。
+- 道具词条（`projects/item/`，分类标签「道具」`consumable`）的正文只有 `<Layout_Items item="<文件名>" />`，数据在 `src/data/items.ts`（照录工程文件，只收本传）；「出售」表由 `src/utils/item-shops.ts` 从 `src/data/shops.ts`（据点设施的货品与出现地图，地图编号 → 关卡词条登记在 `BATTLE_MAPS`）反查生成。新增道具要同时登记 `ITEMS` 并建同名词条，`tests/item-shops.test.ts` 会检查两边一致。
 - 站点配置（导航、Hero 等）在 `src/data/site-config.ts`。
 - GA4、Algolia、Waline 的 ID 和地址集中在 `site-config.ts` 的具名导出 `thirdParty`（都是公开的客户端配置，项目不依赖 `.env`）。客户端 `<script>` 只导入 `thirdParty`，不要导入默认的 `siteConfig`，否则整份站点配置会被打进浏览器 JS。
 - 评论（`WalineComments.astro`）、搜索框（`AlgoliaSearch.astro`，只在 `/tags/` 使用）、回到顶部按钮都是普通 Astro `<script>`，在 `astro:page-load` 里初始化以兼容 ClientRouter 换页；React 只用于人物页和 blog 里的图表。

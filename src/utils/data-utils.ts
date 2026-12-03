@@ -33,6 +33,7 @@ const CATEGORY_TAG_SLUGS = {
     特性: 'trait',
     游戏术语: 'term',
     物品: 'item',
+    道具: 'consumable',
     状态: 'status',
     消歧义: 'disambiguation'
 } as const;
