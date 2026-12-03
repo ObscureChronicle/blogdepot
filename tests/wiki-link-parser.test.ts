@@ -45,7 +45,9 @@ test('buildWikiLinkMaps: routes each content dir to its map and skips overview p
         '../content/projects/class/gongbing.mdx': mdx('弓兵'),
         '../content/projects/class/00_total.mdx': mdx('兵种'),
         '../content/projects/status/pibi.mdx': mdx('疲弊（疲惫）'),
-        '../content/projects/status/00_status.mdx': mdx('状态')
+        '../content/projects/status/00_status.mdx': mdx('状态'),
+        '../content/projects/art-of-war/mengjin.mdx': mdx('猛进'),
+        '../content/projects/art-of-war/00_art-of-war.mdx': mdx('军略')
     });
     assert.deepEqual(maps.character, { 曹操: '/projects/bio/caocao/' });
     assert.deepEqual(maps.item, {
@@ -61,6 +63,7 @@ test('buildWikiLinkMaps: routes each content dir to its map and skips overview p
         疲弊: '/projects/status/pibi/',
         疲惫: '/projects/status/pibi/'
     });
+    assert.deepEqual(maps.art, { 猛进: '/projects/art-of-war/mengjin/' });
     assert.deepEqual(warnings, []);
 });
 
@@ -85,7 +88,7 @@ test('buildWikiLinkMaps: warns about entries without a title instead of silently
 test('buildWikiLinkMaps (real content): every entry is reachable by its own title, with no warnings', () => {
     const root = 'src/content/projects';
     const rawFiles: Record<string, string> = {};
-    for (const dir of ['bio', 'treasure', 'equipment', 'weapon', 'class', 'status']) {
+    for (const dir of ['bio', 'treasure', 'equipment', 'weapon', 'class', 'status', 'art-of-war']) {
         for (const f of fs.readdirSync(path.join(root, dir)).filter((n) => n.endsWith('.mdx'))) {
             rawFiles[`${root}/${dir}/${f}`] = fs.readFileSync(path.join(root, dir, f), 'utf8');
         }
@@ -93,13 +96,14 @@ test('buildWikiLinkMaps (real content): every entry is reachable by its own titl
     const { maps, warnings } = buildWikiLinkMaps(rawFiles);
     assert.deepEqual(warnings, []);
 
-    const kindOf: Record<string, 'character' | 'item' | 'class' | 'status'> = {
+    const kindOf: Record<string, 'character' | 'item' | 'class' | 'status' | 'art'> = {
         bio: 'character',
         treasure: 'item',
         equipment: 'item',
         weapon: 'item',
         class: 'class',
-        status: 'status'
+        status: 'status',
+        'art-of-war': 'art'
     };
     for (const [file, raw] of Object.entries(rawFiles)) {
         const [dir, name] = file.split('/').slice(-2);

@@ -3,7 +3,9 @@
 // 星命诀的军略不分等级，只有一段描述与效果。
 import { EDITIONS } from '../data/editions';
 import { getSkillRelations } from '../utils/art-of-war-relations';
-import { getWikiLink } from '../utils/wiki-links';
+import { ART_MAP, getWikiLink } from '../utils/wiki-links';
+import { ART_OF_WAR_GROWTH } from '../data/art-of-war-growth';
+import { findArtLearners, formatRequirement, maxLevelCount, ROMAN_LEVELS } from '../utils/art-of-war-growth';
 import SectionTitle from './SectionTitle.astro';
 import TraitNote from './TraitNote.astro';
 
@@ -75,6 +77,12 @@ const relationRows = relations
           { label: '互斥军略', nodes: relations.exclusives, hint: null }
       ]
     : [];
+
+// 本传中能领悟本军略的队友：按页面地址找回军略名，再从成长表数据反查（含霸道 / 王道 / 帝道这类三选一的军略）
+const pagePath = `/projects/${String(Astro.params.id ?? '')}/`;
+const skillName = Object.entries(ART_MAP).find(([, href]) => href === pagePath)?.[0];
+const learners = skillName ? findArtLearners(skillName, ART_OF_WAR_GROWTH) : [];
+const learnerLevelCount = maxLevelCount(learners.map((l) => l.art));
 
 const levelRows = baseLevels.map((row, index) => {
     const previous = index > 0 ? baseLevels[index - 1] : undefined;
@@ -185,6 +193,38 @@ const levelRows = baseLevels.map((row, index) => {
                         </tbody>
                     </table>
                 </div>
+            )}
+            {learners.length > 0 && (
+                <>
+                    <SectionTitle tone="base">习得人物</SectionTitle>
+                    <div class="mt-2 overflow-x-auto">
+                        <table class="wiki-table wiki-table--hover not-prose">
+                            <thead>
+                                <tr>
+                                    <th scope="col">人物</th>
+                                    <th scope="col">领悟顺序</th>
+                                    {ROMAN_LEVELS.slice(0, learnerLevelCount).map((level) => (
+                                        <th scope="col">{level}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {learners.map((learner) => (
+                                    <tr>
+                                        <th scope="row" class="whitespace-nowrap">
+                                            <a href={`/projects/bio/${learner.slug}/`}>{learner.name}</a>
+                                            {learner.route && <span class="text-sm font-normal text-(--wiki-label)">（{learner.route}）</span>}
+                                        </th>
+                                        <td class="text-center">{learner.order}</td>
+                                        {Array.from({ length: learnerLevelCount }, (_, k) => (
+                                            <td class="text-center whitespace-nowrap">{formatRequirement(learner.art.levels[k] ?? null)}</td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
             )}
         </>
     )

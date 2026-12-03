@@ -6,7 +6,7 @@
  * node:test 测试；读取文件的部分在 wiki-links.ts。
  */
 
-export type WikiLinkKind = 'character' | 'item' | 'class' | 'status';
+export type WikiLinkKind = 'character' | 'item' | 'class' | 'status' | 'art';
 
 export type WikiLinkMaps = Record<WikiLinkKind, Record<string, string>>;
 
@@ -17,7 +17,8 @@ const DIR_KIND: Record<string, WikiLinkKind> = {
     equipment: 'item',
     weapon: 'item',
     class: 'class',
-    status: 'status'
+    status: 'status',
+    'art-of-war': 'art'
 };
 
 /**
@@ -62,7 +63,7 @@ export function namesForTitle(kind: WikiLinkKind, title: string): string[] {
  * @returns 三张映射表，以及同名冲突等需要人工留意的警告
  */
 export function buildWikiLinkMaps(rawFiles: Record<string, string>): { maps: WikiLinkMaps; warnings: string[] } {
-    const maps: WikiLinkMaps = { character: {}, item: {}, class: {}, status: {} };
+    const maps: WikiLinkMaps = { character: {}, item: {}, class: {}, status: {}, art: {} };
     const warnings: string[] = [];
 
     // 按路径排序，保证不同环境下 glob 返回顺序不同时结果也一致

@@ -122,18 +122,6 @@ describe('BiographyLayout.astro 可操控人物的数据栏目', () => {
         expect(html).toContain('href="/projects/treasure/qiongqi/"');
     });
 
-    it('renders 军略 as a two-column table', async () => {
-        const html = await render({
-            baseForms: [form('初期', 1, [])],
-            artsOfWar: [{ name: '强攻', learnedAt: '初始习得' }]
-        });
-        expect(html).toContain('>军略</h2>');
-        expect(html).toContain('军略名');
-        expect(html).toContain('习得时机');
-        expect(html).toContain('<th scope="row">强攻</th>');
-        expect(html).toContain('<td class="text-right">初始习得</td>');
-    });
-
     it('renders 因缘 as character links', async () => {
         const html = await render({ baseForms: [form('初期', 1, [])], bonds: ['曹操'] });
         expect(html).toContain('>因缘</h2>');
@@ -152,10 +140,9 @@ describe('BiographyLayout.astro 关联装备', () => {
     it('lists owner items first with an edition note, then the other related items', async () => {
         const html = await renderAt('/projects/bio/caocao/');
         const section = html.slice(html.indexOf('>关联装备</h2>'));
-        const items = [...section.matchAll(/<a href="(\/projects\/(?:treasure|equipment|weapon)\/[^"]+)">([^<]+)<\/a>(?:<span[^>]*>（([^）]+)）<\/span>)?/g)].map((m) => [
-            m[2],
-            m[3] ?? null
-        ]);
+        const items = [
+            ...section.matchAll(/<a href="(\/projects\/(?:treasure|equipment|weapon)\/[^"]+)">([^<]+)<\/a>(?:<span[^>]*>（([^）]+)）<\/span>)?/g)
+        ].map((m) => [m[2], m[3] ?? null]);
         expect(items).toContainEqual(['倚天', '正主']);
         expect(items).toContainEqual(['青釭', null]);
         const firstPlain = items.findIndex(([, note]) => note === null);
@@ -165,5 +152,52 @@ describe('BiographyLayout.astro 关联装备', () => {
     it('renders no section for a person without related items', async () => {
         const html = await renderAt('/projects/bio/nobody/');
         expect(html).not.toContain('关联装备');
+    });
+});
+
+describe('BiographyLayout.astro 军略成长', () => {
+    // 军略与特质习得按页面地址从 src/data/art-of-war-growth.ts 查，这里用真实数据渲染
+    const renderAt = (pathname: string, baseForms = [form('初期', 1, [])]) =>
+        container.renderToString(BiographyLayout, {
+            props: { intro: '主要', nameTableData: {}, baseForms },
+            request: new Request(`https://example.com${pathname}`)
+        });
+
+    it('renders one table per route with a route toggle, the first route visible', async () => {
+        const html = await renderAt('/projects/bio/liaohao/', [form('初期', 1, ['青徐', '豪桀*'])]);
+        const section = html.slice(html.indexOf('>军略</h2>'));
+        const toggles = [...section.matchAll(/data-variant-toggle="growth-route"[\s\S]*?<\/div>/g)].map((m) =>
+            [...m[0].matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)<\/button>/g)].map((b) => [b[2], b[1]])
+        );
+        // 军略、特质习得各一组按钮
+        expect(toggles).toEqual([
+            [
+                ['武勇路线', 'true'],
+                ['智略路线', 'false']
+            ],
+            [
+                ['武勇路线', 'true'],
+                ['智略路线', 'false']
+            ]
+        ]);
+        expect(section).toMatch(/data-variant-group="growth-route" data-variant-index="1" hidden/);
+        expect(section).toContain('<a href="/projects/art-of-war/guwu/">鼓舞</a>');
+        expect(section).toContain('Lv33 或剧情');
+        expect(section).toContain('>特质习得</h2>');
+        // 人物词条写成「豪桀*」的强化版在特质名后标星号
+        expect(section).toMatch(/豪桀<\/a><sup>\*<\/sup>/);
+    });
+
+    it('renders a single route without a toggle', async () => {
+        const html = await renderAt('/projects/bio/haozhao/');
+        const section = html.slice(html.indexOf('>军略</h2>'));
+        expect(section).not.toContain('data-variant-toggle="growth-route"');
+        expect(section).toContain('>特质习得</h2>');
+    });
+
+    it('renders no section for a person without growth data', async () => {
+        const html = await renderAt('/projects/bio/caocao/');
+        expect(html).not.toContain('>军略</h2>');
+        expect(html).not.toContain('特质习得');
     });
 });

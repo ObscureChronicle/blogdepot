@@ -138,6 +138,16 @@ export function checkLegacyClassOwners(raw: string): Finding[] {
 }
 
 /**
+ * 人物页的「军略」「特质习得」改由 src/data/art-of-war-growth.ts（成长表导入）生成，
+ * 组件已不接收 artsOfWar，写了也不会显示，所以按错误拦截。
+ */
+export function checkLegacyBioArtsOfWar(raw: string): Finding[] {
+    return /^\s*artsOfWar\s*=/m.test(raw)
+        ? [{ level: 'error', message: '人物词条不再写 artsOfWar，军略成长由 src/data/art-of-war-growth.ts 生成（scripts/import-art-of-war-growth.ts 从成长表导入）' }]
+        : [];
+}
+
+/**
  * 人物页的「关联装备」改由物品词条的正主（baseOwner / dlcOwner）和 relatedPeople 反查生成，
  * 布局组件已不接收 equipments，写了也不会显示，所以按错误拦截。
  */

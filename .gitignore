@@ -26,5 +26,8 @@ pnpm-debug.log*
 /blob-report/
 /playwright/.cache/
 
+# 导入脚本用的原始表格（如军略成长表，由 scripts/import-art-of-war-growth.ts 转成 src/data/ 下的数据）
+/data-src/
+
 # 汇文字体原始 TTF（体积大，只用于 scripts/split-fonts.ts 生成 public/fonts/ 下的分片）
 /fonts-src/

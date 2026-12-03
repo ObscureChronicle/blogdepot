@@ -11,6 +11,7 @@ import {
     checkFrontmatter,
     checkInternalLinks,
     checkLegacyAttributeFigure,
+    checkLegacyBioArtsOfWar,
     checkLegacyClassOwners,
     checkLegacyPoemLocalization,
     checkLegacyTermHeadings,
@@ -233,6 +234,22 @@ test('checkLegacyAttributeFigure: a top-level AttributeFigure prop is an error',
 test('checkLegacyAttributeFigure: figure inside baseForms and dlcAttributeFigure are fine', () => {
     const raw = `<CharacterWiki\n  baseForms={[{ data: [1], figure: [1, 0, 0, 0, 0] }]}\n  dlcAttributeFigure={[0, 0, 0, 0, 0]}\n/>`;
     assert.deepEqual(checkLegacyAttributeFigure(raw), []);
+});
+
+test('checkLegacyBioArtsOfWar: a hand-written artsOfWar prop on a bio entry is an error', () => {
+    const findings = checkLegacyBioArtsOfWar(`<CharacterWiki
+  artsOfWar={
+    [{ name: '坚壁1', learnedAt: '1' }]
+  }
+/>`);
+    assert.equal(findings.length, 1);
+    assert.ok(findings[0].level === 'error' && findings[0].message.includes('art-of-war-growth'));
+});
+
+test('checkLegacyBioArtsOfWar: a bio entry without artsOfWar is fine', () => {
+    assert.deepEqual(checkLegacyBioArtsOfWar(`<CharacterWiki
+  baseclass={['刀兵']}
+/>`), []);
 });
 
 test('checkLegacyTraitOwners: hand-written baseOwner / dlcOwner on a trait entry is an error', () => {
