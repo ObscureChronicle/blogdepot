@@ -57,6 +57,15 @@ describe('Layout_Items.astro', () => {
         expect(html).toContain(ITEMS.shen.dlc?.description);
         expect(html).toContain('军粮所');
         expect(html).not.toContain('出现关卡');
+        // 军粮所不按好感度分档，不显示开放条件
+        expect(html).not.toContain('开放条件');
+    });
+
+    it('shows the affinity tier at which a DLC facility starts selling the item', async () => {
+        const html = await renderItem('jia');
+        expect(html).toContain('开放条件');
+        // 笳在军令所好感度 40 以上的一档开始出售
+        expect(html).toContain('好感度 40');
     });
 
     it('throws for unregistered items', async () => {

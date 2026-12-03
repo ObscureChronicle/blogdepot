@@ -4,7 +4,7 @@
 import EditionSplit from './EditionSplit.astro';
 import SectionTitle from './SectionTitle.astro';
 import { ITEM_GROUPS, ITEMS, type ItemEditionData } from '../data/items';
-import { getDlcItemSales, getItemSales, groupMapsByChapter } from '../utils/item-shops';
+import { describeAffinity, getDlcItemSales, getItemSales, groupMapsByChapter } from '../utils/item-shops';
 
 type Props = {
     /** src/data/items.ts 中 ITEMS 的键，与词条文件名相同 */
@@ -19,6 +19,7 @@ const group = ITEM_GROUPS.find((g) => g.id === item.group);
 const { base, dlc } = item;
 const baseSales = base ? getItemSales(item.name) : [];
 const dlcSales = dlc ? getDlcItemSales(item.name) : [];
+const dlcHasAffinity = dlcSales.some((sale) => sale.affinity);
 
 const statsOf = (data: ItemEditionData): [string, string][] => {
     const stats: [string, string][] = [
@@ -136,6 +137,11 @@ const linkClass = 'text-(--wiki-link) hover:underline';
                                 <th scope="col" class="whitespace-nowrap">
                                     价格
                                 </th>
+                                {dlcHasAffinity && (
+                                    <th scope="col" class="whitespace-nowrap">
+                                        开放条件
+                                    </th>
+                                )}
                             </tr>
                         </thead>
                         <tbody>
@@ -149,11 +155,16 @@ const linkClass = 'text-(--wiki-link) hover:underline';
                                         {priceOf(sale.merit, dlc?.price)}
                                         {sale.stock && <span class="text-sm text-(--wiki-label)">（限购 {sale.stock}）</span>}
                                     </td>
+                                    {dlcHasAffinity && <td class="whitespace-nowrap">{sale.affinity ? describeAffinity(sale.affinity) : '—'}</td>}
                                 </tr>
                             ))}
                         </tbody>
                     </table>
-                    <p class="mt-2 text-sm text-(--wiki-label)">星命诀的据点设施随条件分档扩充货品，各档的开放条件尚未整理。</p>
+                    {dlcHasAffinity && (
+                        <p class="mt-2 text-sm text-(--wiki-label)">
+                            星命诀的部分据点设施随人物好感度分档扩充货品，「开放条件」为该设施开始出售此物所需的好感度。
+                        </p>
+                    )}
                 </div>
             </EditionSplit>
         </>

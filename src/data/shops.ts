@@ -769,14 +769,35 @@ export const SHOPS: readonly Shop[] = [
 ];
 
 /**
+ * 星命诀据点设施分档开放所看的好感度：工程文件中的变量编号 → 人物。
+ * 人物留空时页面只显示「好感度 N」，填写后显示为「某某好感度 N」。
+ */
+export const DLC_AFFINITY_PERSONS: Readonly<Record<number, string>> = {
+    1: '', // 兵装所
+    2: '', // 攻具所、锻造所
+    5: '', // 市易所（第一组）
+    6: '', // 军令所
+    30: '' // 市易所（第二组，另需满足一个开关条件）
+};
+
+/** 一档货品的开放条件：好感度变量（见 DLC_AFFINITY_PERSONS）达到 min 以上、未满 max；省略的一端不设限 */
+export interface DlcAffinity {
+    variable: number;
+    min?: number;
+    max?: number;
+}
+
+/**
  * 星命诀据点设施的货品，照录星命诀工程文件的商店数据。
- * 星命诀的设施不按地图出现，而是随条件分档开放（同一设施有多条记录，依次是逐档扩充的货品）；
- * 开放条件尚未整理，这里只记录各档货品。功曹、兵曹、簿曹、仓曹、经师用功勋兑换。
+ * 星命诀的设施不按地图出现，而是随条件分档开放：同一设施有多条记录，依次是逐档扩充的货品，
+ * 军令所、兵装所、攻具所、市易所、锻造所按人物好感度分档（affinity）；军粮所、锻造所、军需所等
+ * 另有开关条件，尚未整理。功曹、兵曹、簿曹、仓曹、经师用功勋兑换。
  * 解析失败的一条功曹记录与货品未能确定的校场未收录。
  */
 export interface DlcShop {
     facility: string;
     merit?: boolean;
+    affinity?: DlcAffinity;
     entries: readonly ShopEntry[];
 }
 
@@ -846,6 +867,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '军令所',
+        affinity: { variable: 6, max: 20 },
         entries: [
             { kind: 'item', name: '鉦' },
             { kind: 'item', name: '旌' },
@@ -854,6 +876,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '军令所',
+        affinity: { variable: 6, min: 20, max: 40 },
         entries: [
             { kind: 'item', name: '鼓' },
             { kind: 'item', name: '鉦' },
@@ -864,6 +887,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '军令所',
+        affinity: { variable: 6, min: 40, max: 60 },
         entries: [
             { kind: 'item', name: '鼓' },
             { kind: 'item', name: '鉦' },
@@ -877,6 +901,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '军令所',
+        affinity: { variable: 6, min: 60, max: 80 },
         entries: [
             { kind: 'item', name: '鼓' },
             { kind: 'item', name: '鉦' },
@@ -892,6 +917,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '军令所',
+        affinity: { variable: 6, min: 80 },
         entries: [
             { kind: 'item', name: '鼓' },
             { kind: 'item', name: '鉦' },
@@ -909,6 +935,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '兵装所',
+        affinity: { variable: 1, max: 20 },
         entries: [
             { kind: 'item', name: '木制圆盾' },
             { kind: 'item', name: '革制圆盾' },
@@ -918,6 +945,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '兵装所',
+        affinity: { variable: 1, min: 20, max: 40 },
         entries: [
             { kind: 'item', name: '木制圆盾' },
             { kind: 'item', name: '革制圆盾' },
@@ -932,6 +960,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '兵装所',
+        affinity: { variable: 1, min: 40, max: 60 },
         entries: [
             { kind: 'item', name: '木制圆盾' },
             { kind: 'item', name: '革制圆盾' },
@@ -949,6 +978,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '兵装所',
+        affinity: { variable: 1, min: 60, max: 80 },
         entries: [
             { kind: 'item', name: '木制圆盾' },
             { kind: 'item', name: '木制长牌' },
@@ -970,6 +1000,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '兵装所',
+        affinity: { variable: 1, min: 80 },
         entries: [
             { kind: 'item', name: '木制圆盾' },
             { kind: 'item', name: '木制长牌' },
@@ -996,6 +1027,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '攻具所',
+        affinity: { variable: 2, max: 40 },
         entries: [
             { kind: 'weapon', name: '床弩' },
             { kind: 'item', name: '大巨矢囊' },
@@ -1004,6 +1036,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '攻具所',
+        affinity: { variable: 2, min: 40 },
         entries: [
             { kind: 'item', name: '礌石包' },
             { kind: 'item', name: '大礌石包' },
@@ -1016,6 +1049,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 5, max: 40 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1024,6 +1058,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 5, min: 40, max: 60 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1034,6 +1069,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 5, min: 60, max: 80 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1045,6 +1081,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 5, min: 80 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1058,6 +1095,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 30, max: 40 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1066,6 +1104,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 30, min: 40, max: 60 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1076,6 +1115,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 30, min: 60, max: 80 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1087,6 +1127,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '市易所',
+        affinity: { variable: 30, min: 80 },
         entries: [
             { kind: 'item', name: '幽州马' },
             { kind: 'item', name: '匈奴马' },
@@ -1100,6 +1141,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, max: 20 },
         entries: [
             { kind: 'item', name: '高桥马鞍' },
             { kind: 'item', name: '筒袖铠' }
@@ -1107,6 +1149,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, max: 20 },
         entries: [
             { kind: 'item', name: '高桥马鞍' },
             { kind: 'item', name: '筒袖铠' }
@@ -1114,6 +1157,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 20, max: 40 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },
@@ -1123,6 +1167,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 20, max: 40 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },
@@ -1132,6 +1177,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 40, max: 60 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },
@@ -1143,6 +1189,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 40, max: 60 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },
@@ -1154,6 +1201,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 60, max: 80 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },
@@ -1166,6 +1214,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 60, max: 80 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },
@@ -1178,6 +1227,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 80 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },
@@ -1193,6 +1243,7 @@ export const DLC_SHOPS: readonly DlcShop[] = [
     },
     {
         facility: '锻造所',
+        affinity: { variable: 2, min: 80 },
         entries: [
             { kind: 'item', name: '钢制有方' },
             { kind: 'item', name: '钢制钩镶' },

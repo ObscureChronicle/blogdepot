@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { ITEM_GROUPS, ITEMS } from '../src/data/items.ts';
-import { BATTLE_MAPS, DLC_SHOPS, SHOPS, type BattleMap, type DlcShop, type Shop } from '../src/data/shops.ts';
-import { getDlcItemFacilities, getDlcItemSales, getItemFacilities, getItemSales, groupMapsByChapter } from '../src/utils/item-shops.ts';
+import { BATTLE_MAPS, DLC_AFFINITY_PERSONS, DLC_SHOPS, SHOPS, type BattleMap, type DlcShop, type Shop } from '../src/data/shops.ts';
+import { describeAffinity, getDlcItemFacilities, getDlcItemSales, getItemFacilities, getItemSales, groupMapsByChapter } from '../src/utils/item-shops.ts';
+import { buildWikiLinkMaps } from '../src/utils/wiki-link-parser.ts';
 
 const ITEM_DIR = 'src/content/projects/item';
 
@@ -106,6 +107,36 @@ describe('shop data', () => {
             }
         }
     });
+
+    it('links every weapon on sale to a weapon entry', () => {
+        const dir = 'src/content/projects/weapon';
+        const files = Object.fromEntries(readdirSync(dir).map((file) => [`${dir}/${file}`, readFileSync(`${dir}/${file}`, 'utf8')]));
+        const { maps } = buildWikiLinkMaps(files);
+        for (const shop of [...SHOPS, ...DLC_SHOPS]) {
+            for (const entry of shop.entries) {
+                if (entry.kind === 'weapon') assert.ok(maps.item[entry.name], `${shop.facility}: ${entry.name}`);
+            }
+        }
+    });
+
+    it('registers every affinity variable and stocks each tier as a superset of the one below', () => {
+        const tiers = new Map<string, DlcShop[]>();
+        for (const shop of DLC_SHOPS) {
+            if (!shop.affinity) continue;
+            assert.ok(shop.affinity.variable in DLC_AFFINITY_PERSONS, `${shop.facility}: 变量 ${shop.affinity.variable}`);
+            const key = `${shop.facility}/${shop.affinity.variable}`;
+            tiers.set(key, [...(tiers.get(key) ?? []), shop]);
+        }
+        for (const [key, shops] of tiers) {
+            for (let i = 1; i < shops.length; i++) {
+                const [lower, upper] = [shops[i - 1], shops[i]];
+                if (lower.affinity?.min === upper.affinity?.min) continue; // 同一档的两种开关状态
+                assert.ok((lower.affinity?.min ?? 0) < (upper.affinity?.min ?? 0), `${key} 的分档应按好感度递增`);
+                const names = new Set(upper.entries.map((entry) => entry.name));
+                for (const entry of lower.entries) assert.ok(names.has(entry.name), `${key}: ${entry.name} 在高档中消失`);
+            }
+        }
+    });
 });
 
 describe('getDlcItemSales', () => {
@@ -130,6 +161,51 @@ describe('getDlcItemSales', () => {
         assert.deepEqual(getDlcItemSales('笳', 'item', dlcShops), [{ facility: '军令所', conditional: false, stock: 1 }]);
         assert.deepEqual(getDlcItemFacilities('鼓', 'weapon', dlcShops), ['军械所']);
     });
+
+    it('reports the lowest affinity tier that stocks the item, per variable', () => {
+        const tiered: DlcShop[] = [
+            { facility: '市易所', affinity: { variable: 5, max: 40 }, entries: [{ kind: 'item', name: '马' }] },
+            {
+                facility: '市易所',
+                affinity: { variable: 5, min: 40, max: 60 },
+                entries: [
+                    { kind: 'item', name: '马' },
+                    { kind: 'item', name: '驼' }
+                ]
+            },
+            {
+                facility: '市易所',
+                affinity: { variable: 5, min: 60 },
+                entries: [
+                    { kind: 'item', name: '马' },
+                    { kind: 'item', name: '驼' }
+                ]
+            },
+            { facility: '市易所', affinity: { variable: 30, min: 60 }, entries: [{ kind: 'item', name: '驼' }] }
+        ];
+        assert.deepEqual(getDlcItemSales('马', 'item', tiered), [{ facility: '市易所', conditional: false }]);
+        assert.deepEqual(getDlcItemSales('驼', 'item', tiered), [
+            {
+                facility: '市易所',
+                conditional: false,
+                affinity: [
+                    { variable: 5, min: 40 },
+                    { variable: 30, min: 60 }
+                ]
+            }
+        ]);
+    });
+});
+
+describe('describeAffinity', () => {
+    it('names the person when registered and drops duplicate labels', () => {
+        const thresholds = [
+            { variable: 5, min: 40 },
+            { variable: 30, min: 40 }
+        ];
+        assert.equal(describeAffinity(thresholds, {}), '好感度 40');
+        assert.equal(describeAffinity(thresholds, { 5: '甲', 30: '乙' }), '甲好感度 40或乙好感度 40');
+    });
 });
 
 describe('ITEMS', () => {
@@ -150,7 +226,7 @@ describe('ITEMS', () => {
             const slug = file.replace(/\.mdx$/, '');
             const source = readFileSync(`${ITEM_DIR}/${file}`, 'utf8');
             assert.match(source, new RegExp(`<Layout_Items item="${slug}" />`), file);
-            assert.match(source, new RegExp(`title: ['"]?${ITEMS[slug].name}['"]?\\n`), file);
+            assert.match(source, new RegExp(`title: ['"]?${ITEMS[slug].name}['"]?\\r?\\n`), file);
         }
     });
 });

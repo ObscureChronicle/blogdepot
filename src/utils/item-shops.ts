@@ -1,4 +1,4 @@
-import { BATTLE_MAPS, DLC_SHOPS, SHOPS, type BattleMap, type DlcShop, type Shop, type ShopItemKind } from '../data/shops.ts';
+import { BATTLE_MAPS, DLC_AFFINITY_PERSONS, DLC_SHOPS, SHOPS, type BattleMap, type DlcShop, type Shop, type ShopItemKind } from '../data/shops.ts';
 
 /** 一个设施对某件物品的出售方式；出售条件相同的多个据点合并成一行 */
 export interface ItemSale {
@@ -74,6 +74,12 @@ export function groupMapsByChapter(maps: readonly BattleMap[]): ChapterMaps[] {
     return groups;
 }
 
+/** 星命诀中某件物品开始出售所需的好感度：变量编号见 DLC_AFFINITY_PERSONS */
+export interface AffinityThreshold {
+    variable: number;
+    min: number;
+}
+
 /** 星命诀设施对某件物品的出售方式：设施不按地图出现，同一设施各档中出售条件相同的记录合并成一行 */
 export interface DlcItemSale {
     facility: string;
@@ -82,11 +88,14 @@ export interface DlcItemSale {
     /** 限购数量；不限时省略 */
     stock?: number;
     conditional: boolean;
+    /** 设施按好感度分档、最低一档不卖这件物品时，各好感度变量下开始出售的门槛（满足其一即可） */
+    affinity?: AffinityThreshold[];
 }
 
 /** 查找星命诀中出售某件物品的设施，按设施在工程文件中首次出现的顺序排列 */
 export function getDlcItemSales(name: string, kind: ShopItemKind = 'item', shops: readonly DlcShop[] = DLC_SHOPS): DlcItemSale[] {
-    const merged = new Map<string, DlcItemSale>();
+    // 每行另记各好感度变量下出现过的最低门槛；出现在不分档或最低一档的记录里时为 0，即无门槛
+    const merged = new Map<string, { sale: DlcItemSale; minima: Map<number, number> }>();
     for (const shop of shops) {
         for (const entry of shop.entries) {
             if (entry.kind !== kind || entry.name !== name) continue;
@@ -94,10 +103,23 @@ export function getDlcItemSales(name: string, kind: ShopItemKind = 'item', shops
             if (shop.merit) sale.merit = entry.merit ?? 0;
             if (entry.stock) sale.stock = entry.stock;
             const key = JSON.stringify([sale.facility, sale.merit, sale.stock, sale.conditional]);
-            if (!merged.has(key)) merged.set(key, sale);
+            const row = merged.get(key) ?? { sale, minima: new Map<number, number>() };
+            merged.set(key, row);
+
+            const variable = shop.affinity?.variable ?? -1;
+            const min = shop.affinity?.min ?? 0;
+            row.minima.set(variable, Math.min(min, row.minima.get(variable) ?? min));
         }
     }
-    return [...merged.values()];
+    return [...merged.values()].map(({ sale, minima }) => {
+        const thresholds = [...minima].map(([variable, min]) => ({ variable, min }));
+        return thresholds.some((t) => t.min === 0) ? sale : { ...sale, affinity: thresholds };
+    });
+}
+
+/** 好感度门槛的显示文字，如「好感度 40」；人物登记在 DLC_AFFINITY_PERSONS，相同文字只显示一次 */
+export function describeAffinity(thresholds: readonly AffinityThreshold[], persons: Readonly<Record<number, string>> = DLC_AFFINITY_PERSONS): string {
+    return [...new Set(thresholds.map(({ variable, min }) => `${persons[variable] ?? ''}好感度 ${min}`))].join('或');
 }
 
 /** 星命诀中出售某件物品的设施名，去重 */
