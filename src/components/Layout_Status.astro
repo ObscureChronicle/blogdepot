@@ -23,6 +23,8 @@ export type StatusRow = {
     autoRelease?: string;
     /** 参数补正，如「力量+5」「移动力-9」 */
     statMods?: string;
+    /** 按百分比修正能力值（工程文件状态的 rate_correction，与固定值的 statMods 叠加），如「统御-20% 机动-50%」 */
+    rateMods?: string;
 };
 
 type StatusWikiProps = {
@@ -45,7 +47,8 @@ const ROW_FIELDS: Array<{ label: string; key: keyof StatusRow }> = [
     { label: '额外效果', key: 'addSkill' },
     { label: '能力值恢复', key: 'rewardPenalty' },
     { label: '战斗后解除', key: 'autoRelease' },
-    { label: '能力值补正', key: 'statMods' }
+    { label: '能力值补正', key: 'statMods' },
+    { label: '能力值比例补正', key: 'rateMods' }
 ];
 
 // 布尔字段的"隐藏规则"：0 对自然恢复是合法值（表示不可自然恢复），要显示；
