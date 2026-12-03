@@ -16,7 +16,8 @@ const { provider, version, open = false } = Astro.props as Props;
 
 <details class="stage-guide" open={open}>
     <summary class="stage-guide__summary">
-        <span class="stage-guide__label">攻略注解</span>
+        <span class="stage-guide__seal" aria-hidden="true">注解</span>
+        <span class="sr-only">攻略注解</span>
         <span class="stage-guide__meta">
             <span class="stage-guide__provider">By {provider}</span>
             <span class="stage-guide__version">版本 {version}</span>
@@ -37,10 +38,17 @@ const { provider, version, open = false } = Astro.props as Props;
         border-left: 2px solid var(--stage-guide-rule);
     }
 
+    /* 窄屏页面边距只有 1rem，骑缝印会贴到屏幕边缘，整体右移半格留出余地 */
+    @media (width < 48rem) {
+        .stage-guide {
+            margin-left: 0.5rem;
+        }
+    }
+
     .stage-guide__summary {
         display: flex;
         flex-wrap: wrap;
-        align-items: baseline;
+        align-items: center;
         gap: 0.25rem 0.75rem;
         width: fit-content;
         cursor: pointer;
@@ -58,10 +66,24 @@ const { provider, version, open = false } = Astro.props as Props;
         outline-offset: 2px;
     }
 
-    /* 标题感用楷体；提供者与版本是元信息，弱化处理 */
-    .stage-guide__label {
-        font-weight: 600;
-        color: var(--text-main);
+    /* 「注解」骑缝朱文印：外观同文存文末朱印（竖排、朱字朱框、旋转 -3°），
+       水平居中压在左侧批注竖线上，纸色底把竖线遮住。
+       左移量 = 内边距 1rem + 竖线半宽 1px + 印宽一半（字宽 1em + 左右内边距 0.6em + 两侧框线 4px 的一半） */
+    .stage-guide__seal {
+        flex: none;
+        writing-mode: vertical-rl;
+        margin-left: calc(-1rem - 3px - 0.8em);
+        padding: 0.4em 0.3em 0.3em;
+        font-size: 1rem;
+        font-weight: 600; /* 汇文字重 600 即正楷 */
+        line-height: 1;
+        letter-spacing: 0.1em;
+        color: var(--seal-ink);
+        background: var(--bg-main);
+        border: 2px solid var(--seal-ink);
+        border-radius: 2px;
+        transform: rotate(-3deg);
+        user-select: none;
     }
 
     .stage-guide__meta {

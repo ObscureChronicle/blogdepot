@@ -24,6 +24,12 @@ describe('StageGuide.astro', () => {
         expect(html).toContain('战前优先加智略。');
     });
 
+    it('shows the 注解 seal as decoration and keeps the full label for screen readers', async () => {
+        const html = await render();
+        expect(html).toMatch(/<span class="stage-guide__seal" aria-hidden="true">注解<\/span>/);
+        expect(html).toMatch(/<span class="sr-only">攻略注解<\/span>/);
+    });
+
     it('is collapsed by default and honours open', async () => {
         expect(await render()).not.toMatch(/<details[^>]*\bopen\b/);
         expect(await render({ open: true })).toMatch(/<details[^>]*\bopen\b/);

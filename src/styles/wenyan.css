@@ -5,13 +5,10 @@
 
 :root {
     --wenyan-font: 'Huiwen ZhengKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
-    --wenyan-seal: #a32d2d;
+    /* 印泥色在 global.css 的 --seal-ink（亮暗两套值都在那里） */
+    --wenyan-seal: var(--seal-ink);
     --wenyan-muted: color-mix(in srgb, var(--text-main) 62%, transparent);
     --wenyan-rule: color-mix(in srgb, var(--text-main) 45%, transparent);
-}
-
-html.dark {
-    --wenyan-seal: #e0807a;
 }
 
 /* 题头：标题居中，题解小字，下方一道细双线 */
