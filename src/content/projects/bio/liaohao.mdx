@@ -47,6 +47,50 @@ import CharacterWiki from "../../../components/BiographyLayout.astro";
     { name: '军师刺史', data: [87, 26, 72, 90, 81], data2: [6, 10], traits: ['青徐', '豪桀*', '明候', '审慎'], figure: [2, -2, 0, 2, 0] },
     { name: '西陲牧守', data: [96, 26, 98, 78, 81], data2: [10, 5], traits: ['青徐', '豪桀*', '长驱', '骁勇'], figure: [1, -2, 3, 0, 1] }
   ]}
+  growthRoutes={[
+    {
+      route: '武勇路线',
+      arts: [
+        { name: '鼓舞', levels: ['剧情', 5, 22] },
+        { name: '练兵', levels: [3, 9] },
+        { name: '威吓', levels: [7, 16] },
+        { name: '猛进', levels: [11, 31, 41] },
+        { name: '喝阻', levels: [14, 25, 35] },
+        { name: '神速', levels: [null, null, '剧情'] },
+        { name: '突袭', levels: [27, 39, 46] },
+        { name: '冲阵', levels: ['33/剧情', '43/剧情', '48/剧情', '仅剧情', '仅剧情', '仅剧情', '仅剧情', null, '仅剧情'] },
+        { name: '死战', levels: [37, 44, 50] },
+        { name: ['霸道', '王道', '帝道'], levels: ['剧情', '剧情', '剧情'] }
+      ],
+      traits: [
+        { name: '青徐', level: '初始' },
+        { name: '豪桀*', level: '初始' },
+        { name: '长驱', level: 19 },
+        { name: '骁勇', level: 29 }
+      ]
+    },
+    {
+      route: '智略路线',
+      arts: [
+        { name: '奇袭', levels: ['剧情', 34, 44] },
+        { name: '练兵', levels: [3, 9] },
+        { name: '扬威', levels: [7, 16, 39] },
+        { name: '猛进', levels: [11, 31, 41] },
+        { name: '挑衅', levels: [14, 25, 35] },
+        { name: '神速', levels: [null, null, '剧情'] },
+        { name: '伏兵', levels: [37, 41] },
+        { name: '冲阵', levels: ['33/剧情', '43/剧情', '48/剧情', '仅剧情', '仅剧情', '仅剧情', '仅剧情', null, '仅剧情'] },
+        { name: '饬令', levels: [37, 45, 49] },
+        { name: ['霸道', '王道', '帝道'], levels: ['剧情', '剧情', '剧情'] }
+      ],
+      traits: [
+        { name: '青徐', level: '初始' },
+        { name: '豪桀*', level: '初始' },
+        { name: '明候', level: 19 },
+        { name: '审慎', level: 29 }
+      ]
+    }
+  ]}
   dlcData={[93, 29, 96, 78, 79]}
   dlcAttributeFigure={[0, -3, 3, 0, 2]}
   dlcData2={[9, 6]}

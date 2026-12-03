@@ -10,10 +10,9 @@ import { getRelatedItems } from '../utils/item-relations';
 import { ownerNote } from '../utils/item-relations-parser';
 import WikiLink from './WikiLink.astro';
 import VariantToggle from './VariantToggle.astro';
-import { ART_OF_WAR_GROWTH } from '../data/art-of-war-growth';
 import { TRAIT_MAP } from '../data/trait-meta';
 import { getWikiLink } from '../utils/wiki-links';
-import { artNames, formatRequirement, formatTraitLevel, maxLevelCount, ROMAN_LEVELS } from '../utils/art-of-war-growth';
+import { artNames, artNote, formatRequirement, formatTraitLevel, maxLevelCount, plainTraitName, ROMAN_LEVELS, type GrowthRoute } from '../utils/art-of-war-growth';
 
 /** 本传的一个形态；多个形态时 name 是切换按钮文字 */
 type BaseForm = {
@@ -62,6 +61,8 @@ type CharacterWikiProps = {
     initialEquipments?: string[];
     /** 因缘：其他人物名称，按人物名生成词条链接 */
     bonds?: string[];
+    /** 军略成长与特质习得等级（本传队友）；多条路线时每条写 route，用作切换按钮文字 */
+    growthRoutes?: GrowthRoute[];
 };
 
 const {
@@ -81,7 +82,8 @@ const {
     initialSetup,
     initialSetupNote,
     initialEquipments,
-    bonds
+    bonds,
+    growthRoutes: growthRoutesProp
 } = Astro.props as CharacterWikiProps;
 
 const hasBase = (baseForms?.length ?? 0) > 0;
@@ -89,14 +91,11 @@ const hasBase = (baseForms?.length ?? 0) > 0;
 // 关联装备不写在人物词条里，按页面地址从物品词条的正主（baseOwner / dlcOwner）和 relatedPeople 反查
 const relatedItems = getRelatedItems(Astro.url.pathname);
 
-// 军略成长与特质习得等级不写在人物词条里，按页面地址从 src/data/art-of-war-growth.ts 查（由成长表导入）
-const growthSlug = Astro.url.pathname.match(/\/projects\/bio\/([^/]+)\/?$/)?.[1] ?? '';
-const growthRoutes = (ART_OF_WAR_GROWTH[growthSlug]?.routes ?? []).map((route) => ({ ...route, levelCount: maxLevelCount(route.arts) }));
+// 军略成长与特质习得等级写在人物词条的 growthRoutes 里
+const growthRoutes = (growthRoutesProp ?? []).map((route) => ({ ...route, levelCount: maxLevelCount(route.arts) }));
 const ROUTE_GROUP = 'growth-route';
 const routeLabels = growthRoutes.map((route, i) => route.route ?? `路线${i + 1}`);
 const routeAttrs = (i: number) => (growthRoutes.length > 1 ? { 'data-variant-group': ROUTE_GROUP, 'data-variant-index': String(i), hidden: i > 0 } : {});
-// 人物词条里写成「豪桀*」的是强化版特质：表格里在名字后标上星号
-const starredTraits = new Set((baseForms ?? []).flatMap((form) => form.traits).filter((t) => t.endsWith('*')).map((t) => t.replace(/\*+$/, '')));
 
 const basename = EDITIONS.base.name;
 const dlcname = EDITIONS.dlc.name;
@@ -257,10 +256,10 @@ const dlcname_short = EDITIONS.dlc.shortName;
                         </table>
                     </div>
                     {route.arts
-                        .filter((art) => art.note)
+                        .filter((art) => artNote(art))
                         .map((art) => (
                             <p class="mt-1 text-sm text-(--wiki-label)">
-                                {artNames(art).join(' / ')}：{art.note}
+                                {artNames(art).join(' / ')}：{artNote(art)}
                             </p>
                         ))}
                 </div>
@@ -277,12 +276,14 @@ const dlcname_short = EDITIONS.dlc.shortName;
                     </thead>
                     <tbody>
                         {route.traits.map((trait) => {
-                            const href = TRAIT_MAP[trait.name]?.link;
+                            // 与 baseForms 一样，写成「豪桀*」的是强化版：链接到去星的词条，星号标成上标
+                            const name = plainTraitName(trait.name);
+                            const href = TRAIT_MAP[name]?.link;
                             return (
                                 <tr>
                                     <th scope="row">
-                                        {href ? <a href={href}>{trait.name}</a> : trait.name}
-                                        {starredTraits.has(trait.name) && <sup>*</sup>}
+                                        {href ? <a href={href}>{name}</a> : name}
+                                        {name !== trait.name && <sup>*</sup>}
                                         {trait.replaces && <span class="text-sm font-normal text-(--wiki-label)">（替代{trait.replaces}）</span>}
                                     </th>
                                     <td class="text-center">{formatTraitLevel(trait.level)}</td>

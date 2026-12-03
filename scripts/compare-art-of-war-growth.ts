@@ -1,32 +1,34 @@
-// 把《后汉稽异录》队友军略成长表（xlsx，每人一张工作表）转成 src/data/art-of-war-growth.ts。
-// 一次性脚本：表格更新时手动运行，产物提交进仓库：
-//   node scripts/import-art-of-war-growth.ts [表格路径]
+// 核对《后汉稽异录》队友军略成长表（xlsx，每人一张工作表）与人物词条的 growthRoutes。
+// 成长数据以人物词条为准：本脚本只读，不写任何文件。拿到新版表格时运行，按报告人工更新词条：
+//   node scripts/compare-art-of-war-growth.ts [表格路径]
 // 表格默认放在 data-src/（已 gitignore，不进仓库）。
 //
-// 只取每个人物的军略领悟顺序、各技能等级的所需等级，以及特质的习得等级；
-// 军略的持续 / 冷却 / 数值以军略词条（art-of-war/*.mdx 的 baseLevels）为准，表格里的数值不导入。
+// 只比较军略领悟顺序、各技能等级的所需等级，以及特质的习得等级；
+// 军略的持续 / 冷却 / 数值以军略词条（art-of-war/*.mdx 的 baseLevels）为准，表格里的数值不比较。
 //
 // xlsx 是 zip 包里的 XML，这里直接用 node:zlib 解压，不引入表格解析依赖。
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import type { ArtRequirement, CharacterGrowth, GrowthArt, GrowthRoute, GrowthTrait } from '../src/utils/art-of-war-growth.ts';
+import {
+    artLabel,
+    extractGrowthRoutes,
+    formatRequirement,
+    formatTraitLevel,
+    plainTraitName,
+    type ArtRequirement,
+    type GrowthArt,
+    type GrowthRoute,
+    type GrowthTrait
+} from '../src/utils/art-of-war-growth.ts';
 
 const INPUT = process.argv[2] ?? 'data-src/后汉稽异录30名队友军略成长表格.xlsx';
-const OUTPUT = 'src/data/art-of-war-growth.ts';
 const BIO_DIR = 'src/content/projects/bio';
 
 /** 表格里的人名与词条标题写法不同时登记在这里 */
 const NAME_ALIASES: Record<string, string> = { 麴演: '麹演', 毌丘俭: '毋丘俭', 毌丘甸: '毋丘甸' };
 /** 表格里的特质名与特质词条写法不同时登记在这里 */
 const TRAIT_ALIASES: Record<string, string> = { 犄角: '掎角' };
-/**
- * 表格中某条路线的特质名写错时按人物词条更正：人物 → 路线 → { 表格写法: 更正后 }，习得等级沿用表格。
- * 廖豪的智略路线在表格里照抄了武勇路线的「长驱」「骁勇」，词条中对应形态（军师刺史）为「明候」「审慎」。
- */
-const ROUTE_TRAIT_FIXES: Record<string, Record<string, Record<string, string>>> = {
-    廖豪: { 智略路线: { 长驱: '明候', 骁勇: '审慎' } }
-};
 
 // ---------- 读取 xlsx ----------
 
@@ -187,7 +189,7 @@ function parseSheet(sheet: Sheet): GrowthRoute[] {
     }));
 }
 
-// ---------- 对应人物词条 ----------
+// ---------- 与人物词条比较 ----------
 
 const bioByTitle = new Map(
     fs
@@ -195,76 +197,59 @@ const bioByTitle = new Map(
         .filter((f) => f.endsWith('.mdx'))
         .map((f) => {
             const raw = fs.readFileSync(path.join(BIO_DIR, f), 'utf8');
-            return [/^title:\s*(.+?)\s*$/m.exec(raw)?.[1] ?? '', { slug: f.replace(/\.mdx$/, ''), raw }] as const;
+            return [/^title:\s*(.+?)\s*$/m.exec(raw)?.[1] ?? '', { file: f, raw }] as const;
         })
 );
 
-const growth: Record<string, CharacterGrowth> = {};
+const levelsText = (art: GrowthArt) => art.levels.map(formatRequirement).join(' / ');
+const traitText = (t: GrowthTrait) => `${plainTraitName(t.name)} ${formatTraitLevel(t.level)}${t.replaces ? `（替代${plainTraitName(t.replaces)}）` : ''}`;
+
+/** 一条路线的差异：按顺序比较军略（名称、所需等级）与特质（名称、等级、替代） */
+function diffRoute(table: GrowthRoute, entry: GrowthRoute | undefined): string[] {
+    if (!entry) return ['词条里没有这条路线'];
+    const out: string[] = [];
+    const arts = Math.max(table.arts.length, entry.arts.length);
+    for (let i = 0; i < arts; i++) {
+        const a = table.arts[i];
+        const b = entry.arts[i];
+        if (!a || !b || artLabel(a) !== artLabel(b) || levelsText(a) !== levelsText(b))
+            out.push(`军略第 ${i + 1} 个：表格「${a ? `${artLabel(a)} ${levelsText(a)}` : '无'}」，词条「${b ? `${artLabel(b)} ${levelsText(b)}` : '无'}」`);
+    }
+    const tableTraits = table.traits.map(traitText);
+    const entryTraits = entry.traits.map(traitText);
+    if (tableTraits.join('、') !== entryTraits.join('、')) out.push(`特质：表格「${tableTraits.join('、')}」，词条「${entryTraits.join('、')}」`);
+    return out;
+}
+
 const report: string[] = [];
+const seen = new Set<string>();
 
 for (const sheet of readSheets(INPUT)) {
     const title = NAME_ALIASES[sheet.name] ?? sheet.name;
     const bio = bioByTitle.get(title);
-    if (!bio) throw new Error(`工作表「${sheet.name}」找不到对应的人物词条（可在 NAME_ALIASES 登记）`);
-    const routes = parseSheet(sheet).map((route) => {
-        const fixes = route.route ? ROUTE_TRAIT_FIXES[title]?.[route.route] : undefined;
-        return fixes ? { ...route, traits: route.traits.map((t) => (fixes[t.name] ? { ...t, name: fixes[t.name] } : t)) } : route;
-    });
-    growth[bio.slug] = { name: title, routes };
-
-    // 核对：表格里的特质应出现在人物词条的 baseForms 里（带 * 的强化版去星比较）
-    const bioTraits = new Set(
-        [...bio.raw.matchAll(/traits:\s*\[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((t) => t[1].replace(/\*$/, '')))
-    );
-    for (const route of routes) {
-        for (const trait of route.traits) {
-            if (!bioTraits.has(trait.name)) report.push(`${title}${route.route ? `［${route.route}］` : ''}：特质「${trait.name}」不在人物词条的 baseForms 里`);
-        }
+    if (!bio) {
+        report.push(`${sheet.name}：找不到对应的人物词条（可在 NAME_ALIASES 登记）`);
+        continue;
     }
+    seen.add(bio.file);
+    const tableRoutes = parseSheet(sheet);
+    const entryRoutes = extractGrowthRoutes(bio.raw);
+    if (!entryRoutes) {
+        report.push(`${title}（bio/${bio.file}）：词条没有 growthRoutes`);
+        continue;
+    }
+    if (tableRoutes.length !== entryRoutes.length) report.push(`${title}：表格有 ${tableRoutes.length} 条路线，词条有 ${entryRoutes.length} 条`);
+    tableRoutes.forEach((route, i) => {
+        const entryRoute = entryRoutes.find((r) => r.route === route.route) ?? (route.route ? undefined : entryRoutes[i]);
+        for (const line of diffRoute(route, entryRoute)) report.push(`${title}${route.route ? `［${route.route}］` : ''}：${line}`);
+    });
+}
+for (const [title, bio] of bioByTitle) {
+    if (!seen.has(bio.file) && extractGrowthRoutes(bio.raw)) report.push(`${title}（bio/${bio.file}）：写了 growthRoutes，表格里没有这张工作表`);
 }
 
-// ---------- 输出 ----------
-
-const q = (s: string) => `'${s.replace(/'/g, "\\'")}'`;
-const req = (r: ArtRequirement | null) => (r === null ? 'null' : typeof r === 'number' ? String(r) : q(r));
-
-const lines: string[] = [
-    '// 本传队友的军略成长：军略领悟顺序、各技能等级的所需等级，以及特质的习得等级。',
-    '// 由 scripts/import-art-of-war-growth.ts 从成长表生成，请勿手改；表格更新后重新运行脚本。',
-    '// 军略的持续、冷却与数值以军略词条为准，不在这里。',
-    "import type { CharacterGrowth } from '../utils/art-of-war-growth';",
-    '',
-    'export const ART_OF_WAR_GROWTH: Readonly<Record<string, CharacterGrowth>> = {'
-];
-const slugs = Object.keys(growth);
-slugs.forEach((slug, si) => {
-    const { name, routes } = growth[slug];
-    lines.push(`    ${slug}: {`, `        name: ${q(name)},`, '        routes: [');
-    routes.forEach((route, ri) => {
-        lines.push('            {');
-        if (route.route) lines.push(`                route: ${q(route.route)},`);
-        lines.push('                arts: [');
-        route.arts.forEach((art, ai) => {
-            const name = typeof art.name === 'string' ? q(art.name) : `[${art.name.map(q).join(', ')}]`;
-            const note = art.note ? `, note: ${q(art.note)}` : '';
-            lines.push(`                    { name: ${name}, levels: [${art.levels.map(req).join(', ')}]${note} }${ai < route.arts.length - 1 ? ',' : ''}`);
-        });
-        lines.push('                ],', '                traits: [');
-        route.traits.forEach((t, ti) => {
-            const replaces = t.replaces ? `, replaces: ${q(t.replaces)}` : '';
-            lines.push(
-                `                    { name: ${q(t.name)}, level: ${typeof t.level === 'number' ? t.level : q(t.level)}${replaces} }${ti < route.traits.length - 1 ? ',' : ''}`
-            );
-        });
-        lines.push('                ]', `            }${ri < routes.length - 1 ? ',' : ''}`);
-    });
-    lines.push('        ]', `    }${si < slugs.length - 1 ? ',' : ''}`);
-});
-lines.push('};', '');
-
-fs.writeFileSync(OUTPUT, lines.join('\n'));
-console.log(`已写入 ${OUTPUT}：${slugs.length} 名人物。`);
-if (report.length) {
-    console.log(`\n核对发现 ${report.length} 处需要确认：`);
+if (report.length === 0) console.log('表格与词条一致。');
+else {
+    console.log(`表格与词条有 ${report.length} 处不同（以词条为准，按需人工更新）：`);
     for (const line of report) console.log(`  - ${line}`);
 }

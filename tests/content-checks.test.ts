@@ -11,6 +11,7 @@ import {
     checkFrontmatter,
     checkInternalLinks,
     checkLegacyAttributeFigure,
+    checkBioGrowthRoutes,
     checkLegacyBioArtsOfWar,
     checkLegacyClassOwners,
     checkLegacyPoemLocalization,
@@ -243,13 +244,51 @@ test('checkLegacyBioArtsOfWar: a hand-written artsOfWar prop on a bio entry is a
   }
 />`);
     assert.equal(findings.length, 1);
-    assert.ok(findings[0].level === 'error' && findings[0].message.includes('art-of-war-growth'));
+    assert.ok(findings[0].level === 'error' && findings[0].message.includes('growthRoutes'));
 });
 
 test('checkLegacyBioArtsOfWar: a bio entry without artsOfWar is fine', () => {
     assert.deepEqual(checkLegacyBioArtsOfWar(`<CharacterWiki
   baseclass={['刀兵']}
 />`), []);
+});
+
+const growthEntry = (growth: string) => `<CharacterWiki
+  baseForms={[{ data: [1, 1, 1, 1, 1], data2: [1, 1], traits: ['青徐', "豪桀*"] }]}
+  growthRoutes={${growth}}
+/>`;
+const ARTS = new Set(['鼓舞', '霸道', '王道', '帝道']);
+
+test('checkBioGrowthRoutes: consistent data has no findings, starred and double-quoted traits included', () => {
+    const raw = growthEntry(`[{ arts: [{ name: '鼓舞', levels: [1] }, { name: ['霸道', '王道', '帝道'], levels: ['剧情'] }], traits: [{ name: '青徐', level: '初始' }, { name: '豪桀*', level: '初始' }] }]`);
+    assert.deepEqual(checkBioGrowthRoutes(raw, ARTS), []);
+    assert.deepEqual(checkBioGrowthRoutes('<CharacterWiki />', ARTS), []);
+});
+
+test('checkBioGrowthRoutes: malformed data and unknown arts are errors', () => {
+    const bad = checkBioGrowthRoutes(growthEntry(`[{ arts: [{ name: '鼓舞', levels: ['lv1'] }], traits: [] }]`), ARTS);
+    assert.equal(bad.length, 1);
+    assert.ok(bad[0].level === 'error' && bad[0].message.includes('解析失败'));
+    const unknown = checkBioGrowthRoutes(growthEntry(`[{ arts: [{ name: '无此军略', levels: [1] }], traits: [] }]`), ARTS);
+    assert.deepEqual(unknown, [{ level: 'error', message: 'growthRoutes：军略「无此军略」没有对应的军略词条' }]);
+});
+
+test('checkBioGrowthRoutes: traits missing from baseForms and dangling replaces are warnings', () => {
+    const findings = checkBioGrowthRoutes(
+        growthEntry(`[
+    { route: '甲路线', arts: [], traits: [{ name: '青徐', level: '初始' }] },
+    { route: '乙路线', arts: [], traits: [{ name: '悬壶', level: 5, replaces: '针砭' }] }
+  ]`),
+        ARTS
+    );
+    assert.deepEqual(
+        findings.map((f) => [f.level, f.message.split('：')[0]]),
+        [
+            ['warning', 'growthRoutes［乙路线］'],
+            ['warning', 'growthRoutes［乙路线］']
+        ]
+    );
+    assert.ok(findings[0].message.includes('悬壶') && findings[1].message.includes('针砭'));
 });
 
 test('checkLegacyTraitOwners: hand-written baseOwner / dlcOwner on a trait entry is an error', () => {

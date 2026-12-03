@@ -2,13 +2,31 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ART_OF_WAR_GROWTH } from '../src/data/art-of-war-growth.ts';
 import { TRAIT_MAP } from '../src/data/trait-meta.ts';
-import { artNames, findArtLearners, formatRequirement, formatTraitLevel, maxLevelCount, type CharacterGrowth } from '../src/utils/art-of-war-growth.ts';
+import {
+    artNames,
+    artNote,
+    BRANCH_ART_NOTE,
+    buildGrowthIndex,
+    extractGrowthRoutes,
+    findArtLearners,
+    formatRequirement,
+    formatTraitLevel,
+    maxLevelCount,
+    plainTraitName,
+    type CharacterGrowth
+} from '../src/utils/art-of-war-growth.ts';
 import { extractTitle } from '../src/utils/wiki-link-parser.ts';
 
 const ROOT = 'src/content/projects';
 const read = (dir: string, slug: string) => fs.readFileSync(path.join(ROOT, dir, `${slug}.mdx`), 'utf8');
+const BIO_FILES = Object.fromEntries(
+    fs
+        .readdirSync(path.join(ROOT, 'bio'))
+        .filter((f) => f.endsWith('.mdx'))
+        .map((f) => [path.join(ROOT, 'bio', f), read('bio', f.replace(/\.mdx$/, ''))])
+);
+const GROWTH = buildGrowthIndex(BIO_FILES, extractTitle);
 
 test('formatRequirement: renders each requirement kind', () => {
     assert.equal(formatRequirement(5), 'Lv5');
@@ -74,8 +92,59 @@ test('findArtLearners: finds every route that learns the art, including 三选�
     );
 });
 
-test('ART_OF_WAR_GROWTH (real data): every character key is a bio entry with the same title', () => {
-    for (const [slug, character] of Object.entries(ART_OF_WAR_GROWTH)) {
+test('extractGrowthRoutes: parses the MDX prop, including 三选一 arts, null levels, notes and replaces', () => {
+    const raw = `<CharacterWiki
+  baseForms={[{ data: [1, 1, 1, 1, 1], data2: [1, 1], traits: ['甲'] }]}
+  growthRoutes={[
+    {
+      route: '武勇路线',
+      arts: [
+        { name: '鼓舞', levels: ['剧情', 5, "33/剧情", null, '仅剧情'] }, // 行尾注释
+        { name: ['霸道', '王道', '帝道'], levels: ['剧情'] },
+        { name: '奇袭', levels: [3], note: 'Ⅰ：说明' },
+      ],
+      traits: [
+        { name: '豪桀*', level: '初始' },
+        { name: '悬壶', level: 12, replaces: '针砭' }
+      ]
+    },
+    { route: '智略路线', arts: [], traits: [] }
+  ]}
+/>`;
+    const routes = extractGrowthRoutes(raw)!;
+    assert.equal(routes.length, 2);
+    assert.deepEqual(routes[0].arts[0], { name: '鼓舞', levels: ['剧情', 5, '33/剧情', null, '仅剧情'] });
+    assert.deepEqual(routes[0].arts[1].name, ['霸道', '王道', '帝道']);
+    assert.equal(artNote(routes[0].arts[1]), BRANCH_ART_NOTE);
+    assert.equal(artNote(routes[0].arts[2]), 'Ⅰ：说明');
+    assert.deepEqual(routes[0].traits[1], { name: '悬壶', level: 12, replaces: '针砭' });
+    assert.equal(plainTraitName(routes[0].traits[0].name), '豪桀');
+});
+
+test('extractGrowthRoutes: returns undefined without the prop and throws on malformed data', () => {
+    assert.equal(extractGrowthRoutes(`<CharacterWiki baseForms={[]} />`), undefined);
+    assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [{ name: '甲', levels: ['lv5'] }], traits: [] }]}`), /lv5/);
+    assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [], traits: [], art: [] }]}`), /未知字段 art/);
+    assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [], traits: [] }, { arts: [], traits: [] }]}`), /缺少 route/);
+    assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [{ name: '甲' levels: [1] }], traits: [] }]}`), /逗号/);
+});
+
+test('buildGrowthIndex: keys entries by slug and skips files without growthRoutes', () => {
+    const index = buildGrowthIndex(
+        {
+            '/x/bio/jia.mdx': `---\ntitle: 甲\n---\n<C growthRoutes={[{ arts: [{ name: '鼓舞', levels: [1] }], traits: [] }]} />`,
+            '/x/bio/yi.mdx': `---\ntitle: 乙\n---\n<C />`
+        },
+        extractTitle
+    );
+    assert.deepEqual(Object.keys(index), ['jia']);
+    assert.equal(index.jia.name, '甲');
+});
+
+test('growthRoutes (real data): every character key is a bio entry with the same title', () => {
+    // 成长表收录的 30 名队友都已迁进词条
+    assert.equal(Object.keys(GROWTH).length, 30);
+    for (const [slug, character] of Object.entries(GROWTH)) {
         assert.ok(fs.existsSync(path.join(ROOT, 'bio', `${slug}.mdx`)), `bio/${slug}.mdx 不存在`);
         assert.equal(extractTitle(read('bio', slug)), character.name, slug);
         assert.ok(character.routes.length > 0, slug);
@@ -89,7 +158,7 @@ test('ART_OF_WAR_GROWTH (real data): every character key is a bio entry with the
     }
 });
 
-test('ART_OF_WAR_GROWTH (real data): every art has a 本传 entry with enough levels', () => {
+test('growthRoutes (real data): every art has a 本传 entry with enough levels', () => {
     const entries = new Map(
         fs
             .readdirSync(path.join(ROOT, 'art-of-war'))
@@ -99,7 +168,7 @@ test('ART_OF_WAR_GROWTH (real data): every art has a 本传 entry with enough le
                 return [extractTitle(raw), raw.match(/^\s*\{\s*level:/gm)?.length ?? 0] as const;
             })
     );
-    for (const character of Object.values(ART_OF_WAR_GROWTH)) {
+    for (const character of Object.values(GROWTH)) {
         for (const route of character.routes) {
             for (const art of route.arts) {
                 for (const name of artNames(art)) {
@@ -112,22 +181,22 @@ test('ART_OF_WAR_GROWTH (real data): every art has a 本传 entry with enough le
     }
 });
 
-test('ART_OF_WAR_GROWTH (real data): 廖豪的智略路线使用更正后的特质，而不是表格照抄的武勇路线', () => {
-    const traits = ART_OF_WAR_GROWTH.liaohao.routes.map((r) => [r.route, r.traits.map((t) => t.name)]);
+test('growthRoutes (real data): 廖豪的智略路线是明候、审慎（成长表照抄了武勇路线）', () => {
+    const traits = GROWTH.liaohao.routes.map((r) => [r.route, r.traits.map((t) => plainTraitName(t.name))]);
     assert.deepEqual(traits, [
         ['武勇路线', ['青徐', '豪桀', '长驱', '骁勇']],
         ['智略路线', ['青徐', '豪桀', '明候', '审慎']]
     ]);
 });
 
-test('ART_OF_WAR_GROWTH (real data): every trait links to a trait entry', () => {
-    for (const character of Object.values(ART_OF_WAR_GROWTH)) {
+test('growthRoutes (real data): every trait links to a trait entry', () => {
+    for (const character of Object.values(GROWTH)) {
         for (const route of character.routes) {
             for (const trait of route.traits) {
-                assert.ok(TRAIT_MAP[trait.name]?.link, `${character.name}：特质「${trait.name}」不在 TRAIT_MAP 里`);
+                assert.ok(TRAIT_MAP[plainTraitName(trait.name)]?.link, `${character.name}：特质「${trait.name}」不在 TRAIT_MAP 里`);
                 if (trait.replaces)
                     assert.ok(
-                        route.traits.some((t) => t.name === trait.replaces),
+                        route.traits.some((t) => plainTraitName(t.name) === trait.replaces),
                         `${character.name}：「${trait.name}」替代的「${trait.replaces}」不在同一路线`
                     );
             }

@@ -43,6 +43,28 @@ import CharacterWiki from "../../../components/BiographyLayout.astro";
   }
 }}
   baseForms={[{ data: [53, 47, 64, 82, 95], data2: [0, 10], traits: ['雍凉', '世家', '和衷', '回天'], figure: [0, 0, 0, 0, 2] }]}
+  growthRoutes={[
+    {
+      arts: [
+        { name: '回归', levels: [3, 23] },
+        { name: '怀迩', levels: [9, 15, 25] },
+        { name: '招抚', levels: [11, 19, 43] },
+        { name: '劝诱', levels: [13, 29, 41] },
+        { name: '昂扬', levels: [17, 35] },
+        { name: '巧言', levels: [31, 45] },
+        { name: '羁縻', levels: [33, 39, 47] },
+        { name: '劝谕', levels: [37, 50] }
+      ],
+      traits: [
+        { name: '雍凉', level: '初始' },
+        { name: '世家', level: '初始' },
+        { name: '和衷', level: 5 },
+        { name: '针砭', level: 7 },
+        { name: '悬壶', level: 21, replaces: '针砭' },
+        { name: '回天', level: 27, replaces: '悬壶' }
+      ]
+    }
+  ]}
   biography={`虚构人物。设计上为<a href="../hanrong/">韩融</a>之女。
 
 《后汉书》中，荀韩钟陈合传，而除韩氏外，其余三家如<a href="../xunyu/">荀彧</a>、<a href="../xunyou/">荀攸</a>、<a href="../xunyi/">荀顗</a>、<a href="../zhongyao/">钟繇</a>、<a href="../zhonghui/">钟会</a>、<a href="../chenqun/">陈群</a>、<a href="../chentai/">陈泰</a>等，在东汉三国时均十分活跃，因此作者设计出了这位韩氏后人，代表颍川韩氏这一世家在两汉魏晋嬗代时，所面临的种种抉择。

@@ -4,7 +4,7 @@
 import { EDITIONS } from '../data/editions';
 import { getSkillRelations } from '../utils/art-of-war-relations';
 import { ART_MAP, getWikiLink } from '../utils/wiki-links';
-import { ART_OF_WAR_GROWTH } from '../data/art-of-war-growth';
+import { getGrowthIndex } from '../utils/art-of-war-growth-data';
 import { findArtLearners, formatRequirement, maxLevelCount, ROMAN_LEVELS } from '../utils/art-of-war-growth';
 import SectionTitle from './SectionTitle.astro';
 import TraitNote from './TraitNote.astro';
@@ -78,10 +78,10 @@ const relationRows = relations
       ]
     : [];
 
-// 本传中能领悟本军略的队友：按页面地址找回军略名，再从成长表数据反查（含霸道 / 王道 / 帝道这类三选一的军略）
+// 本传中能领悟本军略的队友：按页面地址找回军略名，再从人物词条的 growthRoutes 反查（含霸道 / 王道 / 帝道这类三选一的军略）
 const pagePath = `/projects/${String(Astro.params.id ?? '')}/`;
 const skillName = Object.entries(ART_MAP).find(([, href]) => href === pagePath)?.[0];
-const learners = skillName ? findArtLearners(skillName, ART_OF_WAR_GROWTH) : [];
+const learners = skillName ? findArtLearners(skillName, getGrowthIndex()) : [];
 const learnerLevelCount = maxLevelCount(learners.map((l) => l.art));
 
 const levelRows = baseLevels.map((row, index) => {

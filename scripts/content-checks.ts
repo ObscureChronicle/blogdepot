@@ -3,6 +3,8 @@ import type { ZodObject } from 'astro/zod';
 import type { CollectionName } from '../src/content-schemas.ts';
 import type { ClassRelations } from '../src/utils/class-relations.ts';
 import { isPinyinIndexTag, resolveTag } from '../src/utils/data-utils.ts';
+import { artNames, extractGrowthRoutes, plainTraitName } from '../src/utils/art-of-war-growth.ts';
+import { extractBaseForms } from '../src/utils/bio-forms-parser.ts';
 import { extractItemPeople } from '../src/utils/item-relations-parser.ts';
 
 export type Finding = { level: 'error' | 'warning'; message: string };
@@ -138,13 +140,42 @@ export function checkLegacyClassOwners(raw: string): Finding[] {
 }
 
 /**
- * 人物页的「军略」「特质习得」改由 src/data/art-of-war-growth.ts（成长表导入）生成，
- * 组件已不接收 artsOfWar，写了也不会显示，所以按错误拦截。
+ * 人物页的「军略」「特质习得」写在人物词条的 growthRoutes 里，旧的 artsOfWar 组件已不接收，写了也不会显示，所以按错误拦截。
  */
 export function checkLegacyBioArtsOfWar(raw: string): Finding[] {
-    return /^\s*artsOfWar\s*=/m.test(raw)
-        ? [{ level: 'error', message: '人物词条不再写 artsOfWar，军略成长由 src/data/art-of-war-growth.ts 生成（scripts/import-art-of-war-growth.ts 从成长表导入）' }]
-        : [];
+    return /^\s*artsOfWar\s*=/m.test(raw) ? [{ level: 'error', message: '人物词条不再写 artsOfWar，军略与特质习得等级改写在 growthRoutes 里' }] : [];
+}
+
+/**
+ * 人物词条的 growthRoutes（军略成长与特质习得等级）：
+ * - 写法或格式有误、军略名没有对应的军略词条（页面上不会生成链接，军略词条也反查不到）→ error
+ * - 特质不在 baseForms 任一形态的 traits 里（特性词条的「持有人」不会列出此人）、替代的特质不在同一路线 → warning
+ * 强化版写成「豪桀*」，比较时去掉星号。
+ */
+export function checkBioGrowthRoutes(raw: string, artTitles: ReadonlySet<string>): Finding[] {
+    let routes;
+    try {
+        routes = extractGrowthRoutes(raw);
+    } catch (error) {
+        return [{ level: 'error', message: `growthRoutes 解析失败：${(error as Error).message}` }];
+    }
+    if (!routes) return [];
+    const findings: Finding[] = [];
+    const formTraits = new Set((extractBaseForms(raw) ?? []).flatMap((form) => form.traits).map(plainTraitName));
+    for (const route of routes) {
+        const where = route.route ? `growthRoutes［${route.route}］` : 'growthRoutes';
+        for (const name of route.arts.flatMap(artNames)) {
+            if (!artTitles.has(name)) findings.push({ level: 'error', message: `${where}：军略「${name}」没有对应的军略词条` });
+        }
+        const routeTraits = new Set(route.traits.map((t) => plainTraitName(t.name)));
+        for (const trait of route.traits) {
+            const name = plainTraitName(trait.name);
+            if (!formTraits.has(name)) findings.push({ level: 'warning', message: `${where}：特质「${name}」不在 baseForms 的 traits 里，特性词条的持有人不会列出此人` });
+            if (trait.replaces && !routeTraits.has(plainTraitName(trait.replaces)))
+                findings.push({ level: 'warning', message: `${where}：「${name}」替代的「${trait.replaces}」不在同一路线的特质里` });
+        }
+    }
+    return findings;
 }
 
 /**

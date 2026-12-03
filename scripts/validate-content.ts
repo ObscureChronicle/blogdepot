@@ -15,6 +15,7 @@ import {
     checkItemRelatedPeople,
     checkLegacyBioEquipments,
     checkLegacyAttributeFigure,
+    checkBioGrowthRoutes,
     checkLegacyBioArtsOfWar,
     checkLegacyClassOwners,
     checkLegacyPoemLocalization,
@@ -49,6 +50,8 @@ const parsed = entries.map((entry) => {
 const characterMap = buildWikiLinkMaps(
     Object.fromEntries(parsed.filter((e) => e.collection === 'projects' && e.id.startsWith('bio/')).map((e) => [e.file, e.raw]))
 ).maps.character;
+// 军略词条标题，供 growthRoutes 校验军略名
+const artTitles = new Set(parsed.filter((e) => e.collection === 'projects' && e.id.startsWith('art-of-war/')).map((e) => String(e.data.title)));
 const isItemEntry = (id: string) => (ITEM_DIRS as readonly string[]).includes(id.split('/')[0]);
 
 const perFileIssues: Issue[] = parsed.flatMap(({ collection, file, id, raw, data }) => {
@@ -56,7 +59,7 @@ const perFileIssues: Issue[] = parsed.flatMap(({ collection, file, id, raw, data
         ...checkFrontmatter(collection, SCHEMAS[collection], data),
         ...checkEditionSectionTitles(raw),
         ...(collection === 'projects' && id.startsWith('class/') ? [...checkLegacyTermHeadings(raw), ...checkLegacyClassOwners(raw)] : []),
-        ...(collection === 'projects' && id.startsWith('bio/') ? [...checkLegacyAttributeFigure(raw), ...checkLegacyBioEquipments(raw), ...checkLegacyBioArtsOfWar(raw)] : []),
+        ...(collection === 'projects' && id.startsWith('bio/') ? [...checkLegacyAttributeFigure(raw), ...checkLegacyBioEquipments(raw), ...checkLegacyBioArtsOfWar(raw), ...checkBioGrowthRoutes(raw, artTitles)] : []),
         ...(collection === 'projects' && id.startsWith('trait/') ? checkLegacyTraitOwners(raw) : []),
         ...(collection === 'projects' && isItemEntry(id) ? checkItemRelatedPeople(raw, characterMap) : []),
         ...(collection === 'projects' && id.startsWith('treasure/') ? [...checkTreasureVariants(raw), ...checkLegacyPoemLocalization(raw)] : []),

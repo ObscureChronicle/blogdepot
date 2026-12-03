@@ -43,6 +43,25 @@ import CharacterWiki from "../../../components/BiographyLayout.astro";
   }
 }}
   baseForms={[{ data: [64, 92, 61, 80, 89], data2: [5, 8], traits: ["关中", "世家", "齐心", "书蠹"], figure: [-2, 1, 0, 0, 2] }]}
+  growthRoutes={[
+    {
+      arts: [
+        { name: '都护', levels: [7] },
+        { name: '建言', levels: [10, 27] },
+        { name: '柔远', levels: [13, 30, 40] },
+        { name: '宣慰', levels: [16, 33] },
+        { name: '羁縻', levels: [22, 43] },
+        { name: '推敲', levels: [36, 46] }
+      ],
+      traits: [
+        { name: '关中', level: '初始' },
+        { name: '世家', level: '初始' },
+        { name: '募兵', level: 4 },
+        { name: '书蠹', level: 19 },
+        { name: '齐心', level: 24, replaces: '募兵' }
+      ]
+    }
+  ]}
   dlcData={[64, 92, 61, 80, 89]}
   dlcAttributeFigure={[0, 1, 0, -1, 1]}
   dlcData2={[7, 6]}

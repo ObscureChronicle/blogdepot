@@ -47,6 +47,70 @@ import CharacterWiki from "../../../components/BiographyLayout.astro";
     { name: '监统三军', data: [93, 34, 61, 96, 73], data2: [5, 9], traits: ['河北', '景从', '赤心'], figure: [3, -2, 0, 1, 0] },
     { name: '袁氏谋主', data: [85, 38, 53, 98, 73], data2: [4, 10], traits: ['河北', '赤心', '掎角', '辅弼*'], figure: [2, -2, 0, 2, 0] }
   ]}
+  growthRoutes={[
+    {
+      route: '监军路线',
+      arts: [
+        { name: '监军', levels: [5, 14, 45] },
+        { name: '严阵', levels: [8, 16, 35] },
+        { name: '激励', levels: [9, 22, 32] },
+        { name: '治军', levels: [10, 19, 30] },
+        { name: '奋战', levels: [12, 27] },
+        { name: '绸缪', levels: [17, 33, 48] },
+        { name: '委蛇', levels: [21, 42] },
+        { name: '深垒', levels: [24, 40, 46] },
+        { name: '佯败', levels: [26, 36] },
+        { name: '八阵', levels: [43, 50] }
+      ],
+      traits: [
+        { name: '河北', level: '初始' },
+        { name: '景从', level: 3 },
+        { name: '赤心', level: 29 }
+      ]
+    },
+    {
+      route: '忠志路线',
+      arts: [
+        { name: '监军', levels: [5, 14, 45] },
+        { name: '建言', levels: [8, 16, 35] },
+        { name: '激励', levels: [9, 22, 32] },
+        { name: '督战', levels: [10, 19, 30] },
+        { name: '奋战', levels: [12, 27] },
+        { name: '绸缪', levels: [17, 33, 48] },
+        { name: '委蛇', levels: [21, 42] },
+        { name: '深垒', levels: [24, 40, 46] },
+        { name: '佯败', levels: [26, 36] },
+        { name: '饬令', levels: [44, 50] }
+      ],
+      traits: [
+        { name: '河北', level: '初始' },
+        { name: '赤心', level: 29 },
+        { name: '忠志', level: 38 },
+        { name: '齐心', level: 43 }
+      ]
+    },
+    {
+      route: '谋士路线',
+      arts: [
+        { name: '监军', levels: [5, 14, 45] },
+        { name: '建言', levels: [8, 16, 35] },
+        { name: '激励', levels: [9, 22, 32] },
+        { name: '治军', levels: [10, 19, 30] },
+        { name: '奋战', levels: [12, 27] },
+        { name: '绸缪', levels: [17, 33, 48] },
+        { name: '委蛇', levels: [21, 42] },
+        { name: '深垒', levels: [24, 40, 46] },
+        { name: '佯败', levels: [26, 36] },
+        { name: '勘破', levels: [44, 50] }
+      ],
+      traits: [
+        { name: '河北', level: '初始' },
+        { name: '赤心', level: 29 },
+        { name: '掎角', level: 38 },
+        { name: '辅弼*', level: 43 }
+      ]
+    }
+  ]}
   dlcData={[96, 36, 61, 95, 67]}
   dlcAttributeFigure={[2, -2, 0, 2, 0]}
   dlcData2={[5, 9]}
