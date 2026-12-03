@@ -15,7 +15,9 @@ const renderItem = (item: string) => container.renderToString(LayoutItems, { pro
 describe('Layout_Items.astro', () => {
     it('renders description, stats and governance effects', async () => {
         const html = await renderItem('qingbing');
-        expect(html).toContain(ITEMS.qingbing.description);
+        expect(html).toContain(ITEMS.qingbing.base?.description);
+        // 只有本传数据时不显示版本标签
+        expect(html).not.toContain('星命诀');
         expect(html).toContain('随军队整饬度变化');
         expect(html).toContain('施政影响');
         expect(html).toContain('军队整饬度−2');
@@ -42,15 +44,33 @@ describe('Layout_Items.astro', () => {
         expect(html).toContain('不可使用');
     });
 
+    it('shows both editions with badges and DLC merit exchanges', async () => {
+        const html = await renderItem('bingfu');
+        expect(html).toContain(ITEMS.bingfu.base?.description);
+        expect(html).toContain(ITEMS.bingfu.dlc?.description);
+        expect(html).toContain('兵曹');
+        expect(html).toMatch(/功勋 \d+/);
+    });
+
+    it('renders DLC-only items without a base-game section', async () => {
+        const html = await renderItem('shen');
+        expect(html).toContain(ITEMS.shen.dlc?.description);
+        expect(html).toContain('军粮所');
+        expect(html).not.toContain('出现关卡');
+    });
+
     it('throws for unregistered items', async () => {
         await expect(renderItem('nonexistent')).rejects.toThrow('nonexistent');
     });
 });
 
 describe('Table_Items.astro', () => {
-    it('renders one section per group and one row per item', async () => {
+    it('renders one row per item and edition under the edition titles', async () => {
         const html = await container.renderToString(TableItems);
-        expect(html.match(/<h2/g)).toHaveLength(ITEM_GROUPS.length);
-        expect(html.match(/href="\/projects\/item\/[^"]+\/"/g)).toHaveLength(Object.keys(ITEMS).length);
+        const items = Object.values(ITEMS);
+        const rows = items.filter((item) => item.base).length + items.filter((item) => item.dlc).length;
+        expect(html.match(/href="\/projects\/item\/[^"]+\/"/g)).toHaveLength(rows);
+        expect(html.match(/class="edition-title[^"]*"/g)).toHaveLength(2);
+        expect(html.match(/class="section-title[^"]*"/g)!.length).toBeLessThanOrEqual(ITEM_GROUPS.length * 2);
     });
 });

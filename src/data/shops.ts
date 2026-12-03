@@ -767,3 +767,545 @@ export const SHOPS: readonly Shop[] = [
         ]
     }
 ];
+
+/**
+ * 星命诀据点设施的货品，照录星命诀工程文件的商店数据。
+ * 星命诀的设施不按地图出现，而是随条件分档开放（同一设施有多条记录，依次是逐档扩充的货品）；
+ * 开放条件尚未整理，这里只记录各档货品。功曹、兵曹、簿曹、仓曹、经师用功勋兑换。
+ * 解析失败的一条功曹记录与货品未能确定的校场未收录。
+ */
+export interface DlcShop {
+    facility: string;
+    merit?: boolean;
+    entries: readonly ShopEntry[];
+}
+
+export const DLC_SHOPS: readonly DlcShop[] = [
+    {
+        facility: '军械所',
+        entries: [
+            { kind: 'weapon', name: '竹弓', conditional: true },
+            { kind: 'weapon', name: '铁刀' },
+            { kind: 'weapon', name: '铁剑' },
+            { kind: 'weapon', name: '钢刀' },
+            { kind: 'weapon', name: '长刀' },
+            { kind: 'weapon', name: '内弧刀' },
+            { kind: 'weapon', name: '腰引弩' },
+            { kind: 'weapon', name: '大斧' },
+            { kind: 'weapon', name: '铁矛' },
+            { kind: 'weapon', name: '短矛' },
+            { kind: 'weapon', name: '长矛' },
+            { kind: 'weapon', name: '短戟' },
+            { kind: 'weapon', name: '长戟' },
+            { kind: 'weapon', name: '两刃矛' },
+            { kind: 'weapon', name: '槊' },
+            { kind: 'weapon', name: '长铩' },
+            { kind: 'weapon', name: '手戟' },
+            { kind: 'weapon', name: '殳' },
+            { kind: 'weapon', name: '弹弓', conditional: true },
+            { kind: 'weapon', name: '长弰弓', conditional: true },
+            { kind: 'weapon', name: '反曲弓', conditional: true },
+            { kind: 'weapon', name: '擘张弩' },
+            { kind: 'weapon', name: '蹶张弩' },
+            { kind: 'weapon', name: '积弩' },
+            { kind: 'item', name: '箭橐' },
+            { kind: 'item', name: '大箭橐' }
+        ]
+    },
+    {
+        facility: '军粮所',
+        entries: [
+            { kind: 'item', name: '菽' },
+            { kind: 'item', name: '麦' },
+            { kind: 'item', name: '伤药' },
+            { kind: 'item', name: '粟' },
+            { kind: 'item', name: '葚' },
+            { kind: 'item', name: '蚌' },
+            { kind: 'item', name: '脩' }
+        ]
+    },
+    {
+        facility: '军粮所',
+        entries: [
+            { kind: 'item', name: '伤药' },
+            { kind: 'item', name: '葚', stock: 2 },
+            { kind: 'item', name: '蚌', stock: 2 }
+        ]
+    },
+    {
+        facility: '军粮所',
+        entries: [
+            { kind: 'item', name: '菽' },
+            { kind: 'item', name: '麦' },
+            { kind: 'item', name: '伤药' },
+            { kind: 'item', name: '粟' },
+            { kind: 'item', name: '葚' },
+            { kind: 'item', name: '蚌' },
+            { kind: 'item', name: '脩' }
+        ]
+    },
+    {
+        facility: '军令所',
+        entries: [
+            { kind: 'item', name: '鉦' },
+            { kind: 'item', name: '旌' },
+            { kind: 'item', name: '麾' }
+        ]
+    },
+    {
+        facility: '军令所',
+        entries: [
+            { kind: 'item', name: '鼓' },
+            { kind: 'item', name: '鉦' },
+            { kind: 'item', name: '角' },
+            { kind: 'item', name: '麾' },
+            { kind: 'item', name: '旌' }
+        ]
+    },
+    {
+        facility: '军令所',
+        entries: [
+            { kind: 'item', name: '鼓' },
+            { kind: 'item', name: '鉦' },
+            { kind: 'item', name: '旌' },
+            { kind: 'item', name: '角' },
+            { kind: 'item', name: '麾' },
+            { kind: 'item', name: '笳', stock: 1 },
+            { kind: 'item', name: '箫', stock: 1 },
+            { kind: 'item', name: '酒' }
+        ]
+    },
+    {
+        facility: '军令所',
+        entries: [
+            { kind: 'item', name: '鼓' },
+            { kind: 'item', name: '鉦' },
+            { kind: 'item', name: '旌' },
+            { kind: 'item', name: '角' },
+            { kind: 'item', name: '麾' },
+            { kind: 'item', name: '笳', stock: 1 },
+            { kind: 'item', name: '箫', stock: 1 },
+            { kind: 'item', name: '纛' },
+            { kind: 'item', name: '旝' },
+            { kind: 'item', name: '酒' }
+        ]
+    },
+    {
+        facility: '军令所',
+        entries: [
+            { kind: 'item', name: '鼓' },
+            { kind: 'item', name: '鉦' },
+            { kind: 'item', name: '旌' },
+            { kind: 'item', name: '角' },
+            { kind: 'item', name: '麾' },
+            { kind: 'item', name: '幡', stock: 1 },
+            { kind: 'item', name: '笳', stock: 1 },
+            { kind: 'item', name: '箫', stock: 1 },
+            { kind: 'item', name: '纛' },
+            { kind: 'item', name: '旄', stock: 1 },
+            { kind: 'item', name: '旝' },
+            { kind: 'item', name: '酒' }
+        ]
+    },
+    {
+        facility: '兵装所',
+        entries: [
+            { kind: 'item', name: '木制圆盾' },
+            { kind: 'item', name: '革制圆盾' },
+            { kind: 'item', name: '敝衣' },
+            { kind: 'item', name: '革甲' }
+        ]
+    },
+    {
+        facility: '兵装所',
+        entries: [
+            { kind: 'item', name: '木制圆盾' },
+            { kind: 'item', name: '革制圆盾' },
+            { kind: 'item', name: '铁制有方' },
+            { kind: 'item', name: '铁制钩镶' },
+            { kind: 'item', name: '敝衣' },
+            { kind: 'item', name: '革甲' },
+            { kind: 'item', name: '盆领铠' },
+            { kind: 'item', name: '马上鞍垫' },
+            { kind: 'item', name: '当胸' }
+        ]
+    },
+    {
+        facility: '兵装所',
+        entries: [
+            { kind: 'item', name: '木制圆盾' },
+            { kind: 'item', name: '革制圆盾' },
+            { kind: 'item', name: '铁制有方' },
+            { kind: 'item', name: '铁制钩镶' },
+            { kind: 'item', name: '敝衣' },
+            { kind: 'item', name: '革甲' },
+            { kind: 'item', name: '盆领铠' },
+            { kind: 'item', name: '马上鞍垫' },
+            { kind: 'item', name: '革制马鞍' },
+            { kind: 'item', name: '当胸' },
+            { kind: 'item', name: '蒲轮' },
+            { kind: 'item', name: '三翼箭' }
+        ]
+    },
+    {
+        facility: '兵装所',
+        entries: [
+            { kind: 'item', name: '木制圆盾' },
+            { kind: 'item', name: '木制长牌' },
+            { kind: 'item', name: '革制圆盾' },
+            { kind: 'item', name: '革制长牌' },
+            { kind: 'item', name: '铁制有方' },
+            { kind: 'item', name: '铁制钩镶' },
+            { kind: 'item', name: '敝衣' },
+            { kind: 'item', name: '革甲' },
+            { kind: 'item', name: '两当铠' },
+            { kind: 'item', name: '盆领铠' },
+            { kind: 'item', name: '马上鞍垫' },
+            { kind: 'item', name: '革制马鞍' },
+            { kind: 'item', name: '当胸' },
+            { kind: 'item', name: '畋车轮' },
+            { kind: 'item', name: '蒲轮' },
+            { kind: 'item', name: '三翼箭' }
+        ]
+    },
+    {
+        facility: '兵装所',
+        entries: [
+            { kind: 'item', name: '木制圆盾' },
+            { kind: 'item', name: '木制长牌' },
+            { kind: 'item', name: '革制圆盾' },
+            { kind: 'item', name: '革制长牌' },
+            { kind: 'item', name: '铁制有方' },
+            { kind: 'item', name: '铁制钩镶' },
+            { kind: 'item', name: '敝衣' },
+            { kind: 'item', name: '革甲' },
+            { kind: 'item', name: '两当铠' },
+            { kind: 'item', name: '盆领铠' },
+            { kind: 'item', name: '鱼鳞铠' },
+            { kind: 'item', name: '毒箭' },
+            { kind: 'item', name: '火箭' },
+            { kind: 'item', name: '马上鞍垫' },
+            { kind: 'item', name: '革制马鞍' },
+            { kind: 'item', name: '当胸' },
+            { kind: 'item', name: '马铠' },
+            { kind: 'item', name: '畋车轮' },
+            { kind: 'item', name: '兵车轮' },
+            { kind: 'item', name: '蒲轮' },
+            { kind: 'item', name: '三翼箭' }
+        ]
+    },
+    {
+        facility: '攻具所',
+        entries: [
+            { kind: 'weapon', name: '床弩' },
+            { kind: 'item', name: '大巨矢囊' },
+            { kind: 'item', name: '巨矢囊' }
+        ]
+    },
+    {
+        facility: '攻具所',
+        entries: [
+            { kind: 'item', name: '礌石包' },
+            { kind: 'item', name: '大礌石包' },
+            { kind: 'weapon', name: '发石车' },
+            { kind: 'weapon', name: '床弩' },
+            { kind: 'item', name: '死尸' },
+            { kind: 'item', name: '大巨矢囊' },
+            { kind: 'item', name: '巨矢囊' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '西凉马' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '果下马' },
+            { kind: 'item', name: '乌孙马' },
+            { kind: 'item', name: '西凉马' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '果下马' },
+            { kind: 'item', name: '乌孙马' },
+            { kind: 'item', name: '西凉马' },
+            { kind: 'item', name: '橐驼' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '果下马' },
+            { kind: 'item', name: '乌孙马' },
+            { kind: 'item', name: '汗血马' },
+            { kind: 'item', name: '西凉马' },
+            { kind: 'item', name: '橐驼' },
+            { kind: 'item', name: '驯象' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '西凉马' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '果下马' },
+            { kind: 'item', name: '乌孙马' },
+            { kind: 'item', name: '西凉马' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '果下马' },
+            { kind: 'item', name: '乌孙马' },
+            { kind: 'item', name: '西凉马' },
+            { kind: 'item', name: '橐驼' }
+        ]
+    },
+    {
+        facility: '市易所',
+        entries: [
+            { kind: 'item', name: '幽州马' },
+            { kind: 'item', name: '匈奴马' },
+            { kind: 'item', name: '果下马' },
+            { kind: 'item', name: '乌孙马' },
+            { kind: 'item', name: '汗血马' },
+            { kind: 'item', name: '西凉马' },
+            { kind: 'item', name: '橐驼' },
+            { kind: 'item', name: '驯象' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '高桥马鞍' },
+            { kind: 'item', name: '筒袖铠' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '高桥马鞍' },
+            { kind: 'item', name: '筒袖铠' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '高桥马鞍' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '高桥马鞍' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '单侧马镫' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '明光铠' },
+            { kind: 'item', name: '高桥马鞍' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '单侧马镫' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '明光铠' },
+            { kind: 'item', name: '高桥马鞍' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '单侧马镫' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '明光铠' },
+            { kind: 'item', name: '黑光铠' },
+            { kind: 'item', name: '高桥马鞍' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '单侧马镫' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '明光铠' },
+            { kind: 'item', name: '黑光铠' },
+            { kind: 'item', name: '高桥马鞍' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '单侧马镫' },
+            { kind: 'item', name: '环锁铠' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '明光铠' },
+            { kind: 'item', name: '黑光铠' },
+            { kind: 'item', name: '高桥马鞍' },
+            { kind: 'item', name: '具装马铠' },
+            { kind: 'item', name: '双侧马镫' }
+        ]
+    },
+    {
+        facility: '锻造所',
+        entries: [
+            { kind: 'item', name: '钢制有方' },
+            { kind: 'item', name: '钢制钩镶' },
+            { kind: 'item', name: '单侧马镫' },
+            { kind: 'item', name: '环锁铠' },
+            { kind: 'item', name: '筒袖铠' },
+            { kind: 'item', name: '明光铠' },
+            { kind: 'item', name: '黑光铠' },
+            { kind: 'item', name: '高桥马鞍' },
+            { kind: 'item', name: '具装马铠' },
+            { kind: 'item', name: '双侧马镫' }
+        ]
+    },
+    {
+        facility: '冶炼所',
+        entries: [
+            { kind: 'item', name: '梼杌', stock: 1, conditional: true },
+            { kind: 'item', name: '大黄', stock: 1, conditional: true },
+            { kind: 'item', name: '七星', stock: 1, conditional: true },
+            { kind: 'item', name: '吴钩', stock: 1, conditional: true },
+            { kind: 'item', name: '西陆', stock: 1, conditional: true },
+            { kind: 'item', name: '私刻钤印' },
+            { kind: 'item', name: '玉衡', stock: 1, conditional: true },
+            { kind: 'item', name: '银汉', stock: 1 },
+            { kind: 'item', name: '方天', stock: 1, conditional: true },
+            { kind: 'item', name: '司命', stock: 1 }
+        ]
+    },
+    {
+        facility: '藩舶所',
+        entries: [
+            { kind: 'item', name: '胡服' },
+            { kind: 'item', name: '藤甲' },
+            { kind: 'item', name: '犀甲' },
+            { kind: 'weapon', name: '外弧刀' },
+            { kind: 'weapon', name: '濊矛' },
+            { kind: 'weapon', name: '投矛' }
+        ]
+    },
+    {
+        facility: '军需所',
+        entries: [
+            { kind: 'item', name: '大箭橐' },
+            { kind: 'item', name: '大巨矢囊' },
+            { kind: 'item', name: '大礌石包' }
+        ]
+    },
+    {
+        facility: '军需所',
+        entries: [
+            { kind: 'item', name: '大箭橐' },
+            { kind: 'item', name: '大巨矢囊' },
+            { kind: 'item', name: '大礌石包' }
+        ]
+    },
+    {
+        facility: '工坊',
+        entries: [{ kind: 'weapon', name: '外弧刀' }]
+    },
+    {
+        facility: '功曹',
+        merit: true,
+        entries: [{ kind: 'item', name: '官钤', merit: 10 }]
+    },
+    {
+        facility: '兵曹',
+        merit: true,
+        entries: [
+            { kind: 'item', name: '兵符', merit: 10 },
+            { kind: 'item', name: '务农令', merit: 5 }
+        ]
+    },
+    {
+        facility: '兵曹',
+        merit: true,
+        entries: [{ kind: 'item', name: '兵符', merit: 5 }]
+    },
+    {
+        facility: '簿曹',
+        merit: true,
+        entries: [
+            { kind: 'item', name: '大泉当千', merit: 5 },
+            { kind: 'item', name: '大泉五千', merit: 25 },
+            { kind: 'item', name: '盐', merit: 30 },
+            { kind: 'item', name: '茶', merit: 50 }
+        ]
+    },
+    {
+        facility: '仓曹',
+        merit: true,
+        entries: [
+            { kind: 'item', name: '木制圆盾', merit: 20 },
+            { kind: 'item', name: '木制长牌', merit: 20 },
+            { kind: 'item', name: '铁制有方', merit: 20 },
+            { kind: 'item', name: '铁制钩镶', merit: 20 },
+            { kind: 'item', name: '盆领铠', merit: 80 },
+            { kind: 'item', name: '革甲', merit: 20 },
+            { kind: 'item', name: '两当铠', merit: 40 },
+            { kind: 'item', name: '鱼鳞铠', merit: 100 },
+            { kind: 'item', name: '当胸', merit: 30 },
+            { kind: 'item', name: '菽', merit: 10 },
+            { kind: 'item', name: '麦', merit: 20 }
+        ]
+    },
+    {
+        facility: '经师',
+        merit: true,
+        entries: [
+            { kind: 'item', name: '易难记', merit: 50, conditional: true },
+            { kind: 'item', name: '尚书章句', merit: 50, conditional: true },
+            { kind: 'item', name: '毛诗笺', merit: 50, conditional: true },
+            { kind: 'item', name: '礼传', merit: 50, conditional: true },
+            { kind: 'item', name: '春秋左氏传', merit: 50, conditional: true }
+        ]
+    }
+];

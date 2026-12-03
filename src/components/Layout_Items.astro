@@ -1,9 +1,10 @@
 ---
 // 道具词条（src/content/projects/item/）：数据在 src/data/items.ts，出售地点由 src/data/shops.ts 反查。
-// 只收录本传；星命诀的道具尚未整理。
+// 本传与星命诀的数据各自独立，只有一个版本时不显示版本标签（EditionSplit）。
+import EditionSplit from './EditionSplit.astro';
 import SectionTitle from './SectionTitle.astro';
-import { ITEM_GROUPS, ITEMS } from '../data/items';
-import { getItemSales, groupMapsByChapter } from '../utils/item-shops';
+import { ITEM_GROUPS, ITEMS, type ItemEditionData } from '../data/items';
+import { getDlcItemSales, getItemSales, groupMapsByChapter } from '../utils/item-shops';
 
 type Props = {
     /** src/data/items.ts 中 ITEMS 的键，与词条文件名相同 */
@@ -15,106 +16,162 @@ const item = ITEMS[slug];
 if (!item) throw new Error(`Layout_Items: src/data/items.ts 中没有登记道具「${slug}」`);
 
 const group = ITEM_GROUPS.find((g) => g.id === item.group);
-const sales = getItemSales(item.name);
+const { base, dlc } = item;
+const baseSales = base ? getItemSales(item.name) : [];
+const dlcSales = dlc ? getDlcItemSales(item.name) : [];
 
-const stats: [string, string][] = [
-    ['类型', group?.title ?? ''],
-    ['价格', String(item.price)],
-    ['使用次数', item.uses > 0 ? String(item.uses) : '不可使用']
-];
-if (item.priceVariable) stats.push(['价格浮动', `随${item.priceVariable}变化`]);
+const statsOf = (data: ItemEditionData): [string, string][] => {
+    const stats: [string, string][] = [
+        ['类型', group?.title ?? ''],
+        ['价格', String(data.price)],
+        ['使用次数', data.uses > 0 ? String(data.uses) : '不可使用']
+    ];
+    if (data.priceVariable) stats.push(['价格浮动', `随${data.priceVariable}变化`]);
+    return stats;
+};
+
+const priceOf = (merit: number | undefined, price: number | undefined) => (merit !== undefined ? `功勋 ${merit}` : String(price ?? ''));
+const linkClass = 'text-(--wiki-link) hover:underline';
 ---
 
 <SectionTitle>说明</SectionTitle>
-<p class="whitespace-pre-line text-base leading-relaxed">{item.description}</p>
+<EditionSplit showBase={!!base} showDlc={!!dlc}>
+    <p slot="base" class="whitespace-pre-line text-base leading-relaxed">{base?.description}</p>
+    <p slot="dlc" class="whitespace-pre-line text-base leading-relaxed">{dlc?.description}</p>
+</EditionSplit>
 
 <SectionTitle>参数</SectionTitle>
-<table class="wiki-table wiki-table--hover not-prose mt-2 max-w-[30rem]">
-    <tbody>
-        {
-            stats.map(([key, value]) => (
-                <tr>
-                    <th scope="row" class="w-28">
-                        {key}
-                    </th>
-                    <td class="text-right">{value}</td>
-                </tr>
-            ))
-        }
-        {
-            item.effects?.map((effect, i) => (
-                <tr>
-                    {i === 0 && (
-                        <th scope="row" class="w-28" rowspan={item.effects?.length}>
-                            施政影响
-                        </th>
-                    )}
-                    <td class="text-right">{effect}</td>
-                </tr>
-            ))
-        }
-    </tbody>
-</table>
+<EditionSplit showBase={!!base} showDlc={!!dlc}>
+    {
+        (['base', 'dlc'] as const).map((edition) => {
+            const data = item[edition];
+            return (
+                data && (
+                    <table slot={edition} class="wiki-table wiki-table--hover not-prose mt-2 max-w-[30rem]">
+                        <tbody>
+                            {statsOf(data).map(([key, value]) => (
+                                <tr>
+                                    <th scope="row" class="w-28">
+                                        {key}
+                                    </th>
+                                    <td class="text-right">{value}</td>
+                                </tr>
+                            ))}
+                            {data.effects?.map((effect, i) => (
+                                <tr>
+                                    {i === 0 && (
+                                        <th scope="row" class="w-28" rowspan={data.effects?.length}>
+                                            施政影响
+                                        </th>
+                                    )}
+                                    <td class="text-right">{effect}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )
+            );
+        })
+    }
+</EditionSplit>
 
 {
-    sales.length > 0 && (
+    (baseSales.length > 0 || dlcSales.length > 0) && (
         <>
             <SectionTitle>出售</SectionTitle>
-            <table class="wiki-table wiki-table--hover not-prose mt-2">
-                <thead>
-                    <tr>
-                        <th scope="col" class="whitespace-nowrap">
-                            设施
-                        </th>
-                        <th scope="col" class="whitespace-nowrap">
-                            价格
-                        </th>
-                        <th scope="col">出现关卡</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {sales.map((sale) => (
+            <EditionSplit showBase={baseSales.length > 0} showDlc={dlcSales.length > 0}>
+                <table slot="base" class="wiki-table wiki-table--hover not-prose mt-2">
+                    <thead>
                         <tr>
-                            <td class="whitespace-nowrap align-top">
-                                {sale.facility}
-                                {sale.conditional && <span class="text-sm text-(--wiki-label)">（有条件）</span>}
-                            </td>
-                            <td class="whitespace-nowrap align-top">
-                                {sale.merit !== undefined ? `功勋 ${sale.merit}` : item.price}
-                                {sale.stock && <span class="text-sm text-(--wiki-label)">（限购 {sale.stock}）</span>}
-                            </td>
-                            <td>
-                                {groupMapsByChapter(sale.maps).map(({ chapter, maps }) => (
-                                    <div>
-                                        <span class="text-(--wiki-label)">{chapter}：</span>
-                                        {maps.map((map, i) => (
-                                            <>
-                                                {i > 0 && '、'}
-                                                {map.stage ? (
-                                                    <a href={`/projects/stage/${map.stage}/`} class="text-(--wiki-link) hover:underline">
-                                                        {map.name}
-                                                    </a>
-                                                ) : (
-                                                    map.name
-                                                )}
-                                            </>
-                                        ))}
-                                    </div>
-                                ))}
-                            </td>
+                            <th scope="col" class="whitespace-nowrap">
+                                设施
+                            </th>
+                            <th scope="col" class="whitespace-nowrap">
+                                价格
+                            </th>
+                            <th scope="col">出现关卡</th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {baseSales.map((sale) => (
+                            <tr>
+                                <td class="whitespace-nowrap align-top">
+                                    {sale.facility}
+                                    {sale.conditional && <span class="text-sm text-(--wiki-label)">（有条件）</span>}
+                                </td>
+                                <td class="whitespace-nowrap align-top">
+                                    {priceOf(sale.merit, base?.price)}
+                                    {sale.stock && <span class="text-sm text-(--wiki-label)">（限购 {sale.stock}）</span>}
+                                </td>
+                                <td>
+                                    {groupMapsByChapter(sale.maps).map(({ chapter, maps }) => (
+                                        <div>
+                                            <span class="text-(--wiki-label)">{chapter}：</span>
+                                            {maps.map((map, i) => (
+                                                <>
+                                                    {i > 0 && '、'}
+                                                    {map.stage ? (
+                                                        <a href={`/projects/stage/${map.stage}/`} class={linkClass}>
+                                                            {map.name}
+                                                        </a>
+                                                    ) : (
+                                                        map.name
+                                                    )}
+                                                </>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+                <div slot="dlc">
+                    <table class="wiki-table wiki-table--hover not-prose mt-2 max-w-[30rem]">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="whitespace-nowrap">
+                                    设施
+                                </th>
+                                <th scope="col" class="whitespace-nowrap">
+                                    价格
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {dlcSales.map((sale) => (
+                                <tr>
+                                    <td class="whitespace-nowrap">
+                                        {sale.facility}
+                                        {sale.conditional && <span class="text-sm text-(--wiki-label)">（有条件）</span>}
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        {priceOf(sale.merit, dlc?.price)}
+                                        {sale.stock && <span class="text-sm text-(--wiki-label)">（限购 {sale.stock}）</span>}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <p class="mt-2 text-sm text-(--wiki-label)">星命诀的据点设施随条件分档扩充货品，各档的开放条件尚未整理。</p>
+                </div>
+            </EditionSplit>
         </>
     )
 }
 
 {
-    item.note && (
+    (base?.note || dlc?.note) && (
         <>
             <SectionTitle>备注</SectionTitle>
-            <p class="whitespace-pre-line text-base leading-relaxed">{item.note}</p>
+            <EditionSplit showBase={!!base?.note} showDlc={!!dlc?.note}>
+                <p slot="base" class="whitespace-pre-line text-base leading-relaxed">
+                    {base?.note}
+                </p>
+                <p slot="dlc" class="whitespace-pre-line text-base leading-relaxed">
+                    {dlc?.note}
+                </p>
+            </EditionSplit>
         </>
     )
 }

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { ITEM_GROUPS, ITEMS } from '../src/data/items.ts';
-import { BATTLE_MAPS, SHOPS, type BattleMap, type Shop } from '../src/data/shops.ts';
-import { getItemFacilities, getItemSales, groupMapsByChapter } from '../src/utils/item-shops.ts';
+import { BATTLE_MAPS, DLC_SHOPS, SHOPS, type BattleMap, type DlcShop, type Shop } from '../src/data/shops.ts';
+import { getDlcItemFacilities, getDlcItemSales, getItemFacilities, getItemSales, groupMapsByChapter } from '../src/utils/item-shops.ts';
 
 const ITEM_DIR = 'src/content/projects/item';
 
@@ -85,14 +85,50 @@ describe('shop data', () => {
         }
     });
 
-    it('sells only registered consumables outside the smithy', () => {
-        const names = new Set(Object.values(ITEMS).map((item) => item.name));
+    it('sells only registered base-game consumables outside the smithy', () => {
+        const names = new Set(Object.values(ITEMS).flatMap((item) => (item.base ? [item.name] : [])));
         for (const shop of SHOPS) {
             if (shop.facility === '冶炼所') continue; // 冶炼所合成的是宝物、配饰
             for (const entry of shop.entries) {
                 if (entry.kind === 'item') assert.ok(names.has(entry.name), `${shop.facility}: ${entry.name}`);
             }
         }
+    });
+
+    it('sells only registered DLC consumables in the DLC supply and exchange facilities', () => {
+        const names = new Set(Object.values(ITEMS).flatMap((item) => (item.dlc ? [item.name] : [])));
+        // 兵装所、锻造所、市易所、藩舶所、冶炼所、经师卖的是兵装、马匹、宝物和经书；仓曹兼换兵装与辎重
+        const consumableFacilities = new Set(['军粮所', '军令所', '军需所', '功曹', '兵曹', '簿曹']);
+        for (const shop of DLC_SHOPS) {
+            if (!consumableFacilities.has(shop.facility)) continue;
+            for (const entry of shop.entries) {
+                if (entry.kind === 'item') assert.ok(names.has(entry.name), `${shop.facility}: ${entry.name}`);
+            }
+        }
+    });
+});
+
+describe('getDlcItemSales', () => {
+    const dlcShops: DlcShop[] = [
+        { facility: '军令所', entries: [{ kind: 'item', name: '鼓' }] },
+        {
+            facility: '军令所',
+            entries: [
+                { kind: 'item', name: '鼓' },
+                { kind: 'item', name: '笳', stock: 1 }
+            ]
+        },
+        { facility: '兵曹', merit: true, entries: [{ kind: 'item', name: '鼓', merit: 10 }] },
+        { facility: '军械所', entries: [{ kind: 'weapon', name: '鼓' }] }
+    ];
+
+    it('merges tiers of the same facility and keeps merit prices', () => {
+        assert.deepEqual(getDlcItemSales('鼓', 'item', dlcShops), [
+            { facility: '军令所', conditional: false },
+            { facility: '兵曹', conditional: false, merit: 10 }
+        ]);
+        assert.deepEqual(getDlcItemSales('笳', 'item', dlcShops), [{ facility: '军令所', conditional: false, stock: 1 }]);
+        assert.deepEqual(getDlcItemFacilities('鼓', 'weapon', dlcShops), ['军械所']);
     });
 });
 
@@ -101,7 +137,10 @@ describe('ITEMS', () => {
         const groups = new Set(ITEM_GROUPS.map((group) => group.id));
         const names = Object.values(ITEMS).map((item) => item.name);
         assert.equal(new Set(names).size, names.length);
-        for (const item of Object.values(ITEMS)) assert.ok(groups.has(item.group), item.name);
+        for (const item of Object.values(ITEMS)) {
+            assert.ok(groups.has(item.group), item.name);
+            assert.ok(item.base || item.dlc, `${item.name} 至少要有一个版本的数据`);
+        }
     });
 
     it('has exactly one entry page per item, each rendering its own data', () => {

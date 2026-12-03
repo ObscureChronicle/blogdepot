@@ -1,4 +1,4 @@
-import { BATTLE_MAPS, SHOPS, type BattleMap, type Shop, type ShopItemKind } from '../data/shops.ts';
+import { BATTLE_MAPS, DLC_SHOPS, SHOPS, type BattleMap, type DlcShop, type Shop, type ShopItemKind } from '../data/shops.ts';
 
 /** 一个设施对某件物品的出售方式；出售条件相同的多个据点合并成一行 */
 export interface ItemSale {
@@ -72,4 +72,35 @@ export function groupMapsByChapter(maps: readonly BattleMap[]): ChapterMaps[] {
         else groups.push({ chapter: map.chapter, maps: [map] });
     }
     return groups;
+}
+
+/** 星命诀设施对某件物品的出售方式：设施不按地图出现，同一设施各档中出售条件相同的记录合并成一行 */
+export interface DlcItemSale {
+    facility: string;
+    /** 功勋兑换时所需功勋；用金钱购买时省略 */
+    merit?: number;
+    /** 限购数量；不限时省略 */
+    stock?: number;
+    conditional: boolean;
+}
+
+/** 查找星命诀中出售某件物品的设施，按设施在工程文件中首次出现的顺序排列 */
+export function getDlcItemSales(name: string, kind: ShopItemKind = 'item', shops: readonly DlcShop[] = DLC_SHOPS): DlcItemSale[] {
+    const merged = new Map<string, DlcItemSale>();
+    for (const shop of shops) {
+        for (const entry of shop.entries) {
+            if (entry.kind !== kind || entry.name !== name) continue;
+            const sale: DlcItemSale = { facility: shop.facility, conditional: entry.conditional === true };
+            if (shop.merit) sale.merit = entry.merit ?? 0;
+            if (entry.stock) sale.stock = entry.stock;
+            const key = JSON.stringify([sale.facility, sale.merit, sale.stock, sale.conditional]);
+            if (!merged.has(key)) merged.set(key, sale);
+        }
+    }
+    return [...merged.values()];
+}
+
+/** 星命诀中出售某件物品的设施名，去重 */
+export function getDlcItemFacilities(name: string, kind: ShopItemKind = 'item', shops: readonly DlcShop[] = DLC_SHOPS): string[] {
+    return [...new Set(getDlcItemSales(name, kind, shops).map((sale) => sale.facility))];
 }
