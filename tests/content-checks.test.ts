@@ -16,6 +16,7 @@ import {
     checkLegacyClassOwners,
     checkLegacyPoemLocalization,
     checkLegacyTermHeadings,
+    checkFontTags,
     checkItemRelatedPeople,
     checkLegacyBioEquipments,
     checkLegacyTraitOwners,
@@ -389,4 +390,12 @@ test('checkItemRelatedPeople: a name without a bio entry is a warning', () => {
     const findings = checkItemRelatedPeople(`<EquipmentWiki\n  relatedPeople={['无名氏']}\n/>`, {});
     assert.equal(findings.length, 1);
     assert.equal(findings[0].level, 'warning');
+});
+
+test('checkFontTags: any <font> is an error, the replacement classes are fine', () => {
+    const findings = checkFontTags("<font color='red'>小心</font>，<FONT color=\"grey\">注</FONT>");
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].level, 'error');
+    assert.match(findings[0].message, /2 处 <font>/);
+    assert.deepEqual(checkFontTags('<span class="zhupi">小心</span><span class="jiazhu">注</span>'), []);
 });

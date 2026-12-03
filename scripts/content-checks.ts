@@ -88,6 +88,18 @@ export function checkEditionSectionTitles(raw: string): Finding[] {
 }
 
 /**
+ * 正文不用 <font color>：颜色写死在内容里，暗色模式下会失效（白字会露出来）。
+ * 红字强调改用 <span class="zhupi">（朱批），灰字旁注改用 <span class="jiazhu">（夹注），
+ * 白字隐藏改用 <span class="moding" tabindex="0">（墨钉），样式见 StageArticle.astro / 设计规范 §6.12。
+ */
+export function checkFontTags(raw: string): Finding[] {
+    const count = raw.match(/<font\b/gi)?.length ?? 0;
+    return count > 0
+        ? [{ level: 'error', message: `正文有 ${count} 处 <font>：红字改用 class="zhupi"、灰字改用 class="jiazhu"、白字改用 class="moding"` }]
+        : [];
+}
+
+/**
  * 兵种词条不再用「术语（本传）」「术语（星命诀）」h2 分区：
  * 术语性说明应写进兵种条目的 terms 字段，由布局组件渲染在「说明」摘要之后。
  */

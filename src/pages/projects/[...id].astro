@@ -2,10 +2,14 @@
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import EntryToc from '../../components/EntryToc.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
+import StageArticle from '../../components/StageArticle.astro';
+import StageCatalog from '../../components/StageCatalog.astro';
+import StageMeta from '../../components/StageMeta.astro';
 import WalineComments from '../../components/WalineComments.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { buildDisambiguationIndex, findDisambiguation } from '../../utils/disambiguation';
-import { formatProjectTitle, getProjectCategory, getProjectCategoryName, groupBy, sortProjectsForNeighbors, withNeighbors } from '../../utils/neighbor-utils';
+import { formatProjectTitle, getProjectCategory, getProjectCategoryName, groupBy, isOverviewProject, sortProjectsForNeighbors, withNeighbors } from '../../utils/neighbor-utils';
+import { buildStageCatalog, parseStageOutline, type StageCatalog as StageCatalogData, type StageOutlineEntry } from '../../utils/stage-outline';
 
 export async function getStaticPaths() {
     // projects 是百科条目，不讲究发布时间，按标题拼音排序而非日期。
@@ -14,6 +18,19 @@ export async function getStaticPaths() {
     const projects = await getCollection('projects');
     // 重名词条回链到同名消歧义页（标题完全相同即视为同名）
     const disambiguationIndex = buildDisambiguationIndex(projects.map((p) => ({ id: p.id, title: p.data.title })));
+    // 关卡页页头的题签（章节、序号）：从关卡分类的流程总览解析
+    const stageOutline = new Map(
+        projects
+            .filter((p) => getProjectCategory(p) === 'stage' && isOverviewProject(p))
+            .flatMap((p) => parseStageOutline(p.body ?? ''))
+            .map((entry) => [entry.slug, entry])
+    );
+    // 关卡流程总览按「刻本目录」重排（StageCatalog），结局一览从各关卡正文汇总
+    const stageBodies = new Map(
+        projects
+            .filter((p) => getProjectCategory(p) === 'stage' && !isOverviewProject(p))
+            .map((p) => [(p.id.split('/').pop() ?? '').toLowerCase(), { title: p.data.title, body: p.body ?? '' }])
+    );
 
     return [...groupBy(projects, getProjectCategory).entries()].flatMap(([category, group]) =>
         // 组内总览页排第一，其余按拼音升序：上一篇是拼音更靠前的词条，下一篇更靠后。
@@ -24,7 +41,10 @@ export async function getStaticPaths() {
                 project: item,
                 prevProject: prev,
                 nextProject: next,
-                disambiguationId: findDisambiguation({ id: item.id, title: item.data.title }, disambiguationIndex)
+                disambiguationId: findDisambiguation({ id: item.id, title: item.data.title }, disambiguationIndex),
+                stageOutline: category === 'stage' ? (stageOutline.get((item.id.split('/').pop() ?? '').toLowerCase()) ?? null) : null,
+                isStage: category === 'stage',
+                stageCatalog: category === 'stage' && isOverviewProject(item) ? buildStageCatalog(item.body ?? '', stageBodies) : null
             }
         }))
     );
@@ -35,9 +55,15 @@ type Props = {
     prevProject: CollectionEntry<'projects'> | null;
     nextProject: CollectionEntry<'projects'> | null;
     disambiguationId: string | null;
+    /** 关卡词条在流程总览中的位置；不是关卡或总览没列出时为 null */
+    stageOutline: StageOutlineEntry | null;
+    /** 关卡分类（含总览）：正文经 StageArticle 排版 */
+    isStage: boolean;
+    /** 关卡流程总览的目录数据；其余词条为 null */
+    stageCatalog: StageCatalogData | null;
 };
 
-const { project, prevProject, nextProject, disambiguationId } = Astro.props;
+const { project, prevProject, nextProject, disambiguationId, stageOutline, isStage, stageCatalog } = Astro.props;
 const { title, seo, tags } = project.data;
 const { Content } = await render(project);
 // <title> 带上分类（如「陈到 · 人物」），让站内搜索结果、浏览器标签能区分同名词条；页面上的 h1 仍只显示标题
@@ -74,10 +100,21 @@ const breadcrumb = {
                     </p>
                 )
             }
+            {stageOutline && <StageMeta entry={stageOutline} />}
         </header>
         <EntryToc />
         <div class="max-w-none prose sm:prose-lg font-serif wiki">
-            <Content />
+            {
+                stageCatalog ? (
+                    <StageCatalog entries={stageCatalog.entries} endings={stageCatalog.endings} />
+                ) : isStage ? (
+                    <StageArticle>
+                        <Content />
+                    </StageArticle>
+                ) : (
+                    <Content />
+                )
+            }
         </div>
     </article>
     {

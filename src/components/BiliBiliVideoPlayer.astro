@@ -1,15 +1,123 @@
 ---
-// 接收 bvid 和 cid 等参数作为 Props（可拓展）
-const { bvid, aid, cid, page = 1 } = Astro.props;
-const src = `https://player.bilibili.com/player.html?isOutside=true&aid=${aid}&bvid=${bvid}&cid=${cid}&p=${page}&autoplay=0`;
+// B 站视频：先显示占位框，点击后才加载播放器 iframe（并自动播放），
+// 页面打开时不向 B 站发请求，长页面的首屏也不被播放器拖慢。没有 JS 时显示「到 B 站观看」链接。
+type Props = {
+    bvid: string;
+    aid: string;
+    cid: string;
+    /** 分 P 序号 */
+    page?: string | number;
+};
+
+const { bvid, aid, cid, page = 1 } = Astro.props as Props;
+const playerSrc = `https://player.bilibili.com/player.html?isOutside=true&aid=${aid}&bvid=${bvid}&cid=${cid}&p=${page}&autoplay=1`;
+const videoUrl = `https://www.bilibili.com/video/${bvid}/?p=${page}`;
 ---
 
-<div class="relative w-full overflow-hidden pt-[56.25%] mb-8"> {/* 16:9 响应式比例容器 */}
-  <iframe
-    src={src}
-    title="B 站视频播放器"
-    class="absolute top-0 left-0 h-full w-full border-0"
-    loading="lazy"
-    allowfullscreen
-  ></iframe>
+<div class="bili-player not-prose" data-bili-player data-src={playerSrc}>
+    <button type="button" class="bili-player__play" data-bili-play hidden>
+        <svg class="bili-player__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" fill="currentColor"></path>
+        </svg>
+        <span>播放视频</span>
+    </button>
+    <a class="bili-player__link" href={videoUrl} target="_blank" rel="noopener noreferrer">到 B 站观看</a>
 </div>
+
+<script>
+    // 事件委托只注册一次，ClientRouter 换页后的新播放器同样生效
+    function showButtons() {
+        document.querySelectorAll<HTMLButtonElement>('[data-bili-play]').forEach((button) => (button.hidden = false));
+    }
+
+    document.addEventListener('click', (event) => {
+        const button = (event.target as Element | null)?.closest('[data-bili-play]');
+        const player = button?.closest<HTMLElement>('[data-bili-player]');
+        if (!player?.dataset.src) return;
+        const iframe = document.createElement('iframe');
+        iframe.src = player.dataset.src;
+        iframe.title = 'B 站视频播放器';
+        iframe.allow = 'autoplay; fullscreen';
+        iframe.allowFullscreen = true;
+        iframe.className = 'bili-player__frame';
+        player.replaceChildren(iframe);
+        iframe.focus();
+    });
+
+    document.addEventListener('astro:page-load', showButtons);
+</script>
+
+<style is:global>
+    /* 16:9 占位框，取「双框」线条（外框 1px + 内缩 3px 细框），无底色、直角 */
+    .bili-player {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        width: 100%;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        border: 1px solid color-mix(in srgb, var(--text-main) 70%, transparent);
+    }
+
+    .bili-player::after {
+        content: '';
+        position: absolute;
+        inset: 3px;
+        border: 1px solid color-mix(in srgb, var(--text-main) 22%, transparent);
+        pointer-events: none;
+    }
+
+    .bili-player__play {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        font-size: 1rem;
+        border: 1px solid var(--border-main);
+        transition: background-color 150ms ease;
+    }
+
+    .bili-player__play:hover {
+        background-color: var(--bg-muted);
+    }
+
+    .bili-player__play:focus-visible,
+    .bili-player__link:focus-visible {
+        outline: 2px solid var(--border-main);
+        outline-offset: 2px;
+    }
+
+    .bili-player__icon {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .bili-player__link {
+        position: relative;
+        z-index: 1;
+        font-size: 0.875rem;
+        color: color-mix(in srgb, var(--text-main) 72%, transparent);
+        text-decoration: underline dashed 1px;
+        text-underline-offset: 2px;
+    }
+
+    .bili-player__link:hover {
+        text-decoration-style: solid;
+    }
+
+    /* 播放器替换占位内容后铺满整个框 */
+    .bili-player__frame {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+</style>

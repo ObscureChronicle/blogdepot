@@ -20,6 +20,7 @@ import {
     checkLegacyClassOwners,
     checkLegacyPoemLocalization,
     checkLegacyTermHeadings,
+    checkFontTags,
     checkLegacyTraitOwners,
     checkTreasureVariants,
     contentRoute,
@@ -58,6 +59,7 @@ const perFileIssues: Issue[] = parsed.flatMap(({ collection, file, id, raw, data
     const findings = [
         ...checkFrontmatter(collection, SCHEMAS[collection], data),
         ...checkEditionSectionTitles(raw),
+        ...checkFontTags(raw),
         ...(collection === 'projects' && id.startsWith('class/') ? [...checkLegacyTermHeadings(raw), ...checkLegacyClassOwners(raw)] : []),
         ...(collection === 'projects' && id.startsWith('bio/') ? [...checkLegacyAttributeFigure(raw), ...checkLegacyBioEquipments(raw), ...checkLegacyBioArtsOfWar(raw), ...checkBioGrowthRoutes(raw, artTitles)] : []),
         ...(collection === 'projects' && id.startsWith('trait/') ? checkLegacyTraitOwners(raw) : []),

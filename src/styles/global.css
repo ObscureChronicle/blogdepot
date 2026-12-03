@@ -206,6 +206,60 @@ html.dark {
 }
 
 /*
+ * 正文批注（代替 <font color>，check:content 会拦截 <font>）：
+ *   .zhupi    朱批：重点提醒。行内用朱色 + 着重号（不只靠颜色）；整段（p / div）用朱色 + 左侧 2px 朱线
+ *   .jiazhu   夹注：旁注、题外话。小一号字、72% 墨色
+ *   .moding   墨钉：藏起来的彩蛋。墨块遮住文字，悬停或聚焦（触屏点按）时显出；须加 tabindex="0"
+ */
+@layer components {
+    .zhupi {
+        color: var(--seal-ink);
+    }
+
+    span.zhupi {
+        text-emphasis: dot var(--seal-ink);
+        text-emphasis-position: under right;
+    }
+
+    :is(p, div).zhupi {
+        padding-left: 0.75rem;
+        border-left: 2px solid var(--seal-ink);
+    }
+
+    .jiazhu {
+        font-size: 0.875em;
+        color: color-mix(in srgb, var(--text-main) 72%, transparent);
+    }
+
+    .moding {
+        color: transparent;
+        background-color: var(--text-main);
+        cursor: pointer;
+        transition:
+            color 150ms ease,
+            background-color 150ms ease;
+    }
+
+    .moding:hover,
+    .moding:focus-visible,
+    .moding:focus {
+        color: inherit;
+        background-color: var(--bg-muted);
+    }
+
+    .moding:focus-visible {
+        outline: 1px dashed var(--border-main);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .moding {
+            transition: none;
+        }
+    }
+}
+
+/*
  * 全站表格统一样式（书刊三线表 + 悬停行高亮）。
  * 表格上要同时加 not-prose，避开 Typography 插件给 table 加的外边距和深色表头线。
  *   .wiki-table            基础：只用横线分层，颜色全部取自主题变量，深浅色自动适配

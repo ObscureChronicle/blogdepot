@@ -1,0 +1,32 @@
+---
+// 关卡页页头的题签：版本小标签 + 章节 + 序号（如「本传 第一章·鹄翼南翔 · 第五关」）。
+// 数据来自流程总览的解析（src/utils/stage-outline.ts），在 projects/[...id].astro 里按词条取用。
+import { stagePositionLabel, type StageOutlineEntry } from '../utils/stage-outline';
+import EditionBadge from './EditionBadge.astro';
+
+type Props = {
+    entry: StageOutlineEntry;
+};
+
+const { entry } = Astro.props as Props;
+---
+
+<p class="stage-meta">
+    <EditionBadge edition={entry.edition} />
+    <span>{entry.chapter}</span>
+    <span>{stagePositionLabel(entry)}</span>
+</p>
+
+<style>
+    /* 次要信息：72% 墨色（设计规范 §2.2），与消歧义回链同级。
+       章节名里已有「·」，各项之间只留空白不加分隔符，窄屏折行时也不会有悬空的分隔符 */
+    .stage-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1em;
+        margin-top: 0.75rem;
+        font-size: 1rem;
+        color: color-mix(in srgb, var(--text-main) 72%, transparent);
+    }
+</style>

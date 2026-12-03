@@ -1,0 +1,109 @@
+---
+// 关卡词条正文的外壳：把渲染好的 MDX 正文交给 stage-content.ts 做排版增强（出阵名单、战利品链接），
+// 正文里有两条以上攻略注解时，在开头放「展开全部注解」开关。只在服务端运行，可以导入 wiki-links.ts。
+import { ITEMS } from '../data/items';
+import { countStageGuides, enhanceStageHtml } from '../utils/stage-content';
+import { getWikiLink } from '../utils/wiki-links';
+
+// 道具（src/content/projects/item/）不在 wiki-links 的物品映射里，按 ITEMS 的名称补上
+const consumableLinks = new Map(Object.entries(ITEMS).map(([slug, item]) => [item.name, `/projects/item/${slug}/`]));
+
+const html = await Astro.slots.render('default');
+const enhanced = enhanceStageHtml(html, {
+    character: (name) => getWikiLink('character', name),
+    item: (name) => getWikiLink('item', name) ?? consumableLinks.get(name) ?? null
+});
+const guideCount = countStageGuides(html);
+---
+
+{
+    guideCount >= 2 && (
+        <div class="stage-guides-toolbar not-prose" data-stage-guides-toolbar hidden>
+            <button type="button" class="stage-guides-toggle" aria-expanded="false" data-stage-guides-toggle>
+                展开全部注解（{guideCount}）
+            </button>
+        </div>
+    )
+}
+<Fragment set:html={enhanced} />
+
+<script>
+    // 「展开全部注解」：没有 JS 时开关保持隐藏，各条注解仍可单独展开
+    function guides(): HTMLDetailsElement[] {
+        return [...document.querySelectorAll<HTMLDetailsElement>('article .wiki details.stage-guide')];
+    }
+
+    function updateLabel(button: HTMLButtonElement) {
+        const list = guides();
+        const allOpen = list.length > 0 && list.every((d) => d.open);
+        button.setAttribute('aria-expanded', String(allOpen));
+        button.textContent = `${allOpen ? '收起' : '展开'}全部注解（${list.length}）`;
+    }
+
+    document.addEventListener('astro:page-load', () => {
+        const toolbar = document.querySelector<HTMLElement>('[data-stage-guides-toolbar]');
+        const button = toolbar?.querySelector<HTMLButtonElement>('[data-stage-guides-toggle]');
+        if (!toolbar || !button) return;
+        toolbar.hidden = false;
+        updateLabel(button);
+        button.addEventListener('click', () => {
+            const list = guides();
+            const open = !list.every((d) => d.open);
+            list.forEach((d) => (d.open = open));
+            updateLabel(button);
+        });
+        // 单独展开 / 收起某条注解后同步按钮文字（toggle 事件不冒泡，用捕获）
+        toolbar.parentElement?.addEventListener('toggle', () => updateLabel(button), true);
+    });
+</script>
+
+<style is:global>
+    /* 「展开全部注解」：普通小按钮（设计规范 §6.2），直角细框 */
+    .stage-guides-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
+    }
+
+    .stage-guides-toggle {
+        min-height: 2rem;
+        padding: 0 0.75rem;
+        font-size: 0.875rem;
+        border: 1px solid var(--border-main);
+        transition: background-color 150ms ease;
+    }
+
+    .stage-guides-toggle:hover {
+        background-color: var(--bg-muted);
+    }
+
+    .stage-guides-toggle:focus-visible {
+        outline: 2px solid var(--border-main);
+        outline-offset: 2px;
+    }
+
+    /* 出阵名单：版心横线（上 1.5px 70%、下 1px 14%，同 .note-card），标签用正楷（字重 600） */
+    .stage-roster {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1.5rem 0;
+        padding-block: 0.75rem;
+        border-top: 1.5px solid color-mix(in srgb, var(--text-main) 70%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--text-main) 14%, transparent);
+    }
+
+    .stage-roster__row {
+        display: grid;
+        grid-template-columns: 5em 1fr;
+        gap: 0 1rem;
+        align-items: baseline;
+    }
+
+    .stage-roster__row dt {
+        font-weight: 600;
+    }
+
+    .stage-roster__row dd {
+        margin: 0;
+    }
+</style>
