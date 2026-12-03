@@ -25,7 +25,11 @@ const isAnchor = 'href' in props;
     {...rest}
   >
     <slot />
-    {(props as AnchorProps).target === "_blank" && <img src="/up-right-arrow.png" class="w-[1em] h-[1em] ml-[5px] mb-[2px]"/>}
+    {(props as AnchorProps).target === "_blank" && (
+      <svg class="w-[1em] h-[1em] ml-[5px] mb-[2px] fill-none stroke-current" viewBox="0 0 16 16" stroke-width="1.5" aria-hidden="true">
+        <path d="M5 11 11 5M6 5h5v5" stroke-linecap="square" />
+      </svg>
+    )}
   </a>
 ) : (
   <button class:list={[buttonClasses, 'cursor-pointer', className]} {...rest}>

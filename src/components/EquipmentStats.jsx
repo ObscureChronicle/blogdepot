@@ -7,7 +7,7 @@ export default function EquipmentStats({ equipment, linkedValues = {} }) {
         if (!parts) return value;
         return parts.map((part, index) =>
             part.href ? (
-                <a key={index} href={part.href} className="text-blue-600 hover:text-blue-800 hover:underline">
+                <a key={index} href={part.href} className="wiki-name-link">
                     {part.text}
                 </a>
             ) : (

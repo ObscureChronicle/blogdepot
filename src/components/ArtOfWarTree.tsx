@@ -170,7 +170,7 @@ export default function ArtOfWarTree() {
                         </g>
                     </svg>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-600 dark:text-neutral-400">
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
                     <span className="inline-flex items-center gap-1">
                         <svg width="30" height="10" aria-hidden="true">
                             <line x1="2" y1="5" x2="22" y2="5" stroke="#5b9bd5" strokeWidth="1.6" />
@@ -188,11 +188,13 @@ export default function ArtOfWarTree() {
                     </span>
                     {treeGroups.map((item) => (
                         <span key={item.group} className="inline-flex items-center gap-1">
-                            <span className="inline-block h-3 w-3 rounded-sm border border-neutral-700" style={{ backgroundColor: item.color }} />
+                            <span className="inline-block h-3 w-3 border border-main" style={{ backgroundColor: item.color }} />
                             {item.group}
                         </span>
                     ))}
-                    <span className="text-neutral-400">悬停高亮相关军略，点击进入词条</span>
+                    <span>
+                        <span className="hover-only">悬停高亮相关军略，</span>点击进入词条
+                    </span>
                 </div>
             </div>
         </div>

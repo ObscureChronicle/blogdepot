@@ -26,8 +26,9 @@ const TAG_CLASS: Record<string, string> = {
     系统: 'text-stone-700 dark:text-stone-300'
 };
 
-// 次级标签（本地化、测试等）和未登记的标签：用浅一档的灰，不抢主要类别的颜色
-const SECONDARY_TAG_CLASS = 'text-stone-500 dark:text-stone-400';
+// 次级标签（本地化、测试等）和未登记的标签：比「系统」（stone-700）浅一档的灰，不抢主要类别的颜色；
+// 12px 小字，亮色下 stone-600 对纸色底约 7:1（stone-500 只有 4.23:1，低于 4.5:1）
+const SECONDARY_TAG_CLASS = 'text-stone-600 dark:text-stone-400';
 
 export function changelogTagClass(tag: string): string {
     return TAG_CLASS[tag] ?? SECONDARY_TAG_CLASS;

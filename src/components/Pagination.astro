@@ -155,7 +155,7 @@ const items = getPaginationRange(page.currentPage, page.lastPage, siblingCount, 
                 const value = Number(raw);
 
                 if (!raw || !Number.isInteger(value) || value < 1) {
-                    input.classList.add('border-red-500');
+                    input.setAttribute('aria-invalid', 'true');
                     return;
                 }
 
@@ -165,7 +165,7 @@ const items = getPaginationRange(page.currentPage, page.lastPage, siblingCount, 
                 navigate(buildPageUrl(basePath, target));
             };
 
-            input.addEventListener('input', () => input.classList.remove('border-red-500'));
+            input.addEventListener('input', () => input.removeAttribute('aria-invalid'));
             input.addEventListener('keydown', (event) => {
                 if (event.key === 'Enter') {
                     event.preventDefault();
@@ -207,3 +207,10 @@ const items = getPaginationRange(page.currentPage, page.lastPage, siblingCount, 
     init();
     document.addEventListener('astro:page-load', init);
 </script>
+
+<style is:global>
+    /* 跳页输入不合法：边框用数值负的语义色（设计规范 §2.4），由 aria-invalid 驱动，读屏也能感知 */
+    .pagination-jump-input[aria-invalid='true'] {
+        border-color: var(--stat-neg);
+    }
+</style>

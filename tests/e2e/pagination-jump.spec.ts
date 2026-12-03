@@ -53,6 +53,6 @@ test.describe('分页跳转输入框（桌面端）', () => {
         const input = page.locator('ul .pagination-jump-input');
         await input.fill('3.5');
         await expectNoNavigation(page, () => input.press('Enter'));
-        await expect(input).toHaveClass(/border-red-500/);
+        await expect(input).toHaveAttribute('aria-invalid', 'true');
     });
 });

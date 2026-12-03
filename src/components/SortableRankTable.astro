@@ -89,12 +89,12 @@ const sourceTagClass = (source: string) =>
                     rows.map((row) => (
                         <tr data-source-index={String(row.sourceIndex)}>
                             <td data-col="name" data-sort={row.pinyin} class="whitespace-nowrap">
-                                <a href={row.href} class="text-blue-600 hover:text-blue-800 hover:underline">
+                                <a href={row.href} class="wiki-name-link">
                                     {row.name}
                                 </a>
                             </td>
                             <td data-col="source" data-sort={String(row.sourceIndex)}>
-                                <span class={`px-1.5 rounded-sm whitespace-nowrap ${sourceTagClass(row.source)}`}>{row.source}</span>
+                                <span class={`px-1.5 whitespace-nowrap ${sourceTagClass(row.source)}`}>{row.source}</span>
                             </td>
                             {row.values.map((v, i) => (
                                 <td data-col={columns[2 + i].key} data-sort={v === null ? '' : String(v)}>

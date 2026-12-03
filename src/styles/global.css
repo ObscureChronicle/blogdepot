@@ -45,7 +45,7 @@
     /* 胆识 / 冷静界格（BarChart.jsx）：朱砂与靛青，填满的格子是非文字图形，对米色底 ≥3:1 */
     --chart-dan: #a32d2d;
     --chart-leng: #24507a;
-    /* 默认的800blue太现代，饱和度太高了，晃眼。先这样看要不要回撤 */
+    /* 本传版本色：Tailwind 默认的 blue-800 饱和度太高、偏现代，改为更沉稳的 #15559A，全站 blue-800 都取这个值（已定案） */
     --color-blue-800: #15559a;
 }
 
@@ -138,6 +138,21 @@ html.dark {
     --seal-ink: #e0807a;
 }
 
+/* 行内小朱文印：日志列表最新一篇的「新」。朱字朱框、纸色底，正楷，圆角 2px 模拟印泥边缘，略微倾斜像盖上去的；
+   与文存朱印、攻略注解印章同一套参数（设计规范 §2.5 / §5.1），只是缩成 12px 行内大小 */
+.seal-mark {
+    display: inline-block;
+    padding: 0 0.25em;
+    border: 1px solid var(--seal-ink);
+    border-radius: 2px;
+    color: var(--seal-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    vertical-align: 0.35em;
+    rotate: -3deg;
+}
+
 .scroll-top {
     position: fixed;
     bottom: 2.5rem;
@@ -205,6 +220,29 @@ html.dark {
     --border-color-main: var(--border-main);
     --color-stat-pos: var(--stat-pos);
     --color-stat-neg: var(--stat-neg);
+    /* 次要说明文字：62% 墨色（承载文字信息的下限，≥ 4.5:1，设计规范 §2.2）→ text-ink-muted */
+    --color-ink-muted: color-mix(in srgb, var(--text-main) 62%, transparent);
+    /* 框线：22% 墨色（浮层、卡片外框）→ border-ink-frame */
+    --color-ink-frame: color-mix(in srgb, var(--text-main) 22%, transparent);
+}
+
+/*
+ * 兵种树卡片（ClassTreeDiagram.astro）的节点配色：基础 / 中阶 / 高阶三档底色、连线色、节点描边。
+ * 节点是彩色底 + 白字黑描边，亮暗两种模式下都清楚，所以两套主题取同一组值；要改颜色改这里。
+ */
+:root {
+    --ctree-tier-0: #3f6fa8;
+    --ctree-tier-1: #4c8a3a;
+    --ctree-tier-2: #b0562c;
+    --ctree-line: #6aa84f;
+    --ctree-node-stroke: #374151;
+}
+
+/* 只在能悬停的设备上显示的说明文字（如「悬停高亮…」）；触屏上隐藏，免得读到做不到的操作 */
+@media (hover: none) {
+    .hover-only {
+        display: none;
+    }
 }
 
 @layer base {
@@ -634,6 +672,17 @@ html.dark {
     color: var(--wiki-link);
 }
 
+/* 百科名称链接（WikiLink 默认样式、总人物属性表的人名、兵装数值里的状态名）：与 .wiki a 同一个链接色，
+   在 .wiki 之外也成立；悬停出现下划线，不换颜色 */
+.wiki-name-link {
+    color: var(--wiki-link);
+}
+
+.wiki-name-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 /* 着阵营色、朱批里的链接沿用外层颜色：颜色表示阵营 / 强调，链接靠下划线辨认（设计规范 §6.4） */
 .wiki :is(.side-blue, .side-red, .side-green, .side-yellow, .zhupi) a {
     color: inherit;
@@ -965,11 +1014,7 @@ html.dark .section-title--collab {
     border-right-width: 2px;
 }
 
-/* KaTeX 公式中星命诀与本传不同的部分：\htmlClass{dlc-diff}{...} */
+/* KaTeX 公式中星命诀与本传不同的部分：\htmlClass{dlc-diff}{...}。沿用数值负的朱红（--stat-neg，亮暗各一值，对比度见规范 §2.4） */
 .dlc-diff {
-    color: var(--color-red-600);
-}
-
-html.dark .dlc-diff {
-    color: var(--color-red-400);
+    color: var(--stat-neg);
 }

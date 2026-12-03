@@ -33,7 +33,7 @@ const { page, year, latestSlug } = Astro.props;
     {
         page.data.map((post) => (
             <div>
-                {post.id === latestSlug && <sup class="inline text-xs text-white bg-gray-500 rounded px-1 py-px">新！</sup>}
+                {post.id === latestSlug && <span class="seal-mark mb-1" title="最新一篇">新</span>}
                 <PostPreview post={post} class="mb-10 sm:mb-12" />
             </div>
         ))

@@ -37,7 +37,7 @@ const basePath = `/blog/category/${category.id}`;
                 <h2 class="year-heading mb-6 font-serif text-sm tracking-widest opacity-70 sm:mb-8">{run.year}</h2>
                 {run.posts.map((post) => (
                     <div>
-                        {post.id === latestSlug && <sup class="inline text-xs text-white bg-gray-500 rounded px-1 py-px">新！</sup>}
+                        {post.id === latestSlug && <span class="seal-mark mb-1" title="最新一篇">新</span>}
                         <PostPreview post={post} headingLevel="h3" class="mb-10 sm:mb-12" />
                     </div>
                 ))}

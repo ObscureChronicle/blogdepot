@@ -294,7 +294,7 @@
         background: var(--bg-main);
         color: color-mix(in srgb, var(--text-main) 72%, transparent);
         border: 1px solid color-mix(in srgb, var(--text-main) 25%, transparent);
-        border-radius: 0.5rem;
+        /* 直角（设计规范 §5.1）；浮层允许一层投影，与正文分离 */
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
         z-index: 1000;
     }

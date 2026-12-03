@@ -24,9 +24,9 @@ const CELL_W = 86;
 const ROW_H = 84;
 const PAD = 10;
 
-// 三行的配色：基础 / 中阶 / 高阶
-const TIER_COLORS = ['#3f6fa8', '#4c8a3a', '#b0562c'];
-const LINE_COLOR = '#6aa84f';
+// 三行的配色：基础 / 中阶 / 高阶；数值在 global.css 的 --ctree-*（SVG 属性不认 var()，用 style 写）
+const TIER_COLORS = ['var(--ctree-tier-0)', 'var(--ctree-tier-1)', 'var(--ctree-tier-2)'];
+const LINE_COLOR = 'var(--ctree-line)';
 
 type Node = { name: string; tier: number; x: number; y: number; href: string | null };
 // 一条线或一组汇流线；from / to 用于悬停时判断相关兵种
@@ -86,7 +86,7 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
     {
         showJumpBar && (
             <nav aria-label="跳到基础兵种" class="mx-auto mb-4 flex max-w-[96rem] flex-wrap gap-x-3 gap-y-1 px-4 text-base sm:px-10">
-                <span class="text-neutral-600 dark:text-neutral-400">跳到：</span>
+                <span class="text-ink-muted">跳到：</span>
                 {cards.map((card) => (
                     <a class="ctree-jump" href={`#${encodeURIComponent(cardId(card))}`}>
                         {card.root}
@@ -101,7 +101,7 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
                 <div
                     id={showJumpBar ? cardId(cards[i]) : undefined}
                     data-toc-title={showJumpBar ? cards[i].root : undefined}
-                    class="min-w-0 rounded-md border border-neutral-200 p-2 dark:border-neutral-700"
+                    class="min-w-0 border border-ink-frame p-2"
                     data-ctree-scope
                 >
                     <div class="overflow-x-auto">
@@ -115,10 +115,10 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
                         >
                             <defs>
                                 <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                                    <path d="M 0 0 L 10 5 L 0 10 z" fill={LINE_COLOR} />
+                                    <path d="M 0 0 L 10 5 L 0 10 z" style={`fill: ${LINE_COLOR}`} />
                                 </marker>
                             </defs>
-                            <g fill="none" stroke={LINE_COLOR} stroke-width="1.4">
+                            <g fill="none" style={`stroke: ${LINE_COLOR}`} stroke-width="1.4">
                                 {edges.map((edge) => (
                                     <g class="ctree-edge" data-from={edge.from.join('|')} data-to={edge.to.join('|')}>
                                         {edge.d && <path d={edge.d} />}
@@ -138,7 +138,7 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
                                             width={NODE_W + 8}
                                             height={NODE_H + 8}
                                             rx="6"
-                                            fill={TIER_COLORS[node.tier]}
+                                            style={`fill: ${TIER_COLORS[node.tier]}`}
                                         />
                                         <rect
                                             x={node.x}
@@ -146,8 +146,7 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
                                             width={NODE_W}
                                             height={NODE_H}
                                             rx="3"
-                                            fill={TIER_COLORS[node.tier]}
-                                            stroke={node.name === current ? '#ffffff' : '#374151'}
+                                            style={`fill: ${TIER_COLORS[node.tier]}; stroke: ${node.name === current ? '#ffffff' : 'var(--ctree-node-stroke)'}`}
                                             stroke-width={node.name === current ? 2 : 1.2}
                                         />
                                         <text
@@ -188,19 +187,21 @@ const cardId = (card: ClassTreeCard) => `ctree-${card.root}`;
     </div>
     <p
         class:list={[
-            'mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400',
+            'mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted',
             !inline && 'mx-auto max-w-[96rem] px-4 sm:px-10'
         ]}
     >
         {
             ['基础兵种', '中阶兵种', '高阶兵种'].map((label, i) => (
                 <span class="inline-flex items-center gap-1">
-                    <span class="inline-block h-3 w-3 rounded-sm border border-neutral-700" style={{ backgroundColor: TIER_COLORS[i] }} />
+                    <span class="inline-block h-3 w-3 border border-main" style={{ backgroundColor: TIER_COLORS[i] }} />
                     {label}
                 </span>
             ))
         }
-        <span class="text-neutral-400">箭头指向可转职的兵种；悬停高亮相关兵种，点击进入词条</span>
+        <span>
+            箭头指向可转职的兵种；<span class="hover-only">悬停高亮相关兵种，</span>点击进入词条
+        </span>
     </p>
 </div>
 

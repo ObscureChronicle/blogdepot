@@ -14,7 +14,7 @@ type Props = {
     bare?: boolean;
 };
 
-const { kind, name, class: className, linkClass = 'text-blue-600 hover:text-blue-800 hover:underline', bare = false } = Astro.props as Props;
+const { kind, name, class: className, linkClass = 'wiki-name-link', bare = false } = Astro.props as Props;
 const href = getWikiLink(kind, name);
 const anchorClass = [className, linkClass].filter(Boolean).join(' ') || undefined;
 ---
