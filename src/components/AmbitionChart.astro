@@ -210,8 +210,15 @@ const bandText = (band: readonly [number, number]) => `${band[0]}–${band[1]}`;
 </div>
 
 <style>
+    /* 三线配色：霸道朱砂；王道星命诀主题黄（与 .section-title--dlc 同色系）；帝道用阵营绿 */
     .ambition {
+        --ambition-wang: var(--color-yellow-700);
+        --ambition-di: var(--side-green);
         margin: 1rem 0 0;
+    }
+
+    :global(html.dark) .ambition {
+        --ambition-wang: var(--color-yellow-300);
     }
 
     /* 窄屏横向滚动，保持图上字号可读 */
@@ -232,11 +239,11 @@ const bandText = (band: readonly [number, number]) => `${band[0]}–${band[1]}`;
     }
 
     .ambition__band--wang {
-        fill: color-mix(in srgb, var(--text-main) 8%, transparent);
+        fill: color-mix(in srgb, var(--ambition-wang) 12%, transparent);
     }
 
     .ambition__band--di {
-        fill: color-mix(in srgb, var(--chart-leng) 10%, transparent);
+        fill: color-mix(in srgb, var(--ambition-di) 10%, transparent);
     }
 
     .ambition__grid {
@@ -281,12 +288,12 @@ const bandText = (band: readonly [number, number]) => `${band[0]}–${band[1]}`;
     }
 
     .ambition__line--wang {
-        stroke: var(--text-main);
+        stroke: var(--ambition-wang);
         stroke-dasharray: 6 4;
     }
 
     .ambition__line--di {
-        stroke: var(--chart-leng);
+        stroke: var(--ambition-di);
         stroke-dasharray: 0.5 4;
     }
 
@@ -300,15 +307,19 @@ const bandText = (band: readonly [number, number]) => `${band[0]}–${band[1]}`;
         fill: var(--chart-dan);
     }
 
-    .ambition__dot--wang,
-    .ambition__dot--all,
-    .ambition__end-name--wang {
+    /* 三线重合的点用墨色，不归属任何一条路线 */
+    .ambition__dot--all {
         fill: var(--text-main);
+    }
+
+    .ambition__dot--wang,
+    .ambition__end-name--wang {
+        fill: var(--ambition-wang);
     }
 
     .ambition__dot--di,
     .ambition__end-name--di {
-        fill: var(--chart-leng);
+        fill: var(--ambition-di);
     }
 
     .ambition__end {

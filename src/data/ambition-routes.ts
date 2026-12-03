@@ -18,9 +18,9 @@ export interface AmbitionRouteInfo {
 }
 
 export const AMBITION_ROUTES: readonly AmbitionRouteInfo[] = [
-    { id: 'ba', name: '霸道', band: [88, 100] },
-    { id: 'wang', name: '王道', band: [45, 54] },
-    { id: 'di', name: '帝道', band: [0, 9] }
+    { id: 'ba', name: '霸道Ⅲ', band: [88, 100] },
+    { id: 'wang', name: '王道Ⅲ', band: [45, 54] },
+    { id: 'di', name: '帝道Ⅲ', band: [0, 9] }
 ];
 
 export interface AmbitionChoice {
