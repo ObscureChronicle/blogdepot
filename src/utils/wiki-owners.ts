@@ -6,7 +6,8 @@
  * 与 wiki-links.ts 一样，只能在服务端渲染的组件里导入。
  */
 import { TRAIT_MAP } from '../data/trait-meta';
-import { buildOwners, ownersOfTraitEntry, type OwnerLists } from './wiki-owners-parser';
+import { buildOwners, ownersOfClassEntry, ownersOfTraitEntry, type OwnerLists } from './wiki-owners-parser';
+import { CLASS_MAP } from './wiki-links';
 
 const rawFiles = import.meta.glob('../content/projects/bio/*.mdx', {
     query: '?raw',
@@ -31,4 +32,9 @@ export function getTraitEntryOwners(slug: string): OwnerLists {
 /** 特性词条中属于强化别名（带 *）的持有人，供 Layout_Traits.astro 在人名后标 * */
 export function getTraitEntryEnhanced(slug: string): OwnerLists {
     return ownersOfTraitEntry(slug, TRAIT_LINKS, enhancedTraits);
+}
+
+/** 兵种词条（按文件名 slug）的持有人，供 Layout_Classes / Layout_ClassesPlus 使用 */
+export function getClassEntryOwners(slug: string): OwnerLists {
+    return ownersOfClassEntry(slug, CLASS_MAP, classes);
 }

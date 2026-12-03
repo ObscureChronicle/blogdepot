@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildOwners, extractStringArray, OWNER_DISPLAY_NAMES, ownersOfTraitEntry } from '../src/utils/wiki-owners-parser.ts';
+import { buildOwners, extractStringArray, OWNER_DISPLAY_NAMES, ownersOfClassEntry, ownersOfTraitEntry } from '../src/utils/wiki-owners-parser.ts';
 import { buildWikiLinkMaps } from '../src/utils/wiki-link-parser.ts';
 
 const bio = (title: string, props: string) => `---\ntitle: ${title}\n---\n\n<CharacterWiki\n${props}\n/>\n`;
@@ -87,4 +87,16 @@ test('ownersOfTraitEntry: merges every trait name linking to the entry, in link 
 test('ownersOfTraitEntry: an entry nobody holds (or not in links) gets empty lists', () => {
     assert.deepEqual(ownersOfTraitEntry('laoge', { '老革': '/projects/trait/laoge/' }, {}), { base: [], dlc: [] });
     assert.deepEqual(ownersOfTraitEntry('unknown', {}, {}), { base: [], dlc: [] });
+});
+
+test('ownersOfClassEntry: collects baseclass / dlcclass owners of the class linking to the entry', () => {
+    const files = {
+        'bio/a.mdx': "---\ntitle: 张郃\n---\n  baseclass={['戟兵', '长戟兵']}\n",
+        'bio/b.mdx': "---\ntitle: 文俶（文鸯）\n---\n  baseclass={['决死矛骑']}\n  dlcclass={['长戟兵']}\n"
+    };
+    const { classes } = buildOwners(files);
+    const links = { '长戟兵': '/projects/class/changjibing/', '决死矛骑': '/projects/class/juesimaoqi/' };
+    assert.deepEqual(ownersOfClassEntry('changjibing', links, classes), { base: ['张郃'], dlc: ['文俶（文鸯）'] });
+    assert.deepEqual(ownersOfClassEntry('juesimaoqi', links, classes), { base: ['文鸯'], dlc: [] });
+    assert.deepEqual(ownersOfClassEntry('nobody', links, classes), { base: [], dlc: [] });
 });

@@ -1,18 +1,22 @@
 ---
 import ClassSection, { type ClassData } from './ClassSection.astro';
 import TraitOwner from './TraitOwner.astro';
+import { getClassEntryOwners } from '../utils/wiki-owners';
 import { EDITIONS, type Edition } from '../data/editions';
 
 type ClassWikiPlusProps = {
     base?: ClassData;
     dlc?: ClassData;
     collab?: ClassData;
-    baseOwner?: string[];
-    dlcOwner?: string[];
+    /** 联动持有人：人物数据里没有联动兵种字段，仍在词条里手写 */
     collabOwner?: string[];
 };
 
-const { base, dlc, collab, baseOwner, dlcOwner, collabOwner } = Astro.props as ClassWikiPlusProps;
+const { base, dlc, collab, collabOwner } = Astro.props as ClassWikiPlusProps;
+
+// 本传 / 星命诀持有人按页面地址（/projects/class/<slug>/）从人物的 baseclass / dlcclass 汇总
+const slug = Astro.url.pathname.split('/').filter(Boolean).pop() ?? '';
+const { base: baseOwner, dlc: dlcOwner } = getClassEntryOwners(slug);
 
 type Section = {
     tone: Edition;
@@ -42,7 +46,7 @@ const sections: Section[] = [
 ];
 ---
 
-<TraitOwner baseOwner={baseOwner || []} dlcOwner={dlcOwner || []} collabOwner={collabOwner || []} />
+<TraitOwner baseOwner={baseOwner} dlcOwner={dlcOwner} collabOwner={collabOwner || []} />
 {
     sections.map(
         (section) =>

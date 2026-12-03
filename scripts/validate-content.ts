@@ -15,6 +15,7 @@ import {
     checkItemRelatedPeople,
     checkLegacyBioEquipments,
     checkLegacyAttributeFigure,
+    checkLegacyClassOwners,
     checkLegacyPoemLocalization,
     checkLegacyTermHeadings,
     checkLegacyTraitOwners,
@@ -53,7 +54,7 @@ const perFileIssues: Issue[] = parsed.flatMap(({ collection, file, id, raw, data
     const findings = [
         ...checkFrontmatter(collection, SCHEMAS[collection], data),
         ...checkEditionSectionTitles(raw),
-        ...(collection === 'projects' && id.startsWith('class/') ? checkLegacyTermHeadings(raw) : []),
+        ...(collection === 'projects' && id.startsWith('class/') ? [...checkLegacyTermHeadings(raw), ...checkLegacyClassOwners(raw)] : []),
         ...(collection === 'projects' && id.startsWith('bio/') ? [...checkLegacyAttributeFigure(raw), ...checkLegacyBioEquipments(raw)] : []),
         ...(collection === 'projects' && id.startsWith('trait/') ? checkLegacyTraitOwners(raw) : []),
         ...(collection === 'projects' && isItemEntry(id) ? checkItemRelatedPeople(raw, characterMap) : []),

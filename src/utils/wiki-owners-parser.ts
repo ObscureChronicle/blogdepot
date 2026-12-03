@@ -89,18 +89,28 @@ export function buildOwners(rawFiles: Record<string, string>): {
 }
 
 /**
- * 某个特性词条的持有人：合并所有链接到该词条的特性名（如「关陇」「关中」都链接到 guanzhong），
- * 按名字在 links 里的顺序拼接、去重。特性词条不再手写 baseOwner / dlcOwner，由此从人物数据生成。
- * @param slug 词条文件名（不含扩展名），如 'guanzhong'
- * @param links 特性名 → 词条链接（即 TRAIT_MAP 的 link）
+ * 某个词条的持有人：合并所有链接到该词条的名字（如特性「关陇」「关中」都链接到 guanzhong），
+ * 按名字在 links 里的顺序拼接、去重。特性、兵种词条都不再手写 baseOwner / dlcOwner，由此从人物数据生成。
+ * @param entryLink 词条地址，如 '/projects/trait/guanzhong/'
+ * @param links 名字 → 词条链接（如 TRAIT_MAP 的 link、CLASS_MAP）
  */
-export function ownersOfTraitEntry(slug: string, links: Record<string, string>, owners: OwnersByName): OwnerLists {
+export function ownersOfEntry(entryLink: string, links: Record<string, string>, owners: OwnersByName): OwnerLists {
     const result: OwnerLists = { base: [], dlc: [] };
     for (const [name, link] of Object.entries(links)) {
-        if (link !== `/projects/trait/${slug}/`) continue;
+        if (link !== entryLink) continue;
         for (const side of ['base', 'dlc'] as const) {
             for (const person of owners[name]?.[side] ?? []) if (!result[side].includes(person)) result[side].push(person);
         }
     }
     return result;
+}
+
+/** 特性词条（按文件名 slug，如 'guanzhong'）的持有人 */
+export function ownersOfTraitEntry(slug: string, links: Record<string, string>, owners: OwnersByName): OwnerLists {
+    return ownersOfEntry(`/projects/trait/${slug}/`, links, owners);
+}
+
+/** 兵种词条（按文件名 slug，如 'changjibing'）的持有人 */
+export function ownersOfClassEntry(slug: string, links: Record<string, string>, owners: OwnersByName): OwnerLists {
+    return ownersOfEntry(`/projects/class/${slug}/`, links, owners);
 }

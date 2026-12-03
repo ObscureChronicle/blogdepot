@@ -11,6 +11,7 @@ import {
     checkFrontmatter,
     checkInternalLinks,
     checkLegacyAttributeFigure,
+    checkLegacyClassOwners,
     checkLegacyPoemLocalization,
     checkLegacyTermHeadings,
     checkItemRelatedPeople,
@@ -242,6 +243,16 @@ test('checkLegacyTraitOwners: hand-written baseOwner / dlcOwner on a trait entry
 
 test('checkLegacyTraitOwners: a trait entry without owner props is fine', () => {
     assert.deepEqual(checkLegacyTraitOwners(`<TraitWiki\n  level={3}\n  dlcDescription={'x'}\n/>`), []);
+});
+
+test('checkLegacyClassOwners: hand-written baseOwner / dlcOwner on a class entry is an error', () => {
+    const findings = checkLegacyClassOwners(`<ClassWiki\n  upgrades={[]}\n  baseOwner={['张郃']}\n/>`);
+    assert.equal(findings.length, 1);
+    assert.ok(findings[0].level === 'error' && findings[0].message.includes('baseclass'));
+});
+
+test('checkLegacyClassOwners: collabOwner is still hand-written and fine', () => {
+    assert.deepEqual(checkLegacyClassOwners(`<ClassWikiPlus\n  collabOwner={['李典']}\n/>`), []);
 });
 
 test('checkTreasureVariants: variants mixed with a non-empty description or equipment are errors', () => {

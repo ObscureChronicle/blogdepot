@@ -1,6 +1,7 @@
 ---
 import ClassSection, { type ClassParams } from './ClassSection.astro';
 import TraitOwner from './TraitOwner.astro';
+import { getClassEntryOwners } from '../utils/wiki-owners';
 
 type ClassWikiProps = {
     description?: string;
@@ -13,12 +14,14 @@ type ClassWikiProps = {
     parents?: string[];
     upgrades?: string[];
     condition?: string[];
-    baseOwner?: string[];
-    dlcOwner?: string[];
 };
 
-const { description, terms, weapons, classType, skills, params, parents, upgrades, condition, baseOwner, dlcOwner } = Astro.props as ClassWikiProps;
+const { description, terms, weapons, classType, skills, params, parents, upgrades, condition } = Astro.props as ClassWikiProps;
+
+// 持有人不再写在词条里，按页面地址（/projects/class/<slug>/）从人物的 baseclass / dlcclass 汇总
+const slug = Astro.url.pathname.split('/').filter(Boolean).pop() ?? '';
+const { base: baseOwner, dlc: dlcOwner } = getClassEntryOwners(slug);
 ---
 
-<TraitOwner baseOwner={baseOwner || []} dlcOwner={dlcOwner || []} />
+<TraitOwner baseOwner={baseOwner} dlcOwner={dlcOwner} />
 <ClassSection data={{ description, terms, weapons, classType, skills, params, parents, upgrades, condition }} />
