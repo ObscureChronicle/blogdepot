@@ -1,0 +1,89 @@
+---
+/**
+ * 关卡胜败条件表（本传）
+ *
+ * 数据来自 src/data/stage-objectives.ts，按关卡 slug 取用。
+ * 第一行是开场条件，其后每行是战斗中由事件改写后的条件；某一侧未改写时显示「不变」。
+ */
+import { STAGE_OBJECTIVES } from '../data/stage-objectives';
+
+interface Props {
+    /** 关卡词条的 slug，如 stage_05 */
+    stage: string;
+}
+
+const { stage } = Astro.props;
+const objectives = STAGE_OBJECTIVES[stage];
+if (!objectives) {
+    throw new Error(`StageObjectives: 未登记关卡「${stage}」的胜败条件（src/data/stage-objectives.ts）`);
+}
+
+const rows = [{ trigger: '开场', ...objectives.initial }, ...(objectives.changes ?? [])].map((row) => ({
+    trigger: row.trigger,
+    difficulty: 'difficulty' in row ? row.difficulty : undefined,
+    victory: row.victory,
+    defeat: row.defeat
+}));
+---
+
+<h3>胜败条件</h3>
+<div class="overflow-x-auto">
+    <table class="wiki-table wiki-table--hover not-prose mt-2 w-full" data-stage-objectives={stage}>
+        <thead>
+            <tr>
+                <th scope="col">时机</th>
+                <th scope="col">胜利条件</th>
+                <th scope="col">败北条件</th>
+            </tr>
+        </thead>
+        <tbody>
+            {
+                rows.map((row) => (
+                    <tr>
+                        <th scope="row" class="stage-objectives__trigger">
+                            {row.trigger}
+                            {row.difficulty && <span class="stage-objectives__difficulty">（{row.difficulty}）</span>}
+                        </th>
+                        {[row.victory, row.defeat].map((list) => (
+                            <td>
+                                {list ? (
+                                    <ul class="stage-objectives__list">
+                                        {list.map((item) => (
+                                            <li>{item}</li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <span class="stage-objectives__same">不变</span>
+                                )}
+                            </td>
+                        ))}
+                    </tr>
+                ))
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .stage-objectives__trigger {
+        font-weight: 500;
+        min-width: 8em;
+    }
+
+    .stage-objectives__difficulty {
+        display: block;
+        font-size: 0.875rem;
+        color: var(--wiki-label);
+    }
+
+    .stage-objectives__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* 「不变」只是占位，用表格行标题的墨色浓度淡化（≥ 62%，见设计规范 §2.2） */
+    .stage-objectives__same {
+        color: var(--wiki-label);
+    }
+</style>
