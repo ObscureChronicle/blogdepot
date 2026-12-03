@@ -24,6 +24,8 @@ export type LoadedEntry = {
     id: string;
     collection: 'blog' | 'projects';
     data: Record<string, unknown>;
+    /** 去掉 frontmatter 的正文，同 Astro glob loader 的 entry.body */
+    body: string;
 };
 
 export function loadCollection(collectionName: 'blog' | 'projects'): LoadedEntry[] {
@@ -32,10 +34,12 @@ export function loadCollection(collectionName: 'blog' | 'projects'): LoadedEntry
     return files.map((file) => {
         const raw = fs.readFileSync(path.join(base, file), 'utf8');
         const id = file.replace(/\.(md|mdx)$/, '').split(path.sep).join('/');
+        const { data, content } = matter(raw);
         return {
             id,
             collection: collectionName,
-            data: SCHEMAS[collectionName].parse(matter(raw).data)
+            data: SCHEMAS[collectionName].parse(data),
+            body: content
         };
     });
 }

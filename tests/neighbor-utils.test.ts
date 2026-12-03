@@ -6,7 +6,10 @@ import {
     getProjectCategoryName,
     groupBy,
     isOverviewProject,
+    parseOverviewLinkOrder,
     pickFeaturedProjects,
+    sortProjectsByOverviewOrder,
+    sortProjectsForNeighbors,
     sortProjectsOverviewFirst,
     withNeighbors
 } from '../src/utils/neighbor-utils.ts';
@@ -119,4 +122,47 @@ test('sortProjectsOverviewFirst: without an overview it equals plain pinyin orde
         ['stage/a', 'stage/b']
     );
     assert.deepEqual(entries, original);
+});
+
+test('parseOverviewLinkOrder: collects ../slug/ links in writing order, lowercased and deduplicated', () => {
+    const body = [
+        '1. <a href="../stage_02/">荥阳之战</a>',
+        "2. <a href='../stage_01/'>蓼城之战</a>",
+        ' - [支线](../stage_01ex/)',
+        '3. <a href="../stage_DLC_01/">官渡之战·始</a>',
+        '<a href="../stage_02/">重复</a> <a href="/projects/bio/caocao/">站内绝对地址不算</a>'
+    ].join('\n');
+    assert.deepEqual(parseOverviewLinkOrder(body), ['stage_02', 'stage_01', 'stage_01ex', 'stage_dlc_01']);
+});
+
+const stageEntry = (id: string, title: string, body = '') => ({ ...projectEntry(id, { title }), body });
+
+test('sortProjectsByOverviewOrder: each overview is followed by the entries it lists; unlisted ones go last in pinyin order', () => {
+    const entries = [
+        stageEntry('stage/stage_dlc_01', '官渡之战·始'),
+        stageEntry('stage/stage_02', '荥阳之战'),
+        stageEntry('stage/zz_unlisted_b', '北'),
+        stageEntry('stage/00_stage_dlc', '《星命诀》流程', '<a href="../stage_DLC_01/">官渡之战·始</a>\n<a href="../stage_01/">重复列出</a>'),
+        stageEntry('stage/stage_01', '蓼城之战'),
+        stageEntry('stage/zz_unlisted_a', '安'),
+        stageEntry('stage/00_stage', '《后汉稽异录》流程', '<a href="../stage_01/">蓼城</a>\n<a href="../stage_02/">荥阳</a>\n<a href="../missing/">无此词条</a>')
+    ];
+    const original = [...entries];
+    assert.deepEqual(
+        sortProjectsByOverviewOrder(entries).map((e) => e.id),
+        ['stage/00_stage', 'stage/stage_01', 'stage/stage_02', 'stage/00_stage_dlc', 'stage/stage_dlc_01', 'stage/zz_unlisted_a', 'stage/zz_unlisted_b']
+    );
+    assert.deepEqual(entries, original);
+});
+
+test('sortProjectsForNeighbors: only the stage category follows overview order', () => {
+    const entries = [stageEntry('x/00_x', '总览', '<a href="../b/">乙</a>\n<a href="../a/">甲</a>'), stageEntry('x/a', '甲'), stageEntry('x/b', '乙')];
+    assert.deepEqual(
+        sortProjectsForNeighbors('stage', entries).map((e) => e.id),
+        ['x/00_x', 'x/b', 'x/a']
+    );
+    assert.deepEqual(
+        sortProjectsForNeighbors('biography', entries).map((e) => e.id),
+        ['x/00_x', 'x/a', 'x/b']
+    );
 });

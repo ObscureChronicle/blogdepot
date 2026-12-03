@@ -5,7 +5,7 @@ import ProjectPreview from '../../components/ProjectPreview.astro';
 import WalineComments from '../../components/WalineComments.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { buildDisambiguationIndex, findDisambiguation } from '../../utils/disambiguation';
-import { formatProjectTitle, getProjectCategory, getProjectCategoryName, groupBy, sortProjectsOverviewFirst, withNeighbors } from '../../utils/neighbor-utils';
+import { formatProjectTitle, getProjectCategory, getProjectCategoryName, groupBy, sortProjectsForNeighbors, withNeighbors } from '../../utils/neighbor-utils';
 
 export async function getStaticPaths() {
     // projects 是百科条目，不讲究发布时间，按标题拼音排序而非日期。
@@ -15,9 +15,10 @@ export async function getStaticPaths() {
     // 重名词条回链到同名消歧义页（标题完全相同即视为同名）
     const disambiguationIndex = buildDisambiguationIndex(projects.map((p) => ({ id: p.id, title: p.data.title })));
 
-    return [...groupBy(projects, getProjectCategory).values()].flatMap((group) =>
-        // 组内总览页排第一，其余按拼音升序：上一篇是拼音更靠前的词条，下一篇更靠后
-        withNeighbors(sortProjectsOverviewFirst(group)).map(({ item, prev, next }) => ({
+    return [...groupBy(projects, getProjectCategory).entries()].flatMap(([category, group]) =>
+        // 组内总览页排第一，其余按拼音升序：上一篇是拼音更靠前的词条，下一篇更靠后。
+        // 关卡例外：按总览列出的剧情顺序串起来（总览 → 本传各关 → 星命诀总览 → 星命诀各关）
+        withNeighbors(sortProjectsForNeighbors(category, group)).map(({ item, prev, next }) => ({
             params: { id: item.id },
             props: {
                 project: item,

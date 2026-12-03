@@ -229,4 +229,23 @@ describe('projects/[...id].astro getStaticPaths', () => {
             expect(byId.get(bios[i + 1].id).prevProject.id).toBe(bios[i].id);
         }
     });
+
+    it('chains stages in story order from the overviews instead of pinyin', async () => {
+        const result = (await getProjectPaths()) as any[];
+        // 测试环境的 id 保留文件名大小写，构建时会被小写化，统一按小写比较
+        const byId = new Map(result.map((r) => [r.params.id.toLowerCase(), r.props]));
+        const neighbors = (id: string) => {
+            const props = byId.get(id);
+            return [props.prevProject?.id.toLowerCase() ?? null, props.nextProject?.id.toLowerCase() ?? null];
+        };
+
+        expect(neighbors('stage/00_stage')).toEqual([null, 'stage/stage_01']);
+        expect(neighbors('stage/stage_05')).toEqual(['stage/stage_04', 'stage/stage_06']);
+        // 支线排在所属主线之后
+        expect(neighbors('stage/stage_31ex')).toEqual(['stage/stage_31', 'stage/stage_32']);
+        // 本传最后一关接星命诀总览，再进入星命诀各关
+        expect(neighbors('stage/stage_46')).toEqual(['stage/stage_45ex', 'stage/00_stage_dlc']);
+        expect(neighbors('stage/00_stage_dlc')).toEqual(['stage/stage_46', 'stage/stage_dlc_01']);
+        expect(neighbors('stage/stage_dlc_13_3')).toEqual(['stage/stage_dlc_13_2', null]);
+    });
 });

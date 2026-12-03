@@ -51,6 +51,49 @@ export function sortProjectsOverviewFirst<T extends { id: string; data: { title?
     return [...sorted.filter(isOverviewProject), ...sorted.filter((entry) => !isOverviewProject(entry))];
 }
 
+/** 词条 id 的最后一段（文件名），转小写：构建时的 id 会被小写化，总览里的链接则保留原文件名的大小写 */
+function entrySlug(entry: { id: string }): string {
+    return (entry.id.split('/').pop() ?? '').toLowerCase();
+}
+
+/**
+ * 总览正文里按书写顺序列出的同级词条：取 `href="../xxx/"` 或 `](../xxx/)` 的 xxx，转小写，去重保留首次出现。
+ */
+export function parseOverviewLinkOrder(body: string): string[] {
+    const slugs = [...body.matchAll(/(?:href\s*=\s*["']|\]\()\.\.\/([^/"'()\s]+)\/?["')]/g)].map((m) => m[1].toLowerCase());
+    return [...new Set(slugs)];
+}
+
+/**
+ * 按总览页列出的顺序排列有先后的分类（如关卡按剧情顺序）：每篇总览后面紧跟它依次列出的词条，
+ * 总览之间的先后同 sortProjectsOverviewFirst；同一词条被多篇总览列出时只取第一次，
+ * 没被任何总览列出的词条按拼音排在最后。
+ */
+export function sortProjectsByOverviewOrder<T extends { id: string; body?: string; data: { title?: string } }>(entries: T[]): T[] {
+    const sorted = sortProjectsOverviewFirst(entries);
+    const bySlug = new Map(sorted.filter((entry) => !isOverviewProject(entry)).map((entry) => [entrySlug(entry), entry]));
+    const result: T[] = [];
+    for (const overview of sorted.filter(isOverviewProject)) {
+        result.push(overview);
+        for (const slug of parseOverviewLinkOrder(overview.body ?? '')) {
+            const entry = bySlug.get(slug);
+            if (!entry) continue;
+            result.push(entry);
+            bySlug.delete(slug);
+        }
+    }
+    // Map 保持插入顺序，剩下的仍是拼音序
+    return [...result, ...bySlug.values()];
+}
+
+/** 上一篇 / 下一篇按总览顺序（而非拼音）串起来的分类 */
+const OVERVIEW_ORDERED_CATEGORIES = new Set(['stage']);
+
+/** 词条页上一篇 / 下一篇用的分类内顺序：关卡按总览列出的剧情顺序，其余分类总览在前、按拼音 */
+export function sortProjectsForNeighbors<T extends { id: string; body?: string; data: { title?: string } }>(category: string, entries: T[]): T[] {
+    return OVERVIEW_ORDERED_CATEGORIES.has(category) ? sortProjectsByOverviewOrder(entries) : sortProjectsOverviewFirst(entries);
+}
+
 /**
  * 词条页 <title> 用的标题：带上分类以区分同名词条（如「陈到 · 人物」）。
  * 没有分类名、或分类名与标题相同（如「参考文献」词条的分类也叫参考文献）时保持原标题，避免重复。
