@@ -95,7 +95,14 @@ const relatedItems = getRelatedItems(Astro.url.pathname);
 const growthRoutes = (growthRoutesProp ?? []).map((route) => ({ ...route, levelCount: maxLevelCount(route.arts) }));
 const ROUTE_GROUP = 'growth-route';
 const routeLabels = growthRoutes.map((route, i) => route.route ?? `路线${i + 1}`);
-const routeAttrs = (i: number) => (growthRoutes.length > 1 ? { 'data-variant-group': ROUTE_GROUP, 'data-variant-index': String(i), hidden: i > 0 } : {});
+// 路线写了 form 时与能力区的形态按钮联动：routeForms[路线] = 形态下标，formRoutes[形态] = 路线下标（没有对应为 -1）
+const formIndexByName = new Map((baseForms ?? []).map((form, i) => [form.name, i]));
+const routeForms = growthRoutes.map((route) => (route.form === undefined ? -1 : (formIndexByName.get(route.form) ?? -1)));
+const formRoutes = (baseForms ?? []).map((_, i) => routeForms.indexOf(i));
+const linkedToForms = growthRoutes.length > 1 && routeForms.some((i) => i >= 0);
+// 默认显示第一个形态对应的路线；第一个形态没有对应路线时显示第一条
+const initialRoute = Math.max(0, formRoutes[0] ?? -1);
+const routeAttrs = (i: number) => (growthRoutes.length > 1 ? { 'data-variant-group': ROUTE_GROUP, 'data-variant-index': String(i), hidden: i !== initialRoute } : {});
 
 const basename = EDITIONS.base.name;
 const dlcname = EDITIONS.dlc.name;
@@ -215,8 +222,9 @@ const dlcname_short = EDITIONS.dlc.shortName;
     growthRoutes.length > 0 && (
         <>
             <SectionTitle>军略</SectionTitle>
+            {linkedToForms && <span hidden data-growth-route-link data-form-routes={JSON.stringify(formRoutes)} data-route-forms={JSON.stringify(routeForms)} />}
             <p class="text-base leading-relaxed">{basename}中按等级领悟的军略与所需等级，各级效果见军略词条。</p>
-            {growthRoutes.length > 1 && <VariantToggle group={ROUTE_GROUP} labels={routeLabels} />}
+            {growthRoutes.length > 1 && <VariantToggle group={ROUTE_GROUP} labels={routeLabels} initial={initialRoute} />}
             {growthRoutes.map((route, i) => (
                 <div class="mt-2" {...routeAttrs(i)}>
                     <div class="overflow-x-auto">
@@ -265,7 +273,7 @@ const dlcname_short = EDITIONS.dlc.shortName;
                 </div>
             ))}
             <SectionTitle>特质习得</SectionTitle>
-            {growthRoutes.length > 1 && <VariantToggle group={ROUTE_GROUP} labels={routeLabels} />}
+            {growthRoutes.length > 1 && <VariantToggle group={ROUTE_GROUP} labels={routeLabels} initial={initialRoute} />}
             {growthRoutes.map((route, i) => (
                 <table class="wiki-table wiki-table--hover not-prose mt-2 max-w-[30rem]" {...routeAttrs(i)}>
                     <thead>
@@ -336,3 +344,44 @@ const dlcname_short = EDITIONS.dlc.shortName;
         </div>
     )
 }
+
+<script>
+    // 军略成长的路线按钮与能力区（React island）的形态按钮联动，映射见 data-growth-route-link。
+    // 路线按钮本身的切换由 VariantToggle 处理；这里只负责两边互相通知。
+    import { FORM_CHANGE_EVENT, FORM_SELECT_EVENT, type FormEventDetail } from '../utils/bio-form-events';
+
+    const ROUTE_GROUP = 'growth-route';
+    const routeButton = `[data-variant-toggle="${ROUTE_GROUP}"] button[data-variant-index]`;
+    let currentForm = 0;
+
+    function readLink(): { formRoutes: number[]; routeForms: number[] } | null {
+        const el = document.querySelector<HTMLElement>('[data-growth-route-link]');
+        if (!el) return null;
+        return { formRoutes: JSON.parse(el.dataset.formRoutes ?? '[]'), routeForms: JSON.parse(el.dataset.routeForms ?? '[]') };
+    }
+
+    document.addEventListener('astro:page-load', () => {
+        currentForm = 0;
+    });
+
+    // 能力区切换形态 → 切到对应路线（没有对应路线的形态不改变当前路线）
+    document.addEventListener(FORM_CHANGE_EVENT, (event) => {
+        const link = readLink();
+        if (!link) return;
+        currentForm = (event as CustomEvent<FormEventDetail>).detail.index;
+        const route = link.formRoutes[currentForm] ?? -1;
+        if (route >= 0) document.querySelector<HTMLButtonElement>(`${routeButton}[data-variant-index="${route}"]`)?.click();
+    });
+
+    // 点路线按钮 → 能力区切到对应形态（当前形态已对应这条路线时不动）
+    document.addEventListener('click', (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>(routeButton);
+        const link = button && readLink();
+        if (!button || !link) return;
+        const route = Number(button.dataset.variantIndex);
+        const form = link.routeForms[route] ?? -1;
+        if (form < 0 || link.formRoutes[currentForm] === route) return;
+        currentForm = form;
+        document.dispatchEvent(new CustomEvent<FormEventDetail>(FORM_SELECT_EVENT, { detail: { index: form } }));
+    });
+</script>

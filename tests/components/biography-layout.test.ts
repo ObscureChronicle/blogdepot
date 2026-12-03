@@ -201,6 +201,32 @@ describe('BiographyLayout.astro 军略成长', () => {
         expect(section).toContain('>明候</a>');
     });
 
+    it('links routes to base forms: the route of the first form is shown first, and the mapping is exposed to the script', async () => {
+        const html = await render({
+            baseForms: [form('初期', 1, []), form('甲形态', 2, []), form('乙形态', 3, [])],
+            growthRoutes: [{ ...route('乙路线', '鼓舞', []), form: '乙形态' }, { ...route('甲路线', '奇袭', []), form: '初期' }]
+        });
+        const section = html.slice(html.indexOf('>军略</h2>'));
+        // 第一个形态「初期」对应第二条路线，默认选中它
+        const pressed = [...section.matchAll(/data-variant-toggle="growth-route"[\s\S]*?<\/div>/g)].map((m) =>
+            [...m[0].matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)<\/button>/g)].filter((b) => b[1] === 'true').map((b) => b[2])
+        );
+        expect(pressed).toEqual([['甲路线'], ['甲路线']]);
+        expect(section).toMatch(/data-variant-group="growth-route" data-variant-index="0" hidden/);
+        expect(section).not.toMatch(/data-variant-group="growth-route" data-variant-index="1" hidden/);
+        // routeForms[路线] = 形态下标，formRoutes[形态] = 路线下标
+        expect(section).toContain('data-form-routes="[1,-1,0]"');
+        expect(section).toContain('data-route-forms="[2,0]"');
+    });
+
+    it('does not link routes without form', async () => {
+        const html = await render({
+            baseForms: [form('初期', 1, []), form('后期', 2, [])],
+            growthRoutes: [route('甲路线', '鼓舞', []), route('乙路线', '奇袭', [])]
+        });
+        expect(html).not.toContain('data-growth-route-link');
+    });
+
     it('renders a single route without a toggle, with replaced traits noted', async () => {
         const html = await render({
             baseForms: [form('初期', 1, [])],

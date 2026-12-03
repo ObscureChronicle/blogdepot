@@ -98,6 +98,7 @@ test('extractGrowthRoutes: parses the MDX prop, including 三选一 arts, null l
   growthRoutes={[
     {
       route: '武勇路线',
+      form: '后期',
       arts: [
         { name: '鼓舞', levels: ['剧情', 5, "33/剧情", null, '仅剧情'] }, // 行尾注释
         { name: ['霸道', '王道', '帝道'], levels: ['剧情'] },
@@ -113,6 +114,8 @@ test('extractGrowthRoutes: parses the MDX prop, including 三选一 arts, null l
 />`;
     const routes = extractGrowthRoutes(raw)!;
     assert.equal(routes.length, 2);
+    assert.equal(routes[0].form, '后期');
+    assert.equal(routes[1].form, undefined);
     assert.deepEqual(routes[0].arts[0], { name: '鼓舞', levels: ['剧情', 5, '33/剧情', null, '仅剧情'] });
     assert.deepEqual(routes[0].arts[1].name, ['霸道', '王道', '帝道']);
     assert.equal(artNote(routes[0].arts[1]), BRANCH_ART_NOTE);
@@ -125,6 +128,7 @@ test('extractGrowthRoutes: returns undefined without the prop and throws on malf
     assert.equal(extractGrowthRoutes(`<CharacterWiki baseForms={[]} />`), undefined);
     assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [{ name: '甲', levels: ['lv5'] }], traits: [] }]}`), /lv5/);
     assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [], traits: [], art: [] }]}`), /未知字段 art/);
+    assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ form: 1, arts: [], traits: [] }]}`), /form 应为字符串/);
     assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [], traits: [] }, { arts: [], traits: [] }]}`), /缺少 route/);
     assert.throws(() => extractGrowthRoutes(`growthRoutes={[{ arts: [{ name: '甲' levels: [1] }], traits: [] }]}`), /逗号/);
 });
@@ -179,6 +183,24 @@ test('growthRoutes (real data): every art has a 本传 entry with enough levels'
             }
         }
     }
+});
+
+test('growthRoutes (real data): 廖豪、沮授的每条路线都对应一个形态', () => {
+    assert.deepEqual(
+        GROWTH.liaohao.routes.map((r) => [r.route, r.form]),
+        [
+            ['武勇路线', '西陲牧守'],
+            ['智略路线', '军师刺史']
+        ]
+    );
+    assert.deepEqual(
+        GROWTH.jushou.routes.map((r) => [r.route, r.form]),
+        [
+            ['监军路线', '监统三军'],
+            ['忠志路线', '忠志之士'],
+            ['谋士路线', '袁氏谋主']
+        ]
+    );
 });
 
 test('growthRoutes (real data): 廖豪的智略路线是明候、审慎（成长表照抄了武勇路线）', () => {

@@ -32,6 +32,8 @@ export type GrowthTrait = {
 export type GrowthRoute = {
     /** 路线名，如「武勇路线」；只有一条路线时省略 */
     route?: string;
+    /** 对应的 baseForms 形态名（多条路线时）：路线按钮与能力区的形态按钮联动，特质按该形态校验 */
+    form?: string;
     /** 按领悟顺序 */
     arts: readonly GrowthArt[];
     traits: readonly GrowthTrait[];
@@ -193,8 +195,9 @@ export function toGrowthRoutes(value: unknown): GrowthRoute[] {
     return value.map((route, ri): GrowthRoute => {
         const where = `growthRoutes 第 ${ri + 1} 条路线`;
         if (!isRecord(route)) throw new Error(`${where}应为对象`);
-        checkKeys(route, ['route', 'arts', 'traits'], where);
+        checkKeys(route, ['route', 'form', 'arts', 'traits'], where);
         if (route.route !== undefined && typeof route.route !== 'string') throw new Error(`${where}的 route 应为字符串`);
+        if (route.form !== undefined && typeof route.form !== 'string') throw new Error(`${where}的 form 应为字符串`);
         if (value.length > 1 && !route.route) throw new Error(`${where}缺少 route（多条路线时用作切换按钮文字）`);
         if (!Array.isArray(route.arts)) throw new Error(`${where}缺少 arts 数组`);
         if (!Array.isArray(route.traits)) throw new Error(`${where}缺少 traits 数组`);
@@ -224,7 +227,7 @@ export function toGrowthRoutes(value: unknown): GrowthRoute[] {
             if (trait.replaces !== undefined && typeof trait.replaces !== 'string') throw new Error(`${at}的 replaces 应为字符串`);
             return { name: trait.name, level: trait.level as GrowthTrait['level'], ...(trait.replaces !== undefined ? { replaces: trait.replaces } : {}) };
         });
-        return { ...(route.route !== undefined ? { route: route.route } : {}), arts, traits };
+        return { ...(route.route !== undefined ? { route: route.route } : {}), ...(route.form !== undefined ? { form: route.form } : {}), arts, traits };
     });
 }
 

@@ -4,19 +4,22 @@
 //
 // 用法：按钮的 group 与内容块的 data-variant-group 相同，内容块用 data-variant-index 标序号，
 // 非首个内容块默认加 hidden。点击时只切换同一个 [data-variant-root] 内、同一 group 的内容块。
+// 默认选中的不是第一个时传 initial，内容块的 hidden 也要按它设置。
 type Props = {
     group: string;
     labels: string[];
+    /** 默认选中的序号，默认 0 */
+    initial?: number;
     class?: string;
 };
 
-const { group, labels, class: className = '' } = Astro.props as Props;
+const { group, labels, initial = 0, class: className = '' } = Astro.props as Props;
 ---
 
 <div role="group" class:list={['flex justify-end gap-3 py-[5px]', className]} data-variant-toggle={group}>
     {
         labels.map((label, i) => (
-            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-variant-index={i} class="corner-mark cursor-pointer px-[11px] py-1 text-sm transition-colors">
+            <button type="button" aria-pressed={i === initial ? 'true' : 'false'} data-variant-index={i} class="corner-mark cursor-pointer px-[11px] py-1 text-sm transition-colors">
                 {label}
             </button>
         ))

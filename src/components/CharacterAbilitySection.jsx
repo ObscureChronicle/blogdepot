@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import BarChart from '../components/BarChart';
 import DataToggle from '../components/DataToggle';
 import RadarChart from '../components/RadarChart';
 import FiveStringTable from '../components/Table_Traits.jsx';
 import { editionBadgeClass } from '../data/editions';
+import { FORM_CHANGE_EVENT, FORM_SELECT_EVENT } from '../utils/bio-form-events';
 
 /**
  * @typedef {{ name?: string, data: number[], data2: number[], traits: string[], figure?: number[] }} BaseForm
@@ -32,12 +33,26 @@ export default function CharacterAbilitySection({ baseForms = [], basename_short
     const toggleOptions = baseForms.map((form, i) => ({ value: String(i), label: form.name ?? `形态${i + 1}` }));
     const hasToggle = baseForms.length > 1;
 
+    // 与军略成长的路线按钮联动：用户切换形态时发出 FORM_CHANGE_EVENT；收到 FORM_SELECT_EVENT 时切到指定形态（不再回发，避免来回触发）
+    const selectForm = (index) => {
+        setActiveIndex(index);
+        document.dispatchEvent(new CustomEvent(FORM_CHANGE_EVENT, { detail: { index } }));
+    };
+    useEffect(() => {
+        const onSelect = (event) => {
+            const index = event.detail?.index;
+            if (Number.isInteger(index) && index >= 0 && index < baseForms.length) setActiveIndex(index);
+        };
+        document.addEventListener(FORM_SELECT_EVENT, onSelect);
+        return () => document.removeEventListener(FORM_SELECT_EVENT, onSelect);
+    }, [baseForms.length]);
+
     return (
         <div className="flex justify-evenly sm:flex-row flex-col">
             {current && (
                 <div className="flex flex-col items-center">
                     <span className={editionBadgeClass('base')}>{basename_short}</span>
-                    {hasToggle && <DataToggle className="mt-2" options={toggleOptions} value={String(activeIndex)} onChange={(v) => setActiveIndex(Number(v))} />}
+                    {hasToggle && <DataToggle className="mt-2" options={toggleOptions} value={String(activeIndex)} onChange={(v) => selectForm(Number(v))} />}
                     <RadarChart data={current.data} attributefigure={current.figure} />
                     <BarChart data={current.data2} />
                     <FiveStringTable data={current.traits} traitLevels={traitLevels} />

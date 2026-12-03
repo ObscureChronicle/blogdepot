@@ -149,7 +149,11 @@ export function checkLegacyBioArtsOfWar(raw: string): Finding[] {
 /**
  * 人物词条的 growthRoutes（军略成长与特质习得等级）：
  * - 写法或格式有误、军略名没有对应的军略词条（页面上不会生成链接，军略词条也反查不到）→ error
- * - 特质不在 baseForms 任一形态的 traits 里（特性词条的「持有人」不会列出此人）、替代的特质不在同一路线 → warning
+ * - 路线的 form 不是 baseForms 里的形态名，或两条路线对应同一形态 → error
+ * - 多条路线、多个形态时有路线没写 form（路线按钮不会跟随能力区的形态切换）→ warning
+ * - 写了 form 的路线：特质与该形态的 traits 不一致（任一方向）→ warning；
+ *   没写 form 的路线：特质不在 baseForms 任一形态的 traits 里（特性词条的「持有人」不会列出此人）→ warning
+ * - 替代的特质不在同一路线 → warning
  * 强化版写成「豪桀*」，比较时去掉星号。
  */
 export function checkBioGrowthRoutes(raw: string, artTitles: ReadonlySet<string>): Finding[] {
@@ -161,18 +165,48 @@ export function checkBioGrowthRoutes(raw: string, artTitles: ReadonlySet<string>
     }
     if (!routes) return [];
     const findings: Finding[] = [];
-    const formTraits = new Set((extractBaseForms(raw) ?? []).flatMap((form) => form.traits).map(plainTraitName));
+    const forms = extractBaseForms(raw) ?? [];
+    const formTraits = new Map(forms.map((form) => [form.name, new Set(form.traits.map(plainTraitName))]));
+    const allFormTraits = new Set(forms.flatMap((form) => form.traits).map(plainTraitName));
+    const usedForms = new Set<string>();
     for (const route of routes) {
         const where = route.route ? `growthRoutes［${route.route}］` : 'growthRoutes';
         for (const name of route.arts.flatMap(artNames)) {
             if (!artTitles.has(name)) findings.push({ level: 'error', message: `${where}：军略「${name}」没有对应的军略词条` });
         }
+
+        let expected: ReadonlySet<string> = allFormTraits;
+        let byForm = false;
+        if (route.form !== undefined) {
+            const traits = formTraits.get(route.form);
+            if (!traits) findings.push({ level: 'error', message: `${where}：form「${route.form}」不是 baseForms 里的形态名` });
+            else if (usedForms.has(route.form)) findings.push({ level: 'error', message: `${where}：form「${route.form}」已对应另一条路线` });
+            else {
+                expected = traits;
+                byForm = true;
+            }
+            usedForms.add(route.form);
+        } else if (routes.length > 1 && forms.length > 1) {
+            findings.push({ level: 'warning', message: `${where}：多条路线、多个形态时应写 form，路线按钮才会跟随能力区的形态切换` });
+        }
+
         const routeTraits = new Set(route.traits.map((t) => plainTraitName(t.name)));
         for (const trait of route.traits) {
             const name = plainTraitName(trait.name);
-            if (!formTraits.has(name)) findings.push({ level: 'warning', message: `${where}：特质「${name}」不在 baseForms 的 traits 里，特性词条的持有人不会列出此人` });
+            if (!expected.has(name))
+                findings.push({
+                    level: 'warning',
+                    message: byForm
+                        ? `${where}：特质「${name}」不在形态「${route.form}」的 traits 里`
+                        : `${where}：特质「${name}」不在 baseForms 的 traits 里，特性词条的持有人不会列出此人`
+                });
             if (trait.replaces && !routeTraits.has(plainTraitName(trait.replaces)))
                 findings.push({ level: 'warning', message: `${where}：「${name}」替代的「${trait.replaces}」不在同一路线的特质里` });
+        }
+        if (byForm) {
+            for (const name of expected) {
+                if (!routeTraits.has(name)) findings.push({ level: 'warning', message: `${where}：形态「${route.form}」的特质「${name}」没有写习得等级` });
+            }
         }
     }
     return findings;

@@ -291,6 +291,41 @@ test('checkBioGrowthRoutes: traits missing from baseForms and dangling replaces 
     assert.ok(findings[0].message.includes('悬壶') && findings[1].message.includes('针砭'));
 });
 
+const formsEntry = (growth: string) => `<CharacterWiki
+  baseForms={[
+    { name: '初期', data: [1, 1, 1, 1, 1], data2: [1, 1], traits: ['青徐'] },
+    { name: '甲形态', data: [1, 1, 1, 1, 1], data2: [1, 1], traits: ['青徐', '明候'] },
+    { name: '乙形态', data: [1, 1, 1, 1, 1], data2: [1, 1], traits: ['青徐', '长驱*'] }
+  ]}
+  growthRoutes={${growth}}
+/>`;
+const formRoute = (route: string, form: string | null, traits: string[]) =>
+    `{ route: '${route}', ${form ? `form: '${form}', ` : ''}arts: [], traits: [${traits.map((t) => `{ name: '${t}', level: 1 }`).join(', ')}] }`;
+
+test('checkBioGrowthRoutes: routes linked to forms are checked against that form only', () => {
+    const ok = formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', '乙形态', ['青徐', '长驱*'])}]`);
+    assert.deepEqual(checkBioGrowthRoutes(ok, ARTS), []);
+    // 明候在甲形态、不在乙形态：按形态校验时两个方向都报
+    const swapped = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', '乙形态', ['青徐', '明候'])}]`), ARTS);
+    assert.deepEqual(
+        swapped.map((f) => [f.level, f.message]),
+        [
+            ['warning', 'growthRoutes［乙路线］：特质「明候」不在形态「乙形态」的 traits 里'],
+            ['warning', 'growthRoutes［乙路线］：形态「乙形态」的特质「长驱」没有写习得等级']
+        ]
+    );
+});
+
+test('checkBioGrowthRoutes: unknown or duplicated forms are errors, a missing form is a warning', () => {
+    const unknown = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '丙形态', ['青徐'])}, ${formRoute('乙路线', '乙形态', ['青徐', '长驱'])}]`), ARTS);
+    assert.deepEqual(unknown, [{ level: 'error', message: 'growthRoutes［甲路线］：form「丙形态」不是 baseForms 里的形态名' }]);
+    const duplicated = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '乙形态', ['青徐', '长驱'])}, ${formRoute('乙路线', '乙形态', ['青徐', '长驱'])}]`), ARTS);
+    assert.deepEqual(duplicated, [{ level: 'error', message: 'growthRoutes［乙路线］：form「乙形态」已对应另一条路线' }]);
+    const missing = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', null, ['青徐', '长驱'])}]`), ARTS);
+    assert.deepEqual(missing.map((f) => f.level), ['warning']);
+    assert.ok(missing[0].message.includes('应写 form'));
+});
+
 test('checkLegacyTraitOwners: hand-written baseOwner / dlcOwner on a trait entry is an error', () => {
     const findings = checkLegacyTraitOwners(`<TraitWiki\n  level={3}\n  dlcOwner={[ '关羽' ]}\n/>`);
     assert.equal(findings.length, 1);
