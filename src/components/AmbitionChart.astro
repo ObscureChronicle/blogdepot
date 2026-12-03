@@ -59,15 +59,21 @@ const href = (slug: string) => `/projects/stage/${slug}/`;
 const bandText = (band: readonly [number, number]) => `${band[0]}–${band[1]}`;
 ---
 
-<h2 id="ambition-trend" class="section-title">野心走势（三线参考）</h2>
+<h2 id="ambition-trend" class="section-title">野心走势（zgzilmm三线参考）</h2>
 <p>
-    定军山之战战后按隐藏数值「野心」判定终极军略：{AMBITION_ROUTES.map((r, i) => <>{i > 0 && '、'}{bandText(r.band)} 习得「{r.name}Ⅲ」</>)}。初始野心为
-    50，下图是三条参考路线逐个决策点的野心值。
+    定军山之战战后按隐藏数值「野心」判定终极军略：{
+        AMBITION_ROUTES.map((r, i) => (
+            <>
+                {i > 0 && '、'}
+                {bandText(r.band)} 习得「{r.name}Ⅲ」
+            </>
+        ))
+    }。初始野心为 50，下图是三条参考路线逐个决策点的野心值。
 </p>
 <figure class="ambition not-prose">
     <div class="ambition__scroll">
         <svg class="ambition__chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby="ambition-title ambition-desc">
-            <title id="ambition-title">野心走势（三线参考）</title>
+            <title id="ambition-title">野心走势（zgzilmm三线参考）</title>
             <desc id="ambition-desc">{summary}</desc>
 
             {/* 判定区间：淡色横带，右端标注 */}
@@ -96,11 +102,11 @@ const bandText = (band: readonly [number, number]) => `${band[0]}–${band[1]}`;
             }
 
             {/* 判定线 */}
-            <line class="ambition__judgment" x1={fmt(judgmentX)} x2={fmt(judgmentX)} y1={PLOT.top - 6} y2={PLOT.bottom} />
+            <line class="ambition__judgment" x1={fmt(judgmentX)} x2={fmt(judgmentX)} y1={PLOT.top - 6} y2={PLOT.bottom}></line>
             <text class="ambition__judgment-label" x={fmt(judgmentX)} y={PLOT.top - 12} text-anchor="middle">判定</text>
 
             {/* 横轴：决策点刻度 + 竖排关卡名 */}
-            <line class="ambition__axis" x1={PLOT.left} x2={PLOT.right} y1={PLOT.bottom} y2={PLOT.bottom} />
+            <line class="ambition__axis" x1={PLOT.left} x2={PLOT.right} y1={PLOT.bottom} y2={PLOT.bottom}></line>
             {AMBITION_POINTS.map((_, i) => <line class="ambition__axis" x1={fmt(xAt(i))} x2={fmt(xAt(i))} y1={PLOT.bottom} y2={PLOT.bottom + 4} />)}
             {
                 groups.map((g) => (
