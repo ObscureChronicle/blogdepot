@@ -22,6 +22,12 @@ vi.mock('../../src/utils/treasure-poems-data', () => ({
                 { text: '日中见沬，折其右肱。', editions: ['dlc'], hant: '', ja: '', en: '' }
             ]
         },
+        {
+            slug: 'shemao',
+            title: '蛇矛（丈八蛇矛）',
+            names: { base: '丈八蛇矛', dlc: '蛇矛' },
+            rows: [{ text: '我车既工，我马既同。', editions: ['base', 'dlc'], hant: '', ja: '', en: '' }]
+        },
         { slug: '00_treasure-type', title: '配饰', rows: [] }
     ]
 }));
@@ -39,7 +45,7 @@ const render = () => container.renderToString(TableTreasurePoems);
 describe('Table_TreasurePoems.astro', () => {
     it('renders the two-level header and one name cell per entry', async () => {
         const html = await render();
-        for (const text of ['名称', '附诗', '原文', '本地化']) expect(html).toContain(text);
+        for (const text of ['名称', '版本', '附诗', '原文', '本地化']) expect(html).toContain(text);
         expect(html).toContain('href="/projects/treasure/yitian/"');
         expect((html.match(/href="\/projects\/treasure\/li\/"/g) || []).length).toBe(1);
     });
@@ -62,14 +68,29 @@ describe('Table_TreasurePoems.astro', () => {
         expect(html).toContain('By the river years ago, who rode with me?');
         expect(html).toContain('日中见沬，折其右肱。');
         expect(html).toContain('—');
-        // 三列各一行的本地化占位：yitian 1 行 + li 2 行
-        expect((html.match(/data-poem-lang="hant"/g) || []).length).toBe(3);
+        // 每首附诗一组本地化：yitian 1 + li 2 + shemao 1（两版合并）
+        expect((html.match(/data-poem-lang="hant"/g) || []).length).toBe(4);
     });
 
     it('labels both editions when the poems differ, and leaves identical editions unlabeled', async () => {
         const html = await render();
-        expect((html.match(/本传/g) || []).length).toBe(1);
-        expect((html.match(/星命诀/g) || []).length).toBe(1);
+        // 离的两行各一个；蛇矛按版本拆行再各一个
+        expect((html.match(/本传/g) || []).length).toBe(2);
+        expect((html.match(/星命诀/g) || []).length).toBe(2);
+        // 版本写在单独一列的着色文字里，不再用框线标签
+        expect(html).not.toContain('edition-frame');
+        expect(html).toContain('text-(--side-blue)');
+    });
+
+    it('splits renamed entries into one row per edition and merges the shared poem', async () => {
+        const html = await render();
+        expect(html).not.toContain('蛇矛（丈八蛇矛）');
+        expect(html).toMatch(/>\s*丈八蛇矛\s*</);
+        expect(html).toMatch(/>\s*蛇矛\s*</);
+        expect((html.match(/href="\/projects\/treasure\/shemao\/"/g) || []).length).toBe(2);
+        // 附诗原文与本地化两格各跨两行
+        expect((html.match(/class="poem-cell"[^>]*rowspan="2"|rowspan="2"[^>]*class="poem-cell"/g) || []).length).toBe(2);
+        expect((html.match(/data-poem-lang="hant"/g) || []).length).toBe(4);
     });
 
     it('skips entries with no poem rows', async () => {

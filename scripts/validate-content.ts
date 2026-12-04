@@ -22,6 +22,7 @@ import {
     checkLegacyTermHeadings,
     checkFontTags,
     checkLegacyTraitOwners,
+    checkTreasureEditionNames,
     checkTreasureVariants,
     contentRoute,
     type Finding
@@ -64,7 +65,7 @@ const perFileIssues: Issue[] = parsed.flatMap(({ collection, file, id, raw, data
         ...(collection === 'projects' && id.startsWith('bio/') ? [...checkLegacyAttributeFigure(raw), ...checkLegacyBioEquipments(raw), ...checkLegacyBioArtsOfWar(raw), ...checkBioGrowthRoutes(raw, artTitles)] : []),
         ...(collection === 'projects' && id.startsWith('trait/') ? checkLegacyTraitOwners(raw) : []),
         ...(collection === 'projects' && isItemEntry(id) ? checkItemRelatedPeople(raw, characterMap) : []),
-        ...(collection === 'projects' && id.startsWith('treasure/') ? [...checkTreasureVariants(raw), ...checkLegacyPoemLocalization(raw)] : []),
+        ...(collection === 'projects' && id.startsWith('treasure/') ? [...checkTreasureVariants(raw), ...checkTreasureEditionNames(raw), ...checkLegacyPoemLocalization(raw)] : []),
         ...checkInternalLinks(raw, contentRoute(collection, id), knownRoutes)
     ];
     return findings.map((f) => ({ ...f, file }));

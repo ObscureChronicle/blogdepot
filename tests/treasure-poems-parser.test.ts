@@ -90,3 +90,22 @@ test('buildTreasurePoemGroups: 原文相同但本地化不同时不合并', () =
         ]
     );
 });
+
+test('parseTreasurePoem: 两版名称不同时读取 baseName / dlcName，缺一项视为没写', () => {
+    const loc = `baseDescription={'甲'}\nbaseLocalization={{ hant: '', ja: '', en: '' }}`;
+    assert.deepEqual(parseTreasurePoem(mdx(`baseName={'丈八蛇矛'}\ndlcName={'蛇矛'}\n${loc}`)).names, { base: '丈八蛇矛', dlc: '蛇矛' });
+    assert.equal(parseTreasurePoem(mdx(`baseName={'丈八蛇矛'}\n${loc}`)).names, undefined);
+    assert.equal(parseTreasurePoem(mdx(loc)).names, undefined);
+});
+
+test('buildTreasurePoemGroups: 分版本名称随分组输出，没写时不带 names', () => {
+    const groups = buildTreasurePoemGroups({
+        'src\content\projects\treasure\shemao.mdx': mdx(
+            `baseName={'丈八蛇矛'}\ndlcName={'蛇矛'}\nbaseDescription={'甲'}\nbaseLocalization={{ hant: '', ja: '', en: '' }}\ndlcDescription={'甲'}\ndlcLocalization={{ hant: '', ja: '', en: '' }}`
+        ),
+        'src\content\projects\treasure\yitian.mdx': mdx(`baseDescription={'乙'}\nbaseLocalization={{ hant: '', ja: '', en: '' }}`)
+    });
+    assert.deepEqual(groups[0].names, { base: '丈八蛇矛', dlc: '蛇矛' });
+    assert.deepEqual(groups[0].rows.map((r) => r.editions), [['base', 'dlc']]);
+    assert.equal('names' in groups[1], false);
+});

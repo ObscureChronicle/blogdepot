@@ -20,6 +20,7 @@ import {
     checkItemRelatedPeople,
     checkLegacyBioEquipments,
     checkLegacyTraitOwners,
+    checkTreasureEditionNames,
     checkTreasureVariants,
     contentRoute
 } from '../scripts/content-checks.ts';
@@ -398,4 +399,28 @@ test('checkFontTags: any <font> is an error, the replacement classes are fine', 
     assert.equal(findings[0].level, 'error');
     assert.match(findings[0].message, /2 处 <font>/);
     assert.deepEqual(checkFontTags('<span class="zhupi">小心</span><span class="jiazhu">注</span>'), []);
+});
+
+test('checkTreasureEditionNames: 两项都写且不同不报，只写一项报错，相同提示', () => {
+    assert.deepEqual(checkTreasureEditionNames(`<EquipmentWiki
+  baseName={'丈八蛇矛'}
+  dlcName={'蛇矛'}
+/>`), []);
+    assert.deepEqual(checkTreasureEditionNames(`<EquipmentWiki
+  baseDescription={'诗'}
+/>`), []);
+    const missing = checkTreasureEditionNames(`<EquipmentWiki
+  baseName={'丈八蛇矛'}
+/>`);
+    assert.ok(missing.length === 1 && missing[0].level === 'error');
+    const empty = checkTreasureEditionNames(`<EquipmentWiki
+  baseName={'丈八蛇矛'}
+  dlcName={''}
+/>`);
+    assert.ok(empty.length === 1 && empty[0].level === 'error');
+    const same = checkTreasureEditionNames(`<EquipmentWiki
+  baseName={'蛇矛'}
+  dlcName={'蛇矛'}
+/>`);
+    assert.ok(same.length === 1 && same[0].level === 'warning');
 });

@@ -41,6 +41,9 @@ type EquipmentWikiProps = {
     /** 单首附诗的本地化文本；只在配饰附诗总览表里使用，本组件不渲染 */
     baseLocalization?: PoemLocalization;
     dlcLocalization?: PoemLocalization;
+    /** 本传与星命诀里名称不同时，各版本的名称（两项都写）；只在配饰附诗总览表里按版本拆行使用，本组件不渲染 */
+    baseName?: string;
+    dlcName?: string;
     noteHtml?: string;
 };
 

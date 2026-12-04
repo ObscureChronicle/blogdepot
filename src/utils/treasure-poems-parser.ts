@@ -6,6 +6,7 @@
  *   baseDescription={'…'} + baseLocalization={{ hant: '…', ja: '…', en: '…' }}
  *   baseVariants={[{ description: ['…'], localization: { hant: '…', … }, … }]}
  * 多首附诗时每首各自带一组本地化，表格里每首单独成行。
+ * 本传与星命诀里名称不同的配饰写 baseName={'…'} + dlcName={'…'}，表格按版本分别显示名称。
  */
 
 import { extractTitle } from './wiki-link-parser.ts';
@@ -27,8 +28,13 @@ export type ParsedPoem = {
     localization: TreasurePoemLocalization;
 };
 
+/** 本传与星命诀里的名称不同时，各版本的名称 */
+export type EditionNames = Record<Edition, string>;
+
 export type ParsedTreasurePoem = {
     title: string;
+    /** 两版名称不同时写的 baseName / dlcName；两项缺一或为空时视为没写 */
+    names?: EditionNames;
     /** 本传附诗，按出现顺序 */
     base: ParsedPoem[];
     /** 星命诀附诗，按出现顺序 */
@@ -46,6 +52,7 @@ export type TreasurePoemRow = TreasurePoemLocalization & {
 export type TreasurePoemGroup = {
     slug: string;
     title: string;
+    names?: EditionNames;
     rows: TreasurePoemRow[];
 };
 
@@ -194,7 +201,11 @@ export function parseTreasurePoem(raw: string): ParsedTreasurePoem {
         return normalizePoems(poems);
     };
 
-    return { title: extractTitle(raw) ?? '', base: parseEdition('base'), dlc: parseEdition('dlc'), hasLocalization };
+    const baseName = readStringProp(raw, 'baseName').trim();
+    const dlcName = readStringProp(raw, 'dlcName').trim();
+    const names = baseName && dlcName ? { base: baseName, dlc: dlcName } : undefined;
+
+    return { title: extractTitle(raw) ?? '', ...(names && { names }), base: parseEdition('base'), dlc: parseEdition('dlc'), hasLocalization };
 }
 
 function slugOf(file: string): string {
@@ -228,7 +239,8 @@ export function buildTreasurePoemGroups(files: Record<string, string>): Treasure
             parsed.base.forEach((poem) => add(poem, 'base'));
             parsed.dlc.forEach((poem) => add(poem, 'dlc'));
 
-            return rows.length > 0 ? { slug: slugOf(file), title: parsed.title, rows } : null;
+            if (rows.length === 0) return null;
+            return { slug: slugOf(file), title: parsed.title, ...(parsed.names && { names: parsed.names }), rows };
         })
         .filter((group): group is TreasurePoemGroup => group !== null)
         .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));

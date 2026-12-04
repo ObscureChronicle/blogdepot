@@ -1,9 +1,10 @@
 ---
-// 配饰附诗总览表：名称 / 附诗（原文、本地化）。
+// 配饰附诗总览表：名称 / 版本 / 附诗（原文、本地化）。
 // 构建时扫描写了本地化的词条；每首附诗单独成行，本地化跟行不跟词条。
+// 两版名称不同的词条（写了 baseName / dlcName）按版本拆行、各写各的名称，两版共用的附诗合并单元格。
 // 本地化按 hant / ja / en 三份文本渲染，用 radio + CSS 切换，不引入水合脚本，
 // 缺省文本显示「—」。
-import EditionBadge from './EditionBadge.astro';
+import { EDITIONS } from '../data/editions';
 import { getTreasurePoemGroups, type TreasurePoemGroup } from '../utils/treasure-poems-data';
 
 const groups = getTreasurePoemGroups().filter((group) => group.rows.length > 0);
@@ -18,7 +19,51 @@ const showEditions = (group: TreasurePoemGroup) => {
     return !(base.length === dlc.length && group.rows.every((row) => row.editions.length === 2));
 };
 
+// 版本列与总个人特性表的「来源」列同一写法：着色的版本名，不用框线标签
+const editionTextClass = { base: 'text-(--side-blue)', dlc: 'text-(--side-yellow)' } as const;
+
 const localized = (text?: string) => (text && text.trim() ? text.trim() : '—');
+
+type Edition = keyof typeof editionTextClass;
+type PoemRow = TreasurePoemGroup['rows'][number];
+
+/** 表格的一行：名称格与附诗格可能跨多行，跨行时只在首行输出（span > 0） */
+type Line = {
+    name: string;
+    nameSpan: number;
+    editions: Edition[];
+    row: PoemRow;
+    poemSpan: number;
+};
+
+const linesOf = (group: TreasurePoemGroup): Line[] => {
+    const names = group.names;
+    const lines: Line[] = names
+        ? group.rows.flatMap((row) =>
+              row.editions.map((edition, i) => ({
+                  name: names[edition],
+                  nameSpan: 0,
+                  editions: [edition],
+                  row,
+                  poemSpan: i === 0 ? row.editions.length : 0
+              }))
+          )
+        : group.rows.map((row) => ({
+              name: group.title || group.slug,
+              nameSpan: 0,
+              editions: showEditions(group) ? row.editions : [],
+              row,
+              poemSpan: 1
+          }));
+    // 相邻的同名行合并名称格
+    lines.forEach((line, i) => {
+        if (i > 0 && lines[i - 1].name === line.name) return;
+        let span = 1;
+        while (lines[i + span]?.name === line.name) span++;
+        line.nameSpan = span;
+    });
+    return lines;
+};
 ---
 
 <div class="treasure-poems not-prose my-4">
@@ -39,10 +84,11 @@ const localized = (text?: string) => (text && text.trim() ? text.trim() : '—')
     </fieldset>
 
     <div class="overflow-x-auto">
-        <table class="wiki-table wiki-table--hover min-w-[32rem]">
+        <table class="wiki-table wiki-table--merged min-w-[32rem] text-base">
             <thead>
                 <tr>
                     <th scope="col" rowspan="2" class="whitespace-nowrap">名称</th>
+                    <th scope="col" rowspan="2" class="whitespace-nowrap">版本</th>
                     <th scope="colgroup" colspan="2">附诗</th>
                 </tr>
                 <tr>
@@ -53,36 +99,38 @@ const localized = (text?: string) => (text && text.trim() ? text.trim() : '—')
             <tbody>
                 {
                     groups.map((group) =>
-                        group.rows.map((row, index) => (
-                            <tr>
-                                {index === 0 && (
-                                    <th scope="row" rowspan={group.rows.length} class="whitespace-nowrap align-top">
+                        linesOf(group).map((line) => (
+                            <tr class={line.nameSpan > 0 ? 'cls-start' : undefined}>
+                                {line.nameSpan > 0 && (
+                                    <th scope="rowgroup" rowspan={line.nameSpan} class="cls-cell">
                                         <a href={`/projects/treasure/${group.slug}/`} class="hover:underline">
-                                            {group.title || group.slug}
+                                            {line.name}
                                         </a>
                                     </th>
                                 )}
-                                <td>
-                                    {showEditions(group) && (
-                                        <div class="mb-1 flex flex-wrap gap-1">
-                                            {row.editions.map((edition) => (
-                                                <EditionBadge edition={edition} />
-                                            ))}
-                                        </div>
-                                    )}
-                                    <p class="whitespace-pre-line">{row.text}</p>
+                                <td class="whitespace-nowrap font-semibold">
+                                    {line.editions.map((edition) => (
+                                        <span class={`block ${editionTextClass[edition]}`}>{EDITIONS[edition].shortName}</span>
+                                    ))}
                                 </td>
-                                <td>
-                                    <span data-poem-lang="hant" class="whitespace-pre-line">
-                                        {localized(row.hant)}
-                                    </span>
-                                    <span data-poem-lang="ja" class="whitespace-pre-line">
-                                        {localized(row.ja)}
-                                    </span>
-                                    <span data-poem-lang="en" class="whitespace-pre-line">
-                                        {localized(row.en)}
-                                    </span>
-                                </td>
+                                {line.poemSpan > 0 && (
+                                    <td rowspan={line.poemSpan > 1 ? line.poemSpan : undefined} class="poem-cell">
+                                        <p class="whitespace-pre-line">{line.row.text}</p>
+                                    </td>
+                                )}
+                                {line.poemSpan > 0 && (
+                                    <td rowspan={line.poemSpan > 1 ? line.poemSpan : undefined} class="poem-cell">
+                                        <span data-poem-lang="hant" class="whitespace-pre-line">
+                                            {localized(line.row.hant)}
+                                        </span>
+                                        <span data-poem-lang="ja" class="whitespace-pre-line">
+                                            {localized(line.row.ja)}
+                                        </span>
+                                        <span data-poem-lang="en" class="whitespace-pre-line">
+                                            {localized(line.row.en)}
+                                        </span>
+                                    </td>
+                                )}
                             </tr>
                         ))
                     )
@@ -101,5 +149,17 @@ const localized = (text?: string) => (text && text.trim() ? text.trim() : '—')
     .treasure-poems:has(input[value='ja']:checked) [data-poem-lang='ja'],
     .treasure-poems:has(input[value='en']:checked) [data-poem-lang='en'] {
         display: inline;
+    }
+
+    .treasure-poems .poem-cell[rowspan] {
+        vertical-align: middle;
+    }
+
+    /* 两版共用的附诗格跨两行（按版本拆行的词条）：指向第二行时附诗格一起高亮，指向附诗格时第二行一起高亮 */
+    @media (hover: hover) {
+        .treasure-poems tr:has(+ tr:is(:hover, :focus-within)) > .poem-cell[rowspan],
+        .treasure-poems tr:has(> .poem-cell[rowspan]:hover) + tr > * {
+            background-color: var(--bg-muted);
+        }
     }
 </style>

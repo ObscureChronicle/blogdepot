@@ -268,6 +268,20 @@ export function checkTreasureVariants(raw: string): Finding[] {
 }
 
 /**
+ * 两版名称不同的配饰写 baseName / dlcName，附诗总览表按版本拆行显示名称。
+ * 只写一项不会生效，按错误拦截；两项相同时没有必要写，提示删除。
+ */
+export function checkTreasureEditionNames(raw: string): Finding[] {
+    const written = (edition: 'base' | 'dlc') => new RegExp(`^\\s*${edition}Name\\s*=`, 'm').test(raw);
+    const read = (edition: 'base' | 'dlc') => new RegExp(`^\\s*${edition}Name\\s*=\\s*\\{\\s*(['"\`])(.*?)\\1\\s*\\}`, 'm').exec(raw)?.[2].trim() ?? '';
+    if (!written('base') && !written('dlc')) return [];
+    const [base, dlc] = [read('base'), read('dlc')];
+    if (!base || !dlc) return [{ level: 'error', message: 'baseName / dlcName 要两项都写、且为非空字符串，附诗总览表才会按版本拆行' }];
+    if (base === dlc) return [{ level: 'warning', message: `baseName 与 dlcName 都是「${base}」，两版名称相同时不用写` }];
+    return [];
+}
+
+/**
  * 附诗本地化已下沉到每首附诗：单首写 baseLocalization / dlcLocalization，
  * 多首写在各形态的 localization 里。顶层的 poemLocalization 不再使用。
  */
