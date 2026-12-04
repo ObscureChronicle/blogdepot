@@ -1,0 +1,87 @@
+---
+// 人物姓氏一览：构建时从人物词条的 nameTableData 识别姓氏（surname-parser.ts），按拼音首字母分组。
+import { getSurnameData } from '../utils/surname-data';
+
+const { groups, noSurname } = getSurnameData();
+const surnames = groups.flatMap((group) => group.surnames);
+const compoundCount = surnames.filter((entry) => [...entry.surname].length > 1).length;
+const peopleCount = surnames.reduce((sum, entry) => sum + entry.people.length, 0) + noSurname.length;
+const anchor = (initial: string) => `surname-${initial.toLowerCase()}`;
+---
+
+<div class="not-prose">
+    <p class="mb-2 text-sm text-ink-muted">
+        共 {surnames.length} 姓（复姓 {compoundCount}）、{peopleCount} 人{noSurname.length > 0 && `，其中无姓氏 ${noSurname.length} 人`}。
+    </p>
+    <nav aria-label="按拼音首字母跳转" class="mb-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+        {groups.map((group) => <a href={`#${anchor(group.initial)}`}>{group.initial}</a>)}
+        {noSurname.length > 0 && <a href="#surname-none">无姓氏</a>}
+    </nav>
+</div>
+
+<div class="overflow-x-auto">
+    <table class="wiki-table wiki-table--hover not-prose">
+        <thead>
+            <tr>
+                <th scope="col">姓</th>
+                <th scope="col">人数</th>
+                <th scope="col">人物</th>
+            </tr>
+        </thead>
+        {
+            groups.map((group) => (
+                <tbody>
+                    <tr>
+                        <th scope="rowgroup" colspan="3" id={anchor(group.initial)} class="scroll-mt-20">
+                            {group.initial}
+                        </th>
+                    </tr>
+                    {group.surnames.map((entry) => (
+                        <tr>
+                            <th scope="row" class="whitespace-nowrap">
+                                <span class="text-main text-base font-medium">{entry.surname}</span>
+                                <span class="ml-1 font-serif text-sm">{entry.reading}</span>
+                            </th>
+                            <td class="whitespace-nowrap">{entry.people.length}</td>
+                            <td>
+                                {entry.people.map((person, index) => (
+                                    <>
+                                        {index > 0 && '、'}
+                                        <a href={person.href} class="wiki-name-link">
+                                            {person.name}
+                                        </a>
+                                    </>
+                                ))}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            ))
+        }
+        {
+            noSurname.length > 0 && (
+                <tbody>
+                    <tr>
+                        <th scope="rowgroup" colspan="3" id="surname-none" class="scroll-mt-20">
+                            无姓氏
+                        </th>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="whitespace-nowrap">—</th>
+                        <td class="whitespace-nowrap">{noSurname.length}</td>
+                        <td>
+                            {noSurname.map((person, index) => (
+                                <>
+                                    {index > 0 && '、'}
+                                    <a href={person.href} class="wiki-name-link">
+                                        {person.name}
+                                    </a>
+                                </>
+                            ))}
+                        </td>
+                    </tr>
+                </tbody>
+            )
+        }
+    </table>
+</div>
