@@ -341,6 +341,7 @@ html.font-system {
  * 表格上要同时加 not-prose，避开 Typography 插件给 table 加的外边距和深色表头线。
  *   .wiki-table            基础：只用横线分层，颜色全部取自主题变量，深浅色自动适配
  *   .wiki-table--hover     悬停 / 键盘聚焦时整行加深（组标题行除外）；脚本给行加 .is-hl 也会加深（兵种树联动）
+ *                          行标题用 rowspan 合并时配 .merge-start / .merge-cont / .merge-cell 联动高亮（见下方说明）
  *   .wiki-table--list      没有表头的单列名单，补一条顶线
  *   .wiki-table--matrix    多列表格，单元格不换行，需放在 overflow-x-auto 容器里
  *   .wiki-table--merged    带 rowspan 合并列的表格，悬停时联动高亮所属的合并格（见下方说明）
@@ -413,6 +414,22 @@ html.font-system {
 
     @media (hover: hover) {
         .wiki-table--hover tbody tr:not(:has(> th[colspan])):is(:hover, :focus-within, .is-hl)>* {
+            background-color: var(--bg-muted);
+        }
+    }
+
+    /*
+     * --hover 表格里个别行标题用 rowspan 合并（如人物别称表的「其它」）：合并组的第一行加 .merge-start（含 .merge-cell），
+     * 其余行加 .merge-cont。指向组内任一行时高亮合并格；指向合并格时高亮整组。字号、字重不变，与 --merged 的大表不同。
+     */
+    .wiki-table--hover .merge-cell {
+        vertical-align: middle;
+    }
+
+    @media (hover: hover) {
+
+        .wiki-table--hover tr.merge-start:has(~ tr:is(:hover, :focus-within)):not(:has(~ tr:not(.merge-cont):is(:hover, :focus-within), ~ tr:not(.merge-cont) ~ tr:is(:hover, :focus-within)))>.merge-cell,
+        .wiki-table--hover tr.merge-start:has(> .merge-cell:hover)~tr.merge-cont:not(tr.merge-start:has(> .merge-cell:hover) ~ tr:not(.merge-cont) ~ tr)>* {
             background-color: var(--bg-muted);
         }
     }

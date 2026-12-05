@@ -276,7 +276,7 @@
 
 ### 6.6 表格
 
-统一用 `.wiki-table`（并加 `not-prose`），修饰类：`--hover`（行悬停）、`--list`（无表头名单）、`--matrix`（不换行宽表）、`--merged`（合并格联动高亮）。悬停只改底色为 `bg-muted`，过渡 150ms。
+统一用 `.wiki-table`（并加 `not-prose`），修饰类：`--hover`（行悬停）、`--list`（无表头名单）、`--matrix`（不换行宽表）、`--merged`（合并格联动高亮）。悬停只改底色为 `bg-muted`，过渡 150ms。`--hover` 小表里个别行标题需要 rowspan 合并时（如人物别称表的「其它」），不换成 `--merged`（它会缩小字号、加粗合并格），而是给合并组的行加 `.merge-start` / `.merge-cont`、合并格加 `.merge-cell`，同样联动高亮。
 
 **长表格**（几十行、手机上要横滑的数据表，如地形总览、总人物属性表）再加两样：
 

@@ -6,6 +6,7 @@ import { isPinyinIndexTag, resolveTag } from '../src/utils/data-utils.ts';
 import { artNames, extractGrowthRoutes, plainTraitName } from '../src/utils/art-of-war-growth.ts';
 import { extractBaseForms } from '../src/utils/bio-forms-parser.ts';
 import { extractItemPeople } from '../src/utils/item-relations-parser.ts';
+import { OTHER_NAME_KEYS } from '../src/utils/character-names.ts';
 
 export type Finding = { level: 'error' | 'warning'; message: string };
 
@@ -232,6 +233,93 @@ export function checkLegacyBioEquipments(raw: string): Finding[] {
     return /^\s*equipments\s*=/m.test(raw)
         ? [{ level: 'error', message: '人物词条不再写 equipments，关联装备由物品词条的 baseOwner / dlcOwner 和 relatedPeople 自动生成' }]
         : [];
+}
+
+/** 从 start 处的开括号（{ 或 [）起找到配对的闭括号，跳过字符串；返回闭括号下标，找不到为 -1 */
+function matchBracket(text: string, start: number): number {
+    let depth = 0;
+    for (let i = start; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === "'" || ch === '"' || ch === '`') {
+            const end = text.indexOf(ch, i + 1);
+            if (end === -1) return -1;
+            i = end;
+        } else if (ch === '{' || ch === '[') depth++;
+        else if (ch === '}' || ch === ']') {
+            depth--;
+            if (depth === 0) return i;
+        }
+    }
+    return -1;
+}
+
+/** 对象字面量文本（含外层花括号）里第一层的键名 */
+function topLevelKeys(objectText: string): string[] {
+    const keys: string[] = [];
+    let depth = 0;
+    for (let i = 0; i < objectText.length; i++) {
+        const ch = objectText[i];
+        if (ch === "'" || ch === '"' || ch === '`') {
+            const end = objectText.indexOf(ch, i + 1);
+            if (end === -1) break;
+            i = end;
+        } else if (ch === '{' || ch === '[') depth++;
+        else if (ch === '}' || ch === ']') depth--;
+        else if (depth === 1 && /[A-Za-z_$]/.test(ch) && /[{,]\s*$/.test(objectText.slice(0, i))) {
+            const key = /^[A-Za-z_$][\w$]*(?=\s*:)/.exec(objectText.slice(i));
+            if (key) {
+                keys.push(key[0]);
+                i += key[0].length - 1;
+            }
+        }
+    }
+    return keys;
+}
+
+/**
+ * 人物「剧中别称」表的 nameTableData.other 写成单个对象或对象数组，每项只认四种语言和 label；
+ * 拼错的字段名不会显示，按错误拦截。
+ */
+export function checkBioOtherNames(raw: string): Finding[] {
+    const tableStart = raw.indexOf('nameTableData={{');
+    if (tableStart === -1) return [];
+    const inner = tableStart + 'nameTableData={'.length;
+    const innerEnd = matchBracket(raw, inner);
+    if (innerEnd === -1) return [];
+    const table = raw.slice(inner, innerEnd + 1);
+    const otherKey = topLevelKeys(table).includes('other') ? /[{,]\s*other\s*:\s*/.exec(table) : null;
+    if (!otherKey) return [];
+    const valueStart = otherKey.index + otherKey[0].length;
+    const opener = table[valueStart];
+    if (opener !== '{' && opener !== '[') return [{ level: 'error', message: 'nameTableData.other 要写成对象或对象数组' }];
+    const valueEnd = matchBracket(table, valueStart);
+    if (valueEnd === -1) return [];
+    const value = table.slice(valueStart, valueEnd + 1);
+
+    // 数组时逐个取第一层的对象
+    const items: string[] = [];
+    if (opener === '{') items.push(value);
+    else {
+        for (let i = 1; i < value.length - 1; i++) {
+            const ch = value[i];
+            if (ch === "'" || ch === '"' || ch === '`') i = value.indexOf(ch, i + 1);
+            else if (ch === '{') {
+                const end = matchBracket(value, i);
+                if (end === -1) break;
+                items.push(value.slice(i, end + 1));
+                i = end;
+            }
+        }
+    }
+
+    return items.flatMap((item, index) =>
+        topLevelKeys(item)
+            .filter((key) => !OTHER_NAME_KEYS.includes(key))
+            .map((key): Finding => ({
+                level: 'error',
+                message: `nameTableData.other${opener === '[' ? `[${index}]` : ''} 的字段「${key}」无法识别，只能写 ${OTHER_NAME_KEYS.join(' / ')}`
+            }))
+    );
 }
 
 /**
