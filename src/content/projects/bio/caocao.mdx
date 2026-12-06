@@ -34,12 +34,10 @@ import CharacterWiki from '../../../components/BiographyLayout.astro';
       japanese: 'もう　とく',
       english: "Meng Te"
     },
-    other: {
-    simplified: '阿瞒',
-    traditional: '阿瞞',
-    japanese: '阿瞒',
-    english: 'Ah Man'
-    }
+    other: [
+      { label: '小字', simplified: '阿瞒', traditional: '阿瞞', japanese: '阿瞒', english: 'Ah Man' },
+      { label: '尊称', simplified: '魏王', traditional: '魏王', japanese: '魏王', english: 'King of Wei' }
+    ]
   }}
   baseForms={[
     { name: '奋武将军', data: [90, 85, 84, 95, 93], data2: [8, 9], traits: ['中原', '明候'], figure: [4, 0, 0, 2, -2] },
