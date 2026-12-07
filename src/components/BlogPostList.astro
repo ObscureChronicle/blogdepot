@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { splitBlogPostsByYearRuns } from '../utils/blog-filter-utils';
+import PostPreview from './PostPreview.astro';
+
+type Props = {
+    posts: CollectionEntry<'blog'>[];
+    latestSlug: string;
+    /** 是否按「连续年份段」插入年份小标题；日志总览与分类页为 true，年份页为 false */
+    groupByYear?: boolean;
+};
+
+const { posts, latestSlug, groupByYear = false } = Astro.props;
+---
+
+{
+    groupByYear ? (
+        splitBlogPostsByYearRuns(posts).map((run) => (
+            <section aria-label={`${run.year}年`}>
+                <h2 class="year-heading mb-6 font-serif text-sm tracking-widest opacity-70 sm:mb-8">{run.year}</h2>
+                {run.posts.map((post) => (
+                    <div>
+                        {post.id === latestSlug && <span class="seal-mark mb-1" title="最新一篇">新</span>}
+                        <PostPreview post={post} headingLevel="h3" class="mb-10 sm:mb-12" />
+                    </div>
+                ))}
+            </section>
+        ))
+    ) : (
+        posts.map((post) => (
+            <div>
+                {post.id === latestSlug && <span class="seal-mark mb-1" title="最新一篇">新</span>}
+                <PostPreview post={post} class="mb-10 sm:mb-12" />
+            </div>
+        ))
+    )
+}
+
+<style>
+    /* 年份小标题：左侧短横线 + 年份，提示列表在这里跨了年 */
+    .year-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .year-heading::before {
+        content: '';
+        width: 1.5rem;
+        border-top: 1px solid currentColor;
+    }
+</style>
