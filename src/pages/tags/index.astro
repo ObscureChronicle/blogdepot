@@ -23,6 +23,7 @@ const nonWikiTags = realTags.filter((tag) => !isPinyinIndexTag(tag.id));
     <div>
         <AlgoliaSearch class="mb-12" />
         <h2
+            id="category-index"
             class="text-xl leading-tight font-serif font-bold group-hover:underline group-hover:decoration-dashed group-hover:underline-offset-4 group-hover:decoration-1 sm:text-2xl mb-6"
         >
             分类检索
@@ -49,6 +50,7 @@ const nonWikiTags = realTags.filter((tag) => !isPinyinIndexTag(tag.id));
             }
         </div>
         <h2
+            id="pinyin-index"
             class="text-xl leading-tight font-serif font-bold group-hover:underline group-hover:decoration-dashed group-hover:underline-offset-4 group-hover:decoration-1 sm:text-2xl mb-6"
         >
             音序检索

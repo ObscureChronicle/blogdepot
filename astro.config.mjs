@@ -14,10 +14,13 @@ export default defineConfig({
     // 本地 dev 设为 always 后遇到不带斜杠的地址会显示提醒页，便于发现漏改的链接
     trailingSlash: 'always',
     // 日志分类页从 /tags/ 移出后，保留旧入口跳转；参考文献仍是 projects 中的百科词条。
+    // 两个旧的百科检索页已合并进 /tags/，旧地址落到对应分区。
     redirects: {
         '/tags/diary': '/blog/category/diary/',
         '/tags/changelog': '/blog/category/changelog/',
-        '/tags/wen-yan': '/blog/category/wen-yan/'
+        '/tags/wen-yan': '/blog/category/wen-yan/',
+        '/tags/wiki-index-by-catogory': '/tags/#category-index',
+        '/tags/wiki-index-by-reading': '/tags/#pinyin-index'
     },
     vite: {
         plugins: [tailwindcss()]
@@ -33,8 +36,8 @@ export default defineConfig({
     integrations: [
         mdx(),
         // 标签列表页（src/pages/tags/[id]/ 生成的 /tags/<id>/ 及分页）设了 noindex，不放进 sitemap，
-        // 避免「noindex 却在 sitemap 里」的矛盾信号。/tags/ 百科首页和 wiki-index-by-* 两个检索页是独立页面，保留。
-        sitemap({ filter: (page) => !/^\/tags\/(?!wiki-index-by-)[^/]+\//.test(new URL(page).pathname) }),
+        // 避免「noindex 却在 sitemap 里」的矛盾信号。/tags/ 百科首页保留。
+        sitemap({ filter: (page) => !/^\/tags\/[^/]+\//.test(new URL(page).pathname) }),
         react()
     ]
 });
