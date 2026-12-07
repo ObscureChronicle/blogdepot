@@ -71,17 +71,6 @@ const CAMPAIGN_LINKS = {
     },
 };
 
-// 阵营 → 颜色：本传 / 星命诀的配色规则在 src/data/sides.ts，与关卡正文的阵营着色共用
-
-const FACTION_LINKS = {
-    '敌军': '',
-    '盟军': ''
-};
-
-const NOTE_LINKS = {
-    '主将': '',
-};
-
 // variant: 'base'（本传，默认）| 'dlc'（星命诀），决定关卡链接与阵营色
 export default function StageStringTable({ data, variant = 'base' }) {
     // 处理不同维度的输入数据
@@ -108,23 +97,14 @@ export default function StageStringTable({ data, variant = 'base' }) {
     // 固定标题行
     const headers = ['关卡', '阵营', '兵种', '说明'];
 
-    // 获取单元格链接（根据列类型）
+    // 获取单元格链接（根据列类型）：关卡列与兵种列可链接，阵营列与说明列保持纯文本
     const getCellLink = (value, colIndex) => {
-        switch (colIndex) {
-            case 0: // 关卡列
-                return CAMPAIGN_LINKS[variant][value] || null;
-            case 1: // 阵营列
-                return FACTION_LINKS[value] || null;
-            case 2: // 兵种列
-                return getWikiLink('class', value);
-            case 3: // 说明列
-                return NOTE_LINKS[value] || null;
-            default:
-                return null;
-        }
+        if (colIndex === 0) return CAMPAIGN_LINKS[variant][value] || null;
+        if (colIndex === 2) return getWikiLink('class', value);
+        return null;
     };
 
-    // 获取单元格颜色（根据列类型）
+    // 获取单元格颜色（根据列类型）：本传 / 星命诀的配色规则在 src/data/sides.ts，与关卡正文的阵营着色共用
     const getCellColor = (value, colIndex) => {
         if (colIndex === 1) {
             const side = value === '助战军' ? '我军' : value;

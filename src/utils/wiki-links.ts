@@ -20,7 +20,6 @@ const rawFiles = import.meta.glob('../content/projects/{bio,treasure,equipment,w
 const { maps, warnings } = buildWikiLinkMaps(rawFiles);
 
 export const CHARACTER_MAP = maps.character;
-export const ITEM_MAP = maps.item;
 export const CLASS_MAP = maps.class;
 export const STATUS_MAP = maps.status;
 export const ART_MAP = maps.art;
