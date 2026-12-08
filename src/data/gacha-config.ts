@@ -1,4 +1,4 @@
-import type { Rarity } from '../utils/gacha-types.ts';
+import type { PackKey, Rarity } from '../utils/gacha-types.ts';
 
 /**
  * 抽卡配置。全部是静态数据，客户端与构建期共用。
@@ -20,7 +20,7 @@ export const BASE_RARITY_THRESHOLDS = { ur: 360, ssr: 330 } as const;
  */
 export const CARD_RARITY_OVERRIDES: Record<string, Rarity> = {};
 
-/** 基础概率，合计 100 */
+/** 基础包（全卡池包裹）的概率，合计 100 */
 export const DRAW_ODDS: Record<Rarity, number> = {
     N: 70,
     R: 15,
@@ -29,12 +29,58 @@ export const DRAW_ODDS: Record<Rarity, number> = {
     UR: 1
 };
 
-/** 十连第 10 张的保底池：只从 SR 及以上抽取，按原概率比例归一化 */
-export const TEN_PULL_FLOOR_ODDS: Record<'SR' | 'SSR' | 'UR', number> = {
-    SR: 10,
-    SSR: 4,
-    UR: 1
+export interface PackType {
+    key: PackKey;
+    label: string;
+    /** 一包开出几张 */
+    size: number;
+    /** 各稀有度权重；未列出的档位不会出现 */
+    odds: Partial<Record<Rarity, number>>;
+    /** 最低可得稀有度，用于展示 */
+    floor: Rarity;
+    /** 十连包：第 10 张若前 9 张没有 SR+ 则补 SR+ */
+    tenFloor?: boolean;
+    note?: string;
+}
+
+export const PACK_TYPES: Record<PackKey, PackType> = {
+    'base:1': { key: 'base:1', label: '基础包', size: 1, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
+    'base:3': { key: 'base:3', label: '基础三连包', size: 3, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
+    'base:10': { key: 'base:10', label: '基础十连包', size: 10, odds: DRAW_ODDS, floor: 'N', tenFloor: true, note: '第 10 张 SR+' },
+    'rare:3': { key: 'rare:3', label: '稀有包', size: 3, odds: { R: 50, SR: 35, SSR: 12, UR: 3 }, floor: 'R', note: 'R 以上' },
+    'elite:3': { key: 'elite:3', label: '超稀有包', size: 3, odds: { SR: 70, SSR: 25, UR: 5 }, floor: 'SR', note: 'SR 以上' },
+    'gold:1': { key: 'gold:1', label: '黄金包', size: 1, odds: { SSR: 90, UR: 10 }, floor: 'SSR', note: 'SSR 以上' }
 };
+
+/** 包裹展示顺序 */
+export const PACK_ORDER: PackKey[] = ['base:1', 'base:3', 'base:10', 'rare:3', 'elite:3', 'gold:1'];
+
+/** 货架：每 30 分钟刷新 3 个包裹，按权重抽取 */
+export const SHELF_PACKS: PackKey[] = ['base:3', 'rare:3', 'elite:3', 'gold:1'];
+export const SHELF_WEIGHTS: Record<PackKey, number> = {
+    'base:1': 0,
+    'base:3': 30,
+    'base:10': 0,
+    'rare:3': 12,
+    'elite:3': 6,
+    'gold:1': 2
+};
+export const SHELF_OFFERS = 3;
+export const SHELF_INTERVAL = 30 * 60 * 1000;
+
+/** 基础补给：每 5 分钟 1 个基础包，最多存 6 个 */
+export const BASE_GIFT_PACK: PackKey = 'base:1';
+export const BASE_GIFT_INTERVAL = 5 * 60 * 1000;
+export const BASE_GIFT_CAP = 6;
+
+/** 每日可领一个基础十连包 */
+export const DAILY_PACK: PackKey = 'base:10';
+
+/** 玉璧购买随机十连包的价格 */
+export const SHOP_TEN_PULL_PRICE = 100;
+
+/** 保底：SR 10 抽、SSR 50 抽、UR 首张 50 抽、之后 80 抽 */
+export const PITY = { sr: 10, ssr: 50, urFirst: 50, ur: 80 } as const;
 
 export const TEN_PULL_SIZE = 10;
 
@@ -49,11 +95,11 @@ export const DUPLICATE_JADE: Record<Rarity, number> = {
 
 /** 玉璧兑换指定卡的价格 */
 export const EXCHANGE_PRICE: Record<Rarity, number> = {
-    N: 3,
-    R: 8,
-    SR: 30,
-    SSR: 150,
-    UR: 600
+    N: 10,
+    R: 25,
+    SR: 80,
+    SSR: 250,
+    UR: 800
 };
 
 export const RARITY_LABELS: Record<Rarity, string> = {
@@ -70,6 +116,6 @@ export const SECONDARY_STAT_LABELS = ['胆识', '冷静'] as const;
 export const CHARACTER_LINK_LABEL = '查看人物列传';
 export const CLASS_LINK_LABEL = '查看兵种词条';
 
-/** 存档 key 与版本；以后改结构时在这里加迁移 */
+/** 存档 key 与版本；Phase 1 未上线，旧版本存档直接回退为空存档 */
 export const GACHA_SAVE_KEY = 'hohan-gacha-save';
-export const GACHA_SAVE_VERSION = 1;
+export const GACHA_SAVE_VERSION = 2;

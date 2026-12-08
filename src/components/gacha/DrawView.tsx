@@ -1,6 +1,6 @@
-import { DRAW_ODDS, TEN_PULL_SIZE } from '../../data/gacha-config';
-import { collectionProgress } from '../../utils/gacha-logic';
-import type { DrawOutcome, GachaCard, GachaSave, Rarity } from '../../utils/gacha-types';
+import { PACK_ORDER, PACK_TYPES } from '../../data/gacha-config';
+import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
+import { RARITY_ORDER, type DrawOutcome, type GachaCard, type GachaSave, type PackKey } from '../../utils/gacha-types';
 import CardFace from './CardFace';
 
 export interface DrawViewProps {
@@ -8,14 +8,21 @@ export interface DrawViewProps {
     save: GachaSave;
     outcomes: DrawOutcome[] | null;
     drawNonce: number;
-    onDraw: (count: number) => void;
+    onOpenPack: (packKey: PackKey) => void;
     onSelect: (card: GachaCard) => void;
 }
 
-const RARITIES: Rarity[] = ['N', 'R', 'SR', 'SSR', 'UR'];
+function oddsText(packKey: PackKey): string {
+    const pack = PACK_TYPES[packKey];
+    return RARITY_ORDER.filter((rarity) => (pack.odds[rarity] ?? 0) > 0)
+        .map((rarity) => `${rarity} ${pack.odds[rarity]}%`)
+        .join(' / ');
+}
 
-export default function DrawView({ cards, save, outcomes, drawNonce, onDraw, onSelect }: DrawViewProps) {
+export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onSelect }: DrawViewProps) {
     const owned = collectionProgress(cards, save).owned;
+    const pity = pityLeft(save.pity);
+    const available = PACK_ORDER.filter((key) => (save.packs[key] ?? 0) > 0);
 
     return (
         <section className="gacha-view">
@@ -29,27 +36,50 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onDraw, onS
                 <p className="gacha-jade">玉璧 {save.jade}</p>
             </div>
 
-            <div className="gacha-odds">
-                <h3>概率</h3>
+            <div className="gacha-pity">
+                <h3>距离保底</h3>
                 <dl>
-                    {RARITIES.map((rarity) => (
-                        <div key={rarity} className="gacha-odds__row" data-rarity={rarity}>
-                            <dt>{rarity}</dt>
-                            <dd>{DRAW_ODDS[rarity]}%</dd>
-                        </div>
-                    ))}
+                    <div className="gacha-pity__row" data-rarity="SR">
+                        <dt>SR 或以上</dt>
+                        <dd>{pity.sr} 抽内</dd>
+                    </div>
+                    <div className="gacha-pity__row" data-rarity="SSR">
+                        <dt>SSR 或以上</dt>
+                        <dd>{pity.ssr} 抽内</dd>
+                    </div>
+                    <div className="gacha-pity__row" data-rarity="UR">
+                        <dt>UR{save.pity.urSeen ? '（首张后）' : '（首张）'}</dt>
+                        <dd>{pity.ur} 抽内</dd>
+                    </div>
                 </dl>
-                <p>十连第 {TEN_PULL_SIZE} 张必为 SR 或以上。稀有度按统御、武勇、智略、魅力评定，气运不参与；多形态人物最高形态提一档、其余降一档。</p>
+                <p>保底跨包裹累计；包裹没有对应档位时等待下一个能兑现的包裹。</p>
             </div>
 
-            <div className="gacha-draw-actions">
-                <button type="button" className="gacha-button gacha-button--primary" onClick={() => onDraw(1)}>
-                    单抽
-                </button>
-                <button type="button" className="gacha-button gacha-button--accent" onClick={() => onDraw(TEN_PULL_SIZE)}>
-                    十连
-                </button>
-            </div>
+            <h3>包裹</h3>
+            {available.length === 0 ? (
+                <p className="gacha-empty">暂无包裹，去「补给」领取基础补给、每日十连或货架包裹。</p>
+            ) : (
+                <div className="gacha-pack-grid">
+                    {available.map((key) => {
+                        const pack = PACK_TYPES[key];
+                        return (
+                            <article className="gacha-pack" data-pack={key} key={key}>
+                                <div className="gacha-pack__head">
+                                    <h3>{pack.label}</h3>
+                                    <span className="gacha-pack__count">×{save.packs[key]}</span>
+                                </div>
+                                <p>
+                                    {pack.size} 张 · {pack.note}
+                                </p>
+                                <p className="gacha-pack__odds">{oddsText(key)}</p>
+                                <button type="button" className="gacha-button gacha-button--primary" onClick={() => onOpenPack(key)}>
+                                    开启
+                                </button>
+                            </article>
+                        );
+                    })}
+                </div>
+            )}
 
             {outcomes && outcomes.length > 0 && (
                 <div className="gacha-result" key={drawNonce}>

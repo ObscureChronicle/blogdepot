@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { TEN_PULL_SIZE } from '../../data/gacha-config';
-import { buildPool, collectionProgress, drawCards, exchangeCard } from '../../utils/gacha-logic';
+import { PACK_ORDER, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
+import { baseSupplyState, buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, dailyState, ensureShelf, shelfState } from '../../utils/gacha-economy';
+import { buildPool, collectionProgress, exchangeCard, openPack, pityLeft } from '../../utils/gacha-logic';
 import { clearSave, emptySave, exportSave, importSave, loadSave, saveSave } from '../../utils/gacha-storage';
-import type { DrawOutcome, GachaCard, GachaSave } from '../../utils/gacha-types';
+import type { DrawOutcome, GachaCard, GachaSave, PackKey } from '../../utils/gacha-types';
 import BinderView from './BinderView';
 import CardDetail from './CardDetail';
 import DrawView from './DrawView';
 import ExchangeView from './ExchangeView';
+import SupplyView from './SupplyView';
 
-type View = 'draw' | 'binder' | 'exchange' | 'save';
+type View = 'draw' | 'binder' | 'exchange' | 'supply' | 'save';
 
 const TABS: Array<{ value: View; label: string }> = [
     { value: 'draw', label: '抽卡' },
     { value: 'binder', label: '图鉴' },
     { value: 'exchange', label: '兑换' },
+    { value: 'supply', label: '补给' },
     { value: 'save', label: '存档' }
 ];
 
@@ -27,6 +30,7 @@ export default function GachaGame() {
     const [drawNonce, setDrawNonce] = useState(0);
     const [selected, setSelected] = useState<GachaCard | null>(null);
     const [toast, setToast] = useState<string | null>(null);
+    const [now, setNow] = useState(() => Date.now());
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -37,6 +41,11 @@ export default function GachaGame() {
     useEffect(() => {
         if (saveReady) saveSave(save);
     }, [save, saveReady]);
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(Date.now()), 1000);
+        return () => window.clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -62,12 +71,23 @@ export default function GachaGame() {
         return () => window.clearTimeout(timer);
     }, [toast]);
 
+    const shelfSlot = Math.floor(now / SHELF_INTERVAL);
+
+    useEffect(() => {
+        if (!saveReady) return;
+        setSave((current) => ensureShelf(current, Date.now()));
+    }, [saveReady, shelfSlot]);
+
     const pool = useMemo(() => (cards ? buildPool(cards) : null), [cards]);
     const closeDetail = useCallback(() => setSelected(null), []);
 
-    const handleDraw = (count: number) => {
+    const handleOpenPack = (packKey: PackKey) => {
         if (!pool) return;
-        const result = drawCards(pool, save, count);
+        const result = openPack(pool, save, packKey, Date.now());
+        if (!result) {
+            setToast('包裹不足');
+            return;
+        }
         setSave(result.save);
         setOutcomes(result.outcomes);
         setDrawNonce((value) => value + 1);
@@ -84,10 +104,50 @@ export default function GachaGame() {
         setToast(`已兑换「${card.name}」`);
     };
 
+    const handleBuyTen = () => {
+        const result = buyTenPull(save);
+        if (!result.ok) {
+            setToast('玉璧不足');
+            return;
+        }
+        setSave(result.save);
+        setToast('已购买随机十连包');
+    };
+
+    const handleClaimBase = () => {
+        const next = claimBaseSupply(save, Date.now());
+        if (next === save) {
+            setToast('暂无可领取的基础补给');
+            return;
+        }
+        setSave(next);
+        setToast('已领取基础补给');
+    };
+
+    const handleClaimDaily = () => {
+        const next = claimDaily(save, Date.now());
+        if (next === save) {
+            setToast('今日每日十连已领取');
+            return;
+        }
+        setSave(next);
+        setToast('已领取每日十连包');
+    };
+
+    const handleClaimShelf = (index: number) => {
+        const next = claimShelfOffer(save, index, Date.now());
+        if (next === save) {
+            setToast('该包裹已领取或货架已刷新');
+            return;
+        }
+        setSave(next);
+        setToast('已领取货架包裹');
+    };
+
     const handleReset = () => {
-        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧和抽卡次数都会重置。')) return;
+        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、包裹和保底都会重置。')) return;
         clearSave();
-        setSave(emptySave());
+        setSave(ensureShelf(emptySave(), Date.now()));
         setOutcomes(null);
         setToast('存档已清空');
     };
@@ -106,7 +166,7 @@ export default function GachaGame() {
         if (!file) return;
         try {
             const imported = importSave(await file.text());
-            setSave(imported);
+            setSave(ensureShelf(imported, Date.now()));
             setOutcomes(null);
             setToast('存档已导入');
         } catch {
@@ -135,6 +195,11 @@ export default function GachaGame() {
     }
 
     const ownedCount = collectionProgress(cards, save).owned;
+    const packTotal = PACK_ORDER.reduce((sum, key) => sum + (save.packs[key] ?? 0), 0);
+    const pity = pityLeft(save.pity);
+    const base = baseSupplyState(save, now);
+    const daily = dailyState(save, now);
+    const shelf = shelfState(save, now);
 
     return (
         <div className="gacha-root">
@@ -148,6 +213,7 @@ export default function GachaGame() {
                     <span>卡池 {cards.length}</span>
                     <span>已收集 {ownedCount}</span>
                     <span>玉璧 {save.jade}</span>
+                    <span>包裹 {packTotal}</span>
                 </div>
             </header>
 
@@ -165,9 +231,14 @@ export default function GachaGame() {
                 ))}
             </nav>
 
-            {view === 'draw' && <DrawView cards={cards} save={save} outcomes={outcomes} drawNonce={drawNonce} onDraw={handleDraw} onSelect={setSelected} />}
+            {view === 'draw' && (
+                <DrawView cards={cards} save={save} outcomes={outcomes} drawNonce={drawNonce} onOpenPack={handleOpenPack} onSelect={setSelected} />
+            )}
             {view === 'binder' && <BinderView cards={cards} save={save} onSelect={setSelected} />}
-            {view === 'exchange' && <ExchangeView cards={cards} save={save} onExchange={handleExchange} onSelect={setSelected} />}
+            {view === 'exchange' && <ExchangeView cards={cards} save={save} onExchange={handleExchange} onBuyTen={handleBuyTen} onSelect={setSelected} />}
+            {view === 'supply' && (
+                <SupplyView save={save} base={base} daily={daily} shelf={shelf} onClaimBase={handleClaimBase} onClaimDaily={handleClaimDaily} onClaimShelf={handleClaimShelf} />
+            )}
             {view === 'save' && (
                 <section className="gacha-view">
                     <div className="gacha-draw-head">
@@ -190,10 +261,21 @@ export default function GachaGame() {
                             <dd>{save.draws}</dd>
                         </div>
                         <div>
-                            <dt>十连保底</dt>
-                            <dd>第 {TEN_PULL_SIZE} 张 SR+</dd>
+                            <dt>包裹</dt>
+                            <dd>{packTotal} 个</dd>
                         </div>
                     </dl>
+                    <ul className="gacha-save-packs">
+                        {PACK_ORDER.map((key) => (
+                            <li key={key}>
+                                <span>{PACK_TYPES[key].label}</span>
+                                <strong>{save.packs[key] ?? 0}</strong>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="gacha-pity-line">
+                        保底：SR+ 再 {pity.sr} 抽 · SSR+ 再 {pity.ssr} 抽 · UR 再 {pity.ur} 抽
+                    </p>
                     <div className="gacha-draw-actions">
                         <button type="button" className="gacha-button" onClick={handleExport}>
                             导出存档

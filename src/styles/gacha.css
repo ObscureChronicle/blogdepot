@@ -323,6 +323,208 @@ html.dark .gacha-root {
     color: var(--seal-ink);
 }
 
+/* 保底 / 包裹 / 补给 */
+.gacha-pity {
+    margin-bottom: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--gacha-line);
+    background: var(--bg-muted);
+}
+
+.gacha-pity dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0.5rem 0;
+}
+
+.gacha-pity__row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.gacha-pity__row dt {
+    color: var(--gacha-color);
+    font-weight: 600;
+}
+
+.gacha-pity__row dd {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.gacha-pity__row[data-rarity='SR'] {
+    --gacha-color: var(--gacha-sr);
+}
+.gacha-pity__row[data-rarity='SSR'] {
+    --gacha-color: var(--gacha-ssr);
+}
+.gacha-pity__row[data-rarity='UR'] {
+    --gacha-color: var(--gacha-ur);
+}
+
+.gacha-view .gacha-pity-line {
+    margin-top: 0.75rem;
+}
+
+.gacha-pack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.gacha-pack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--gacha-line);
+    border-top: 2px solid var(--seal-ink);
+    background: var(--bg-main);
+}
+
+.gacha-pack .gacha-button {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+.gacha-pack__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.gacha-pack__head h3,
+.gacha-pack__head h4 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 500;
+}
+
+.gacha-pack__count {
+    color: var(--gacha-ur);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gacha-view .gacha-pack__odds {
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+.gacha-supply-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.gacha-supply {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--gacha-line);
+    background: var(--bg-muted);
+}
+
+.gacha-supply .gacha-button {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+.gacha-view .gacha-supply__count {
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.gacha-view .gacha-timer {
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gacha-shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.gacha-shelf-head h3 {
+    margin: 0;
+}
+
+.gacha-shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gacha-shelf__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--gacha-line);
+    border-top: 2px solid var(--seal-ink);
+}
+
+.gacha-shelf__item .gacha-button {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+.gacha-shop-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--seal-ink);
+    background: var(--bg-muted);
+}
+
+.gacha-shop-banner h3 {
+    margin: 0 0 0.2rem;
+}
+
+.gacha-shop-banner p {
+    margin: 0;
+}
+
+.gacha-save-packs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.35rem 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.gacha-save-packs li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--gacha-line);
+    font-size: 0.85rem;
+}
+
+.gacha-save-packs strong {
+    font-variant-numeric: tabular-nums;
+}
+
 /* 卡面 */
 .gacha-card {
     --rarity-color: var(--gacha-n);

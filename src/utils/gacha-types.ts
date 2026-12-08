@@ -30,12 +30,40 @@ export interface GachaCard {
     sortKey: string;
 }
 
+/** 包裹类型：基础包（1 / 3 / 十连）、稀有包、超稀有包、黄金包 */
+export type PackKey = 'base:1' | 'base:3' | 'base:10' | 'rare:3' | 'elite:3' | 'gold:1';
+
+/** 跨包累计的保底计数：各值表示距离上次命中已抽的张数 */
+export interface PityState {
+    sr: number;
+    ssr: number;
+    ur: number;
+    /** 是否已经抽到过 UR；首张 UR 的保底为 50，之后为 80 */
+    urSeen: boolean;
+}
+
+export interface TimersState {
+    /** 基础补给下一次累积的起点 */
+    baseAt: number;
+    /** 当前货架所属的时间片；-1 表示尚未生成 */
+    shelfSlot: number;
+    shelf: PackKey[];
+    shelfClaimed: number[];
+    /** 每日十连所属的日期键（本地时间） */
+    daily: string;
+    dailyClaimed: boolean;
+}
+
 export interface GachaSave {
-    version: 1;
+    version: 2;
     /** 卡号 → 持有数量 */
     owned: Record<string, number>;
     jade: number;
     draws: number;
+    /** 各类型包裹的库存 */
+    packs: Record<PackKey, number>;
+    pity: PityState;
+    timers: TimersState;
 }
 
 export interface DrawOutcome {

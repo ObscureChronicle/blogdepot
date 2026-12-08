@@ -1,12 +1,14 @@
-import { DRAW_ODDS, DUPLICATE_JADE, EXCHANGE_PRICE, TEN_PULL_FLOOR_ODDS, TEN_PULL_SIZE } from '../data/gacha-config.ts';
+import { DRAW_ODDS, DUPLICATE_JADE, EXCHANGE_PRICE, PACK_TYPES, PITY } from '../data/gacha-config.ts';
+import { advanceBaseClock } from './gacha-economy.ts';
 import {
     RARITY_ORDER,
     type DrawOutcome,
-    type DrawResult,
     type GachaCard,
     type GachaCardKind,
     type GachaEdition,
     type GachaSave,
+    type PackKey,
+    type PityState,
     type Rarity
 } from './gacha-types.ts';
 
@@ -25,6 +27,11 @@ export interface CardFilter {
 }
 
 export type ExchangeResult = { ok: true; save: GachaSave } | { ok: false; reason: 'owned' | 'jade'; save: GachaSave };
+
+export interface OpenPackResult {
+    save: GachaSave;
+    outcomes: DrawOutcome[];
+}
 
 export function buildPool(cards: GachaCard[]): GachaPool {
     const byRarity: Record<Rarity, GachaCard[]> = { N: [], R: [], SR: [], SSR: [], UR: [] };
@@ -48,9 +55,22 @@ export function rollRarity(rng: () => number, odds: Partial<Record<Rarity, numbe
     return entries[entries.length - 1]?.[0] ?? 'N';
 }
 
-/** 十连第 10 张的 SR+ 保底 */
-export function rollTenPullFloor(rng: () => number): Rarity {
-    return rollRarity(rng, TEN_PULL_FLOOR_ODDS);
+/** 只从指定档位及以上抽取；用于保底 */
+function rollRarityAtLeast(rng: () => number, odds: Partial<Record<Rarity, number>>, floor: Rarity | null): Rarity {
+    if (!floor) return rollRarity(rng, odds);
+    const minIndex = RARITY_ORDER.indexOf(floor);
+    const entries = RARITY_ORDER.map((rarity, index) => [rarity, index >= minIndex ? (odds[rarity] ?? 0) : 0] as const).filter(([, weight]) => weight > 0);
+    if (entries.length === 0) {
+        const available = RARITY_ORDER.filter((rarity) => (odds[rarity] ?? 0) > 0);
+        return available[available.length - 1] ?? 'N';
+    }
+    const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+    let roll = rng() * total;
+    for (const [rarity, weight] of entries) {
+        roll -= weight;
+        if (roll < 0) return rarity;
+    }
+    return entries[entries.length - 1][0];
 }
 
 export function pickCard(pool: GachaPool, rarity: Rarity, rng: () => number): GachaCard {
@@ -60,26 +80,79 @@ export function pickCard(pool: GachaPool, rarity: Rarity, rng: () => number): Ga
     return candidates[Math.min(candidates.length - 1, Math.floor(rng() * candidates.length))];
 }
 
-function drawRarities(count: number, rng: () => number): Rarity[] {
-    const rarities: Rarity[] = [];
-    for (let i = 0; i < count; i++) {
-        rarities.push(i === count - 1 && count === TEN_PULL_SIZE ? rollTenPullFloor(rng) : rollRarity(rng));
-    }
-    return rarities;
+/** UR 保底上限：首张 50 抽，抽到过之后 80 抽 */
+export function urPityLimit(pity: PityState): number {
+    return pity.urSeen ? PITY.ur : PITY.urFirst;
+}
+
+/** 距离各档保底触发还剩多少抽（1 表示下一抽） */
+export function pityLeft(pity: PityState): { sr: number; ssr: number; ur: number } {
+    return {
+        sr: Math.max(1, PITY.sr - pity.sr),
+        ssr: Math.max(1, PITY.ssr - pity.ssr),
+        ur: Math.max(1, urPityLimit(pity) - pity.ur)
+    };
+}
+
+function hasTier(odds: Partial<Record<Rarity, number>>, rarity: Rarity): boolean {
+    return (odds[rarity] ?? 0) > 0;
+}
+
+function hasAtLeast(odds: Partial<Record<Rarity, number>>, rarity: Rarity): boolean {
+    const minIndex = RARITY_ORDER.indexOf(rarity);
+    return RARITY_ORDER.some((item, index) => index >= minIndex && (odds[item] ?? 0) > 0);
 }
 
 /**
- * 抽 count 张并结算重复：
- * - 十连时第 10 张强制 SR+；
- * - 同一张卡在同一抽里第二次出现也算重复。
+ * 本次抽卡必须达到的最低档位：
+ * UR 保底到期且包裹有 UR → UR；否则 SSR 到期且包裹有 SSR+ → SSR；
+ * 否则十连最后一张且前 9 张没有 SR+ → SR；否则 SR 到期且包裹有 SR+ → SR。
+ * 包裹没有对应档位时保底等待，不用更稀有的档位兑现。
  */
-export function drawCards(pool: GachaPool, save: GachaSave, count: number, rng: () => number = Math.random): DrawResult {
-    if (!Number.isInteger(count) || count <= 0) throw new Error('抽卡数量必须是正整数');
+function pityFloorFor(pity: PityState, odds: Partial<Record<Rarity, number>>, tenFloor: boolean): Rarity | null {
+    if (pity.ur + 1 >= urPityLimit(pity) && hasTier(odds, 'UR')) return 'UR';
+    if (pity.ssr + 1 >= PITY.ssr && hasAtLeast(odds, 'SSR')) return 'SSR';
+    if (tenFloor && hasAtLeast(odds, 'SR')) return 'SR';
+    if (pity.sr + 1 >= PITY.sr && hasAtLeast(odds, 'SR')) return 'SR';
+    return null;
+}
+
+/** 记账一次抽卡：命中某档时重置该档及以下的计数器 */
+function advancePity(pity: PityState, rarity: Rarity): PityState {
+    const tier = RARITY_ORDER.indexOf(rarity);
+    const urSeen = pity.urSeen || rarity === 'UR';
+    const urLimit = urSeen ? PITY.ur : PITY.urFirst;
+    return {
+        sr: tier >= 2 ? 0 : Math.min(pity.sr + 1, PITY.sr - 1),
+        ssr: tier >= 3 ? 0 : Math.min(pity.ssr + 1, PITY.ssr - 1),
+        ur: rarity === 'UR' ? 0 : Math.min(pity.ur + 1, urLimit - 1),
+        urSeen
+    };
+}
+
+/**
+ * 开一个包裹并结算重复。
+ * - 抽到的档位受跨包保底与十连第 10 张 SR+ 约束；
+ * - 同一张卡在同一包里第二次出现也算重复；
+ * - 开包会推进基础补给计时，避免满仓后留下过期积压。
+ */
+export function openPack(pool: GachaPool, save: GachaSave, packKey: PackKey, now: number = Date.now(), rng: () => number = Math.random): OpenPackResult | null {
+    const held = save.packs[packKey] ?? 0;
+    if (held <= 0) return null;
+
+    const pack = PACK_TYPES[packKey];
     const owned = { ...save.owned };
     let jade = save.jade;
+    let pity: PityState = { ...save.pity };
+    let hasSrPlus = false;
     const outcomes: DrawOutcome[] = [];
 
-    for (const rarity of drawRarities(count, rng)) {
+    for (let index = 0; index < pack.size; index++) {
+        const isLast = index === pack.size - 1;
+        const tenFloor = Boolean(pack.tenFloor) && isLast && !hasSrPlus;
+        const rarity = rollRarityAtLeast(rng, pack.odds, pityFloorFor(pity, pack.odds, tenFloor));
+        if (RARITY_ORDER.indexOf(rarity) >= RARITY_ORDER.indexOf('SR')) hasSrPlus = true;
+
         const card = pickCard(pool, rarity, rng);
         const ownedBefore = owned[card.id] ?? 0;
         const duplicate = ownedBefore > 0;
@@ -87,10 +160,19 @@ export function drawCards(pool: GachaPool, save: GachaSave, count: number, rng: 
         owned[card.id] = ownedBefore + 1;
         jade += jadeGained;
         outcomes.push({ card, duplicate, jadeGained });
+        pity = advancePity(pity, rarity);
     }
 
     return {
-        save: { ...save, owned, jade, draws: save.draws + count },
+        save: {
+            ...save,
+            owned,
+            jade,
+            draws: save.draws + pack.size,
+            packs: { ...save.packs, [packKey]: held - 1 },
+            pity,
+            timers: advanceBaseClock(save.timers, now)
+        },
         outcomes
     };
 }

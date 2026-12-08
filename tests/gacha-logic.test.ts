@@ -1,20 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-    buildPool,
-    collectionProgress,
-    drawCards,
-    exchangeCard,
-    filterCards,
-    rollRarity,
-    rollTenPullFloor,
-    sortCardsByRarity
-} from '../src/utils/gacha-logic.ts';
+import { buildPool, collectionProgress, exchangeCard, filterCards, openPack, rollRarity, sortCardsByRarity } from '../src/utils/gacha-logic.ts';
 import { emptySave } from '../src/utils/gacha-storage.ts';
-import type { GachaCard, Rarity } from '../src/utils/gacha-types.ts';
+import type { GachaCard, GachaSave, PackKey, Rarity } from '../src/utils/gacha-types.ts';
 
 function card(id: string, rarity: Rarity): GachaCard {
     return { id, kind: 'character', rarity, name: id, href: `/${id}/`, sortKey: id };
+}
+
+function saveWith(packs: Partial<Record<PackKey, number>>, overrides: Partial<GachaSave> = {}): GachaSave {
+    const base = emptySave(0);
+    return { ...base, ...overrides, packs: { ...base.packs, ...packs } };
 }
 
 const pool = buildPool([card('n', 'N'), card('r', 'R'), card('sr', 'SR'), card('ssr', 'SSR'), card('ur', 'UR')]);
@@ -42,50 +38,72 @@ test('rollRarity: 五档权重累计正确', () => {
     );
 });
 
-test('rollTenPullFloor: 只在 SR+ 中按比例抽取', () => {
-    assert.equal(
-        rollTenPullFloor(() => 0),
-        'SR'
-    );
-    assert.equal(
-        rollTenPullFloor(() => 10 / 15),
-        'SSR'
-    );
-    assert.equal(
-        rollTenPullFloor(() => 0.999),
-        'UR'
-    );
+test('openPack: 没有包裹时返回 null', () => {
+    assert.equal(openPack(pool, saveWith({ 'base:1': 0 }), 'base:1', 0, () => 0), null);
 });
 
-test('drawCards: 十连第 10 张保底 SR+，重复卡返还玉璧', () => {
-    const result = drawCards(pool, emptySave(), 10, () => 0);
+test('openPack: 单包消耗库存，重复卡返还玉璧', () => {
+    const save = saveWith({ 'base:1': 2 });
+    const first = openPack(pool, save, 'base:1', 0, () => 0)!;
+    assert.equal(first.outcomes.length, 1);
+    assert.equal(first.outcomes[0].card.rarity, 'N');
+    assert.equal(first.outcomes[0].duplicate, false);
+    assert.equal(first.save.packs['base:1'], 1);
+    assert.equal(first.save.draws, 1);
+    assert.equal(first.save.jade, 0);
+
+    const second = openPack(pool, first.save, 'base:1', 0, () => 0)!;
+    assert.equal(second.outcomes[0].duplicate, true);
+    assert.equal(second.outcomes[0].jadeGained, 1);
+    assert.equal(second.save.jade, 1);
+    assert.equal(second.save.packs['base:1'], 0);
+});
+
+test('openPack: 基础十连第 10 张保底 SR+', () => {
+    const result = openPack(pool, saveWith({ 'base:10': 1 }), 'base:10', 0, () => 0)!;
     assert.equal(result.outcomes.length, 10);
     assert.equal(result.outcomes.at(-1)?.card.rarity, 'SR');
-    assert.equal(result.save.owned.n, 9);
-    assert.equal(result.save.jade, 8);
-    assert.equal(result.outcomes.filter((outcome) => outcome.duplicate).length, 8);
     assert.equal(result.save.draws, 10);
+    assert.equal(result.save.packs['base:10'], 0);
+    // 前 9 张 N 全为同一张卡，后 8 张算重复
+    assert.equal(result.outcomes.filter((outcome) => outcome.duplicate).length, 8);
+    assert.equal(result.save.jade, 8);
 });
 
-test('drawCards: 单抽掷档，未拥有的卡不算重复', () => {
-    const result = drawCards(pool, emptySave(), 1, () => 0);
-    assert.equal(result.outcomes[0].card.id, 'n');
-    assert.equal(result.outcomes[0].duplicate, false);
-    assert.equal(result.save.jade, 0);
+test('openPack: SR 保底到期时强制 SR+', () => {
+    const save = saveWith({ 'base:1': 1 }, { pity: { sr: 9, ssr: 0, ur: 0, urSeen: false } });
+    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    assert.equal(result.outcomes[0].card.rarity, 'SR');
+    assert.equal(result.save.pity.sr, 0);
+});
+
+test('openPack: SSR 保底到期时强制 SSR+', () => {
+    const save = saveWith({ 'base:1': 1 }, { pity: { sr: 0, ssr: 49, ur: 0, urSeen: false } });
+    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    assert.equal(result.outcomes[0].card.rarity, 'SSR');
+    assert.equal(result.save.pity.ssr, 0);
+});
+
+test('openPack: UR 保底到期时强制 UR，并记录首张', () => {
+    const save = saveWith({ 'base:1': 1 }, { pity: { sr: 0, ssr: 0, ur: 49, urSeen: false } });
+    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    assert.equal(result.outcomes[0].card.rarity, 'UR');
+    assert.equal(result.save.pity.ur, 0);
+    assert.equal(result.save.pity.urSeen, true);
 });
 
 test('exchangeCard: 玉璧足够时兑换，已拥有或不足时拒绝', () => {
     const sr = pool.byId.get('sr')!;
-    const enough = exchangeCard({ ...emptySave(), jade: 30 }, sr);
+    const enough = exchangeCard({ ...emptySave(), jade: 80 }, sr);
     assert.equal(enough.ok, true);
     assert.equal(enough.save.jade, 0);
     assert.equal(enough.save.owned.sr, 1);
 
-    const owned = exchangeCard({ ...emptySave(), jade: 30, owned: { sr: 1 } }, sr);
+    const owned = exchangeCard({ ...emptySave(), jade: 80, owned: { sr: 1 } }, sr);
     assert.equal(owned.ok, false);
     assert.equal(owned.reason, 'owned');
 
-    const poor = exchangeCard({ ...emptySave(), jade: 29 }, sr);
+    const poor = exchangeCard({ ...emptySave(), jade: 79 }, sr);
     assert.equal(poor.ok, false);
     assert.equal(poor.reason, 'jade');
 });
