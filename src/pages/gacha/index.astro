@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GachaGame from '../../components/gacha/GachaGame';
+import '../../styles/gacha.css';
+---
+
+<BaseLayout title="人物抽卡" description="以《后汉稽异录》人物与兵种词条为卡池的抽卡小游戏。" showHeader={false}>
+    <div class="gacha-page full-bleed">
+        <div class="gacha-page__inner">
+            <GachaGame client:only="react" />
+        </div>
+    </div>
+</BaseLayout>

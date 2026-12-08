@@ -77,6 +77,13 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 - 中文字体族统一经 `global.css` 的 `--cjk-font` 引用，不要在别处直接写 `'Huiwen'`：顶栏的「系统字体」开关（`FontToggle.astro`，首屏读取在 `BaseLayout.astro` 的 `is:inline` 脚本）给 `<html>` 加 `.font-system`，把它（及文存的 `--wenyan-font`）换成设备自带字体，从而完全不下载中文字体分片。
 - 原始 TTF 放在 `fonts-src/`（已 gitignore，不进仓库）。切片依赖开发依赖 `cn-font-split`；它的 `subsetRemainChars: false` 不生效，脚本会自行删掉子集之外的分片。
 
+### 抽卡小游戏（`/gacha/`）
+
+- `src/pages/gacha/index.astro` 用 `client:only="react"` 挂载 `src/components/gacha/GachaGame.tsx`；卡池由 `src/pages/gacha/cards.json.ts` 在构建时从 `bio/`、`class/` 词条生成。
+- 定档只算统御、武勇、智略、魅力：多形态人物最高形态提一档、其余降一档（下限 SR，封顶 UR），无属性人物为 R，兵种词条为 N。阈值、概率、重复返还与兑换价格在 `src/data/gacha-config.ts`，人工覆盖表 `CARD_RARITY_OVERRIDES` 首版为空。兵种概念页（`class/01_*.md`）与总览页不进入卡池。
+- 客户端只拿精简卡片 JSON 和构建时生成好的 `href`、`sortKey`；不要在 React 组件里导入 `wiki-links.ts` 或 `pinyin-pro`。站内链接照常带结尾斜杠。
+- 存档在 `localStorage`（`hohan-gacha-save`）；纯逻辑在 `src/utils/gacha-parser.ts`、`gacha-rarity.ts`、`gacha-logic.ts`、`gacha-storage.ts`，单测在 `tests/gacha-*.test.ts`。
+
 ### 测试分层
 
 - `tests/*.test.ts`：纯函数（utils），零依赖 `node:test`。
@@ -93,7 +100,7 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 - 人物姓氏一览（`projects/rank/00_surname.mdx`，`Table_BioSurnames.astro`）在构建时从人物词条的 `nameTableData` 识别姓氏（`src/utils/surname-parser.ts`）：`name.english` 按空格切出的第一段是姓的拼写，再用 pinyin-pro 的姓氏模式与 `name.simplified` 的前缀比对定出姓的字数，所以英文名要写成「姓 名」（复姓连写，如 `Xiahou Dun`）。英文名不分姓名的异族人物归入「无姓氏」；能切出姓、实为诨号的人物（青牛角、左髭丈八）登记在 `NO_SURNAME`。`tests/surname-parser.test.ts` 会检查每个人物词条都能识别。
 - 站点配置（导航、Hero 等）在 `src/data/site-config.ts`。
 - GA4、Algolia、Waline 的 ID 和地址集中在 `site-config.ts` 的具名导出 `thirdParty`（都是公开的客户端配置，项目不依赖 `.env`）。客户端 `<script>` 只导入 `thirdParty`，不要导入默认的 `siteConfig`，否则整份站点配置会被打进浏览器 JS。
-- 评论（`WalineComments.astro`）、搜索框（`AlgoliaSearch.astro`，只在 `/tags/` 使用）、回到顶部按钮都是普通 Astro `<script>`，在 `astro:page-load` 里初始化以兼容 ClientRouter 换页；React 只用于人物页和 blog 里的图表。
+- 评论（`WalineComments.astro`）、搜索框（`AlgoliaSearch.astro`，只在 `/tags/` 使用）、回到顶部按钮都是普通 Astro `<script>`，在 `astro:page-load` 里初始化以兼容 ClientRouter 换页；React 只用于人物页、blog 里的图表和 `/gacha/` 抽卡页。
 - 更新日志（`blog/changelog*.mdx`）每个版本是一个 `<ChangelogEntry version date items />`，文首放一个 `<ChangelogToolbar />`（类别筛选、搜索、全部展开、年份分隔、默认展开最新版）。`items` 的书写格式由 `src/utils/changelog-parser.ts` 解析：`【类别】正文`（可叠加如 `【修正】【本地化】`）；Tab 开头为上一条的补充（`·` 开头是子项，其余是备注）；顶格 `*` 开头是上一条的备注，位于版本首行时是版本说明；无标签的行是上一条的子项。新增主要类别时同步 `CHANGELOG_CATEGORIES` 及其配色。
 - 文存（`blog/wenyan-*.md`，标签 `wen-yan`）在文章页自动套用刻本版式（汇文正楷、题解、朱印，样式在 `src/styles/wenyan.css`，判断逻辑在 `src/utils/wenyan.ts`）。书信、檄文在 frontmatter 加 `form: letter`，叠加尺牍笺纸；笺纸的行线按行高对齐，正文段落之间不留空行间距，靠首行缩进分段。抬头、落款写成 `<p class="wenyan-salute">…</p>`（顶格）、`<p class="wenyan-sign">…</p>`（右对齐）。
 - Waline 的 JS 和样式来自 npm 包 `@waline/client`（版本由 package-lock 锁定），只在有评论区的页面加载；本站对官方样式的覆盖在 `src/styles/waline.css`，升级 Waline 后要确认这几条覆盖的选择器仍然存在。
