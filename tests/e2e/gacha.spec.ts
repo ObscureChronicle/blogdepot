@@ -1,15 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 test('gacha page opens packs, levels up, opens chests, shows trophies/stats, favorites cards, and keeps the save after reload', async ({ page }) => {
-    const closeLevelUp = async () => {
-        const dialog = page.locator('.gacha-levelup');
-        try {
-            await expect(dialog).toBeVisible({ timeout: 1000 });
-            await dialog.getByRole('button', { name: '继续' }).click();
-        } catch {
-            // 本次开包未升级
-        }
-    };
+    // 开包、开宝箱、收藏都可能因经验或奖杯经验升级，弹窗出现与否取决于随机抽卡结果；
+    // 由 Playwright 在弹窗挡住后续操作时自动点「继续」，不在固定步骤后检查
+    await page.addLocatorHandler(page.locator('.gacha-levelup'), async (dialog) => {
+        await dialog.getByRole('button', { name: '继续' }).click();
+    });
 
     const skipReveal = async () => {
         const skip = page.getByRole('button', { name: '跳过动画' });
@@ -31,7 +27,6 @@ test('gacha page opens packs, levels up, opens chests, shows trophies/stats, fav
     await expect(page.getByRole('heading', { name: '本次结果' })).toBeVisible();
     await expect(page.locator('.gacha-result__item')).toHaveCount(1);
     await expect(page.locator('.gacha-header__stats')).toContainText('已收集 1');
-    await closeLevelUp();
 
     await page.getByRole('button', { name: '补给' }).click();
     await page.getByRole('button', { name: '领取每日十连' }).click();
@@ -41,7 +36,6 @@ test('gacha page opens packs, levels up, opens chests, shows trophies/stats, fav
     await page.locator('[data-pack="base:10"]').getByRole('button', { name: '开启' }).click();
     await expect(page.locator('.gacha-result__item')).toHaveCount(10);
     await skipReveal();
-    await closeLevelUp();
     await expect(page.locator('.gacha-level__lv')).not.toHaveText('Lv.1');
 
     await page.getByRole('button', { name: '开启一个' }).click();
