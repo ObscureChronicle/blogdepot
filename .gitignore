@@ -31,3 +31,6 @@ pnpm-debug.log*
 
 # 汇文字体原始 TTF（体积大，只用于 scripts/split-fonts.ts 生成 public/fonts/ 下的分片）
 /fonts-src/
+
+# Trae IDE 本机生成的附件（MCP 工具描述等），与项目无关；.trae/rules/ 仍需跟踪
+/.trae/attachments/
