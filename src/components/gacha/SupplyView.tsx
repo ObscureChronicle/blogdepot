@@ -1,12 +1,10 @@
 import { BASE_GIFT_CAP, BASE_GIFT_INTERVAL, PACK_TYPES, RARITY_LABELS, SHELF_INTERVAL } from '../../data/gacha-config';
-import { formatDuration, type BaseSupplyState, type DailyState, type ShelfState } from '../../utils/gacha-economy';
+import { baseSupplyState, dailyState, formatDuration, shelfState } from '../../utils/gacha-economy';
 import { RARITY_ORDER, type GachaSave, type PackKey } from '../../utils/gacha-types';
+import { useNow } from './useNow';
 
 export interface SupplyViewProps {
     save: GachaSave;
-    base: BaseSupplyState;
-    daily: DailyState;
-    shelf: ShelfState;
     onClaimBase: () => void;
     onClaimDaily: () => void;
     onClaimShelf: (index: number) => void;
@@ -19,7 +17,13 @@ function oddsText(packKey: PackKey): string {
         .join(' / ');
 }
 
-export default function SupplyView({ save, base, daily, shelf, onClaimBase, onClaimDaily, onClaimShelf }: SupplyViewProps) {
+export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShelf }: SupplyViewProps) {
+    // 倒计时只在补给页需要，秒级时钟放在这里而不是 GachaGame
+    const now = useNow();
+    const base = baseSupplyState(save, now);
+    const daily = dailyState(save, now);
+    const shelf = shelfState(save, now);
+
     return (
         <section className="gacha-view">
             <div className="gacha-draw-head">

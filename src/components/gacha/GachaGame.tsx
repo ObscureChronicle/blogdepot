@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS, SHELF_INTERVAL } from '../../data/gacha-config';
-import { baseSupplyState, buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, dailyState, ensureShelf, shelfState } from '../../utils/gacha-economy';
+import { buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, ensureShelf } from '../../utils/gacha-economy';
 import { openAllChests, openChest } from '../../utils/gacha-level';
 import { buildPool, collectionProgress, exchangeCard, openPack, pityLeft, toggleFavorite } from '../../utils/gacha-logic';
 import { clearSave, emptySave, exportSave, importSave, loadSave, saveSave } from '../../utils/gacha-storage';
@@ -55,7 +55,6 @@ export default function GachaGame() {
     const [trophyNotice, setTrophyNotice] = useState<TrophyNoticeInfo | null>(null);
     const [helpOpen, setHelpOpen] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
-    const [now, setNow] = useState(() => Date.now());
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -66,11 +65,6 @@ export default function GachaGame() {
     useEffect(() => {
         if (saveReady) saveSave(save);
     }, [save, saveReady]);
-
-    useEffect(() => {
-        const timer = window.setInterval(() => setNow(Date.now()), 1000);
-        return () => window.clearInterval(timer);
-    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -102,12 +96,27 @@ export default function GachaGame() {
         return () => window.clearTimeout(timer);
     }, [trophyNotice]);
 
-    const shelfSlot = Math.floor(now / SHELF_INTERVAL);
-
+    // 货架只在时段边界刷新：定时到下一个边界，而不是靠每秒时钟比对时段；
+    // 后台标签页的定时器会被节流，切回页面时再补一次
     useEffect(() => {
         if (!saveReady) return;
-        setSave((current) => ensureShelf(current, Date.now()));
-    }, [saveReady, shelfSlot]);
+        let timer = 0;
+        const refresh = () => {
+            const current = Date.now();
+            setSave((previous) => ensureShelf(previous, current));
+            window.clearTimeout(timer);
+            timer = window.setTimeout(refresh, SHELF_INTERVAL - (current % SHELF_INTERVAL) + 50);
+        };
+        const onVisibilityChange = () => {
+            if (document.visibilityState === 'visible') refresh();
+        };
+        refresh();
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        return () => {
+            window.clearTimeout(timer);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [saveReady]);
 
     const pool = useMemo(() => (cards ? buildPool(cards) : null), [cards]);
     const closeDetail = useCallback(() => setSelected(null), []);
@@ -286,9 +295,6 @@ export default function GachaGame() {
     const ownedCount = collectionProgress(cards, save).owned;
     const packTotal = PACK_ORDER.reduce((sum, key) => sum + (save.packs[key] ?? 0), 0);
     const pity = pityLeft(save.pity);
-    const base = baseSupplyState(save, now);
-    const daily = dailyState(save, now);
-    const shelf = shelfState(save, now);
 
     return (
         <div className="gacha-root">
@@ -348,9 +354,6 @@ export default function GachaGame() {
             {view === 'supply' && (
                 <SupplyView
                     save={save}
-                    base={base}
-                    daily={daily}
-                    shelf={shelf}
                     onClaimBase={handleClaimBase}
                     onClaimDaily={handleClaimDaily}
                     onClaimShelf={handleClaimShelf}

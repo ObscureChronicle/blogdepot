@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
 import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
 import { RARITY_ORDER, type GachaCard, type GachaSave } from '../../utils/gacha-types';
@@ -16,8 +17,9 @@ function formatAt(at: number): string {
 export default function StatsView({ cards, save }: StatsViewProps) {
     const progress = collectionProgress(cards, save);
     const pity = pityLeft(save.pity);
-    const byId = new Map(cards.map((card) => [card.id, card]));
+    const byId = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
     const recent = [...save.history].reverse().slice(0, 50);
+    const rarityTotal = Object.values(save.stats.rarityPulls).reduce((sum, value) => sum + value, 0);
 
     return (
         <section className="gacha-view">
@@ -71,8 +73,7 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                 <div className="gacha-rarity-stats">
                     {RARITY_ORDER.map((rarity) => {
                         const count = save.stats.rarityPulls[rarity] ?? 0;
-                        const total = Object.values(save.stats.rarityPulls).reduce((sum, value) => sum + value, 0);
-                        const ratio = total > 0 ? count / total : 0;
+                        const ratio = rarityTotal > 0 ? count / rarityTotal : 0;
                         return (
                             <div className="gacha-rarity-stat" data-rarity={rarity} key={rarity}>
                                 <span>{RARITY_LABELS[rarity]}</span>

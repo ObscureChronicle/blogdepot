@@ -758,6 +758,12 @@ html.dark .gacha-root {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
+    /* 图鉴一次列出全部卡面，屏幕外的卡跳过布局与绘制；auto 会记住渲染过的实际高度 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 24rem;
+    /* content-visibility 带绘制裁剪：留出余量，避免 SSR/UR 外描边和焦点框被裁掉，负外边距抵消布局变化 */
+    padding: 0.25rem;
+    margin: -0.25rem;
 }
 
 .gacha-binder-item .gacha-text-button {
