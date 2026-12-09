@@ -1,6 +1,17 @@
-import { GACHA_SAVE_KEY, GACHA_SAVE_VERSION, LEVEL_EXP, PACK_ORDER } from '../data/gacha-config.ts';
-import { dayKey } from './gacha-economy.ts';
-import type { GachaSave, LevelState, PackKey, TimersState } from './gacha-types.ts';
+import { GACHA_SAVE_KEY, GACHA_SAVE_VERSION, HISTORY_LIMIT, LEVEL_EXP, PACK_ORDER } from '../data/gacha-config.ts';
+import { TROPHY_TRACKS } from '../data/gacha-trophies.ts';
+import { dayKey } from './gacha-date.ts';
+import { emptyStats } from './gacha-stats.ts';
+import {
+    RARITY_ORDER,
+    type DrawHistoryEntry,
+    type GachaSave,
+    type GachaStats,
+    type LevelState,
+    type PackKey,
+    type Rarity,
+    type TimersState
+} from './gacha-types.ts';
 
 export interface StorageLike {
     getItem(key: string): string | null;
@@ -33,7 +44,11 @@ export function emptySave(now: number = Date.now()): GachaSave {
             dailyClaimed: false
         },
         level: { lv: 1, exp: 0 },
-        chests: 0
+        chests: 0,
+        stats: emptyStats(),
+        favorites: [],
+        history: [],
+        trophies: {}
     };
 }
 
@@ -62,6 +77,83 @@ function parseLevel(raw: unknown): LevelState {
     if (!Number.isInteger(lv) || (lv as number) < 1) throw new Error('等级不合法');
     if (!isNonNegativeInteger(exp) || exp >= LEVEL_EXP) throw new Error('经验不合法');
     return { lv: lv as number, exp };
+}
+
+function requireCount(value: unknown, label: string): number {
+    if (!isNonNegativeInteger(value)) throw new Error(`${label}不合法`);
+    return value;
+}
+
+function parseStats(raw: unknown): GachaStats {
+    if (!isRecord(raw)) throw new Error('存档缺少统计数据');
+    if (!isRecord(raw.packCounts)) throw new Error('包裹统计不合法');
+    if (!isRecord(raw.rarityPulls)) throw new Error('稀有度统计不合法');
+    if (typeof raw.lastPackDay !== 'string') throw new Error('连续开包日期不合法');
+
+    const packCounts = {} as Record<PackKey, number>;
+    for (const key of PACK_ORDER) packCounts[key] = requireCount(raw.packCounts[key] ?? 0, `包裹统计：${key}`);
+
+    const rarityPulls = {} as Record<Rarity, number>;
+    for (const rarity of RARITY_ORDER) rarityPulls[rarity] = requireCount(raw.rarityPulls[rarity] ?? 0, `稀有度统计：${rarity}`);
+
+    return {
+        packsOpened: requireCount(raw.packsOpened, '开包统计'),
+        packCounts,
+        rarityPulls,
+        tenPulls: requireCount(raw.tenPulls, '十连统计'),
+        goldPacks: requireCount(raw.goldPacks, '黄金包统计'),
+        rarePacks: requireCount(raw.rarePacks, '稀有包统计'),
+        twin: requireCount(raw.twin, '双黄统计'),
+        hot: requireCount(raw.hot, '连红统计'),
+        hotMax: requireCount(raw.hotMax, '最高连红统计'),
+        nightPacks: requireCount(raw.nightPacks, '夜间开包统计'),
+        dawnPacks: requireCount(raw.dawnPacks, '清晨开包统计'),
+        streak: requireCount(raw.streak, '连续开包统计'),
+        lastPackDay: raw.lastPackDay,
+        shelfClaims: requireCount(raw.shelfClaims, '货架领取统计'),
+        dailyClaims: requireCount(raw.dailyClaims, '每日领取统计'),
+        giftPacks: requireCount(raw.giftPacks, '补给领取统计'),
+        exchanges: requireCount(raw.exchanges, '兑换统计'),
+        jadeEarned: requireCount(raw.jadeEarned, '玉璧获得统计'),
+        chestsOpened: requireCount(raw.chestsOpened, '宝箱开启统计')
+    };
+}
+
+function parseFavorites(raw: unknown): string[] {
+    if (!Array.isArray(raw)) throw new Error('收藏列表不合法');
+    const favorites: string[] = [];
+    for (const item of raw) {
+        if (typeof item !== 'string' || item.length === 0) throw new Error('收藏卡号不合法');
+        if (!favorites.includes(item)) favorites.push(item);
+    }
+    return favorites;
+}
+
+function parseHistory(raw: unknown): DrawHistoryEntry[] {
+    if (!Array.isArray(raw)) throw new Error('抽卡记录不合法');
+    const history: DrawHistoryEntry[] = [];
+    for (const item of raw) {
+        if (!isRecord(item)) throw new Error('抽卡记录不合法');
+        const { cardId, rarity, pack, at } = item;
+        if (typeof cardId !== 'string' || cardId.length === 0) throw new Error('抽卡记录卡号不合法');
+        if (!RARITY_ORDER.includes(rarity as Rarity)) throw new Error('抽卡记录稀有度不合法');
+        if (!PACK_ORDER.includes(pack as PackKey)) throw new Error('抽卡记录包裹不合法');
+        if (typeof at !== 'number' || !Number.isFinite(at)) throw new Error('抽卡记录时间不合法');
+        history.push({ cardId, rarity: rarity as Rarity, pack: pack as PackKey, at });
+    }
+    return history.slice(-HISTORY_LIMIT);
+}
+
+function parseTrophies(raw: unknown): Record<string, number> {
+    if (!isRecord(raw)) throw new Error('奖杯进度不合法');
+    const seen: Record<string, number> = {};
+    for (const [id, count] of Object.entries(raw)) {
+        const track = TROPHY_TRACKS.find((item) => item.id === id);
+        if (!track) throw new Error(`未知奖杯轨道：${id}`);
+        if (!isNonNegativeInteger(count) || count > track.steps.length) throw new Error(`奖杯进度不合法：${id}`);
+        seen[id] = count;
+    }
+    return seen;
 }
 
 function parseTimers(raw: unknown): TimersState {
@@ -118,7 +210,11 @@ export function parseSave(raw: string): GachaSave {
         pity: { sr, ssr, ur, urSeen },
         timers: parseTimers(data.timers),
         level: parseLevel(data.level),
-        chests: data.chests
+        chests: data.chests,
+        stats: parseStats(data.stats),
+        favorites: parseFavorites(data.favorites),
+        history: parseHistory(data.history),
+        trophies: parseTrophies(data.trophies)
     };
 }
 

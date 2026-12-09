@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPool, collectionProgress, exchangeCard, filterCards, openPack, rollRarity, sortCardsByRarity } from '../src/utils/gacha-logic.ts';
+import { buildPool, collectionProgress, exchangeCard, filterCards, openPack, rollRarity, sortCardsByRarity, toggleFavorite } from '../src/utils/gacha-logic.ts';
 import { emptySave } from '../src/utils/gacha-storage.ts';
 import type { GachaCard, GachaSave, PackKey, Rarity } from '../src/utils/gacha-types.ts';
 
@@ -39,7 +39,10 @@ test('rollRarity: 五档权重累计正确', () => {
 });
 
 test('openPack: 没有包裹时返回 null', () => {
-    assert.equal(openPack(pool, saveWith({ 'base:1': 0 }), 'base:1', 0, () => 0), null);
+    assert.equal(
+        openPack(pool, saveWith({ 'base:1': 0 }), 'base:1', 0, () => 0),
+        null
+    );
 });
 
 test('openPack: 开包给经验并结算升级宝箱', () => {
@@ -130,10 +133,18 @@ test('exchangeCard: 玉璧足够时兑换，已拥有或不足时拒绝', () => 
 });
 
 test('filterCards / collectionProgress: 按名称、稀有度、版本与已收集筛选', () => {
-    const cards: GachaCard[] = [card('a', 'SR'), { ...card('b', 'SSR'), edition: 'dlc', subtitle: '星命诀', traits: ['霸者'] }, card('c', 'N')];
-    const save = { ...emptySave(), owned: { a: 1 } };
+    const cards: GachaCard[] = [
+        card('a', 'SR'),
+        { ...card('b', 'SSR'), edition: 'dlc', subtitle: '星命诀', traits: ['霸者'], classNames: ['骑兵'], sortKey: 'caocao' },
+        card('c', 'N')
+    ];
+    const save = { ...emptySave(), owned: { a: 1 }, favorites: ['a'] };
     assert.deepEqual(
         filterCards(cards, save, { query: '霸者' }).map((item) => item.id),
+        ['b']
+    );
+    assert.deepEqual(
+        filterCards(cards, save, { query: 'caocao' }).map((item) => item.id),
         ['b']
     );
     assert.deepEqual(
@@ -145,10 +156,34 @@ test('filterCards / collectionProgress: 按名称、稀有度、版本与已收�
         ['b']
     );
     assert.deepEqual(
+        filterCards(cards, save, { trait: '霸者' }).map((item) => item.id),
+        ['b']
+    );
+    assert.deepEqual(
+        filterCards(cards, save, { className: '骑兵' }).map((item) => item.id),
+        ['b']
+    );
+    assert.deepEqual(
         filterCards(cards, save, { ownedOnly: true }).map((item) => item.id),
         ['a']
     );
+    assert.deepEqual(
+        filterCards(cards, save, { unownedOnly: true }).map((item) => item.id),
+        ['b', 'c']
+    );
+    assert.deepEqual(
+        filterCards(cards, save, { favoriteOnly: true }).map((item) => item.id),
+        ['a']
+    );
     assert.deepEqual(collectionProgress(cards, save), { owned: 1, total: 3 });
+});
+
+test('toggleFavorite: 只收藏已拥有的卡，可再次取消', () => {
+    const base = { ...emptySave(), owned: { a: 1 } };
+    const added = toggleFavorite(base, 'a');
+    assert.deepEqual(added.favorites, ['a']);
+    assert.deepEqual(toggleFavorite(added, 'a').favorites, []);
+    assert.equal(toggleFavorite(base, 'b'), base);
 });
 
 test('sortCardsByRarity: 稀有度从高到低，同档按拼音键', () => {

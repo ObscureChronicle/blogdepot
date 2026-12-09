@@ -1,18 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
 import { baseSupplyState, buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, dailyState, ensureShelf, shelfState } from '../../utils/gacha-economy';
 import { openAllChests, openChest } from '../../utils/gacha-level';
-import { buildPool, collectionProgress, exchangeCard, openPack, pityLeft } from '../../utils/gacha-logic';
+import { buildPool, collectionProgress, exchangeCard, openPack, pityLeft, toggleFavorite } from '../../utils/gacha-logic';
 import { clearSave, emptySave, exportSave, importSave, loadSave, saveSave } from '../../utils/gacha-storage';
-import type { DrawOutcome, GachaCard, GachaSave, PackKey } from '../../utils/gacha-types';
+import { settleTrophies, trophyCount } from '../../utils/gacha-trophies';
+import type { DrawOutcome, GachaCard, GachaSave, PackKey, TrophyGain } from '../../utils/gacha-types';
 import BinderView from './BinderView';
 import CardDetail from './CardDetail';
 import DrawView from './DrawView';
 import ExchangeView from './ExchangeView';
+import HelpDialog from './HelpDialog';
 import LevelUpDialog from './LevelUpDialog';
+import StatsView from './StatsView';
 import SupplyView from './SupplyView';
+import TrophyNotice from './TrophyNotice';
+import TrophyView from './TrophyView';
 
-type View = 'draw' | 'binder' | 'exchange' | 'supply' | 'save';
+type View = 'draw' | 'binder' | 'trophy' | 'stats' | 'exchange' | 'supply' | 'save';
 
 interface LevelUpInfo {
     before: number;
@@ -21,9 +26,16 @@ interface LevelUpInfo {
     gold: number;
 }
 
+interface TrophyNoticeInfo {
+    gains: TrophyGain[];
+    exp: number;
+}
+
 const TABS: Array<{ value: View; label: string }> = [
     { value: 'draw', label: '抽卡' },
     { value: 'binder', label: '图鉴' },
+    { value: 'trophy', label: '奖杯' },
+    { value: 'stats', label: '记录' },
     { value: 'exchange', label: '兑换' },
     { value: 'supply', label: '补给' },
     { value: 'save', label: '存档' }
@@ -39,6 +51,9 @@ export default function GachaGame() {
     const [drawNonce, setDrawNonce] = useState(0);
     const [selected, setSelected] = useState<GachaCard | null>(null);
     const [levelUp, setLevelUp] = useState<LevelUpInfo | null>(null);
+    const [pendingLevelUp, setPendingLevelUp] = useState<LevelUpInfo | null>(null);
+    const [trophyNotice, setTrophyNotice] = useState<TrophyNoticeInfo | null>(null);
+    const [helpOpen, setHelpOpen] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
     const [now, setNow] = useState(() => Date.now());
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -81,6 +96,12 @@ export default function GachaGame() {
         return () => window.clearTimeout(timer);
     }, [toast]);
 
+    useEffect(() => {
+        if (!trophyNotice) return;
+        const timer = window.setTimeout(() => setTrophyNotice(null), 4800);
+        return () => window.clearTimeout(timer);
+    }, [trophyNotice]);
+
     const shelfSlot = Math.floor(now / SHELF_INTERVAL);
 
     useEffect(() => {
@@ -89,7 +110,29 @@ export default function GachaGame() {
     }, [saveReady, shelfSlot]);
 
     const pool = useMemo(() => (cards ? buildPool(cards) : null), [cards]);
-    const closeDetail = () => setSelected(null);
+    const closeDetail = useCallback(() => setSelected(null), []);
+
+    /** 统一结算奖杯与奖杯经验；升级弹窗按操作前后的存档差计算 */
+    const commitSave = (next: GachaSave, previous: GachaSave, options: { deferLevelUp?: boolean } = {}) => {
+        if (!cards) {
+            setSave(next);
+            return null;
+        }
+        const settled = settleTrophies(cards, next);
+        setSave(settled.save);
+        if (settled.gains.length > 0) setTrophyNotice({ gains: settled.gains, exp: settled.expGained });
+        if (settled.save.level.lv > previous.level.lv) {
+            const info = {
+                before: previous.level.lv,
+                after: settled.save.level.lv,
+                chests: settled.save.chests - previous.chests,
+                gold: (settled.save.packs['gold:1'] ?? 0) - (previous.packs['gold:1'] ?? 0)
+            };
+            if (options.deferLevelUp) setPendingLevelUp(info);
+            else setLevelUp(info);
+        }
+        return settled;
+    };
 
     const handleOpenPack = (packKey: PackKey) => {
         if (!pool) return;
@@ -98,10 +141,7 @@ export default function GachaGame() {
             setToast('包裹不足');
             return;
         }
-        setSave(result.save);
-        if (result.levelsGained > 0) {
-            setLevelUp({ before: result.levelBefore, after: result.levelAfter, chests: result.chestsGained, gold: result.goldGained });
-        }
+        commitSave(result.save, save, { deferLevelUp: result.outcomes.length > 1 });
         setOutcomes(result.outcomes);
         setDrawNonce((value) => value + 1);
         setView('draw');
@@ -113,7 +153,7 @@ export default function GachaGame() {
             setToast('没有可开启的宝箱');
             return;
         }
-        setSave(result.save);
+        commitSave(result.save, save);
         setToast(`宝箱开出「${PACK_TYPES[result.pack].label}」`);
     };
 
@@ -123,7 +163,7 @@ export default function GachaGame() {
             setToast('没有可开启的宝箱');
             return;
         }
-        setSave(result.save);
+        commitSave(result.save, save);
         const summary = Object.entries(result.gained)
             .map(([key, count]) => `${PACK_TYPES[key as PackKey].label}×${count}`)
             .join('、');
@@ -136,8 +176,14 @@ export default function GachaGame() {
             setToast(result.reason === 'owned' ? '已经拥有这张卡' : '玉璧不足');
             return;
         }
-        setSave(result.save);
+        commitSave(result.save, save);
         setToast(`已兑换「${card.name}」`);
+    };
+
+    const handleToggleFavorite = (card: GachaCard) => {
+        const next = toggleFavorite(save, card.id);
+        if (next === save) return;
+        commitSave(next, save);
     };
 
     const handleBuyTen = () => {
@@ -146,7 +192,7 @@ export default function GachaGame() {
             setToast('玉璧不足');
             return;
         }
-        setSave(result.save);
+        commitSave(result.save, save);
         setToast('已购买随机十连包');
     };
 
@@ -156,7 +202,7 @@ export default function GachaGame() {
             setToast('暂无可领取的基础补给');
             return;
         }
-        setSave(next);
+        commitSave(next, save);
         setToast('已领取基础补给');
     };
 
@@ -166,7 +212,7 @@ export default function GachaGame() {
             setToast('今日每日十连已领取');
             return;
         }
-        setSave(next);
+        commitSave(next, save);
         setToast('已领取每日十连包');
     };
 
@@ -176,16 +222,19 @@ export default function GachaGame() {
             setToast('该包裹已领取或货架已刷新');
             return;
         }
-        setSave(next);
+        commitSave(next, save);
         setToast('已领取货架包裹');
     };
 
     const handleReset = () => {
-        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、包裹、等级都会重置。')) return;
+        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、包裹、等级、奖杯和记录都会重置。')) return;
         clearSave();
         setSave(ensureShelf(emptySave(), Date.now()));
         setOutcomes(null);
         setLevelUp(null);
+        setPendingLevelUp(null);
+        setTrophyNotice(null);
+        setHelpOpen(false);
         setToast('存档已清空');
     };
 
@@ -203,7 +252,7 @@ export default function GachaGame() {
         if (!file) return;
         try {
             const imported = ensureShelf(importSave(await file.text()), Date.now());
-            setSave(imported);
+            commitSave(imported, imported);
             setOutcomes(null);
             setToast('存档已导入');
         } catch {
@@ -253,6 +302,7 @@ export default function GachaGame() {
                     <span>玉璧 {save.jade}</span>
                     <span>包裹 {packTotal}</span>
                     <span>宝箱 {save.chests}</span>
+                    <span>奖杯 {trophyCount(save)}</span>
                 </div>
             </header>
 
@@ -279,10 +329,18 @@ export default function GachaGame() {
                     onOpenPack={handleOpenPack}
                     onOpenChest={handleOpenChest}
                     onOpenAllChests={handleOpenAllChests}
+                    onOpenHelp={() => setHelpOpen(true)}
+                    onRevealComplete={() => {
+                        if (!pendingLevelUp) return;
+                        setLevelUp(pendingLevelUp);
+                        setPendingLevelUp(null);
+                    }}
                     onSelect={setSelected}
                 />
             )}
-            {view === 'binder' && <BinderView cards={cards} save={save} onSelect={setSelected} />}
+            {view === 'binder' && <BinderView cards={cards} save={save} onSelect={setSelected} onToggleFavorite={handleToggleFavorite} />}
+            {view === 'trophy' && <TrophyView cards={cards} save={save} />}
+            {view === 'stats' && <StatsView cards={cards} save={save} />}
             {view === 'exchange' && <ExchangeView cards={cards} save={save} onExchange={handleExchange} onBuyTen={handleBuyTen} onSelect={setSelected} />}
             {view === 'supply' && (
                 <SupplyView
@@ -330,6 +388,14 @@ export default function GachaGame() {
                             <dt>包裹</dt>
                             <dd>{packTotal} 个</dd>
                         </div>
+                        <div>
+                            <dt>最爱</dt>
+                            <dd>{save.favorites.length} 张</dd>
+                        </div>
+                        <div>
+                            <dt>奖杯</dt>
+                            <dd>{trophyCount(save)} 个</dd>
+                        </div>
                     </dl>
                     <ul className="gacha-save-packs">
                         {PACK_ORDER.map((key) => (
@@ -366,10 +432,19 @@ export default function GachaGame() {
                 </section>
             )}
 
-            {selected && <CardDetail card={selected} onClose={closeDetail} />}
+            {selected && (
+                <CardDetail
+                    card={selected}
+                    favorite={save.favorites.includes(selected.id)}
+                    onToggleFavorite={(save.owned[selected.id] ?? 0) > 0 ? handleToggleFavorite : undefined}
+                    onClose={closeDetail}
+                />
+            )}
             {levelUp && (
                 <LevelUpDialog before={levelUp.before} after={levelUp.after} chests={levelUp.chests} gold={levelUp.gold} onClose={() => setLevelUp(null)} />
             )}
+            {trophyNotice && <TrophyNotice gains={trophyNotice.gains} exp={trophyNotice.exp} onClose={() => setTrophyNotice(null)} />}
+            {helpOpen && <HelpDialog onClose={() => setHelpOpen(false)} />}
             {toast && (
                 <p className="gacha-toast" role="status" aria-live="polite">
                     {toast}

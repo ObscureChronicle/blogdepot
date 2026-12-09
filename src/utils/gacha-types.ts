@@ -60,8 +60,102 @@ export interface LevelState {
     exp: number;
 }
 
+/** 一条抽卡记录，只保留最近若干条 */
+export interface DrawHistoryEntry {
+    cardId: string;
+    rarity: Rarity;
+    pack: PackKey;
+    at: number;
+}
+
+/** 历史计数；奖杯与记录页读取这些值 */
+export interface GachaStats {
+    packsOpened: number;
+    packCounts: Record<PackKey, number>;
+    rarityPulls: Record<Rarity, number>;
+    tenPulls: number;
+    goldPacks: number;
+    rarePacks: number;
+    twin: number;
+    /** 当前连续开出 R+ 的包数 */
+    hot: number;
+    hotMax: number;
+    nightPacks: number;
+    dawnPacks: number;
+    streak: number;
+    /** 最近一次开包的本地日期键 */
+    lastPackDay: string;
+    shelfClaims: number;
+    dailyClaims: number;
+    giftPacks: number;
+    exchanges: number;
+    jadeEarned: number;
+    chestsOpened: number;
+}
+
+export type TrophyGrade = 0 | 1 | 2 | 3 | 4;
+
+export interface TrophyStep {
+    goal: number;
+    grade: TrophyGrade;
+}
+
+/** 奖杯统计；每个奖杯阶梯读取其中一个数值 */
+export interface TrophyStats {
+    packsOpened: number;
+    cards: number;
+    level: number;
+    n: number;
+    r: number;
+    sr: number;
+    ssr: number;
+    ur: number;
+    rainbow: number;
+    baseChars: number;
+    dlcChars: number;
+    classCards: number;
+    traits: number;
+    multiform: number;
+    peak: number;
+    tenPulls: number;
+    goldPacks: number;
+    rarePacks: number;
+    twin: number;
+    hotMax: number;
+    nightPacks: number;
+    dawnPacks: number;
+    streak: number;
+    shelfClaims: number;
+    dailyClaims: number;
+    giftPacks: number;
+    exchanges: number;
+    jadeEarned: number;
+    chestsOpened: number;
+    kinds: number;
+    favorites: number;
+    total: number;
+}
+
+export interface TrophyTrack {
+    id: string;
+    name: string;
+    metric: keyof TrophyStats;
+    describe: (goal: number) => string;
+    steps: TrophyStep[];
+}
+
+export type TrophySeen = Record<string, number>;
+
+export interface TrophyGain {
+    trackId: string;
+    name: string;
+    goal: number;
+    grade: TrophyGrade;
+    exp: number;
+}
+
 export interface GachaSave {
-    version: 3;
+    version: 4;
     /** 卡号 → 持有数量 */
     owned: Record<string, number>;
     jade: number;
@@ -73,6 +167,13 @@ export interface GachaSave {
     level: LevelState;
     /** 尚未开启的升级宝箱 */
     chests: number;
+    stats: GachaStats;
+    /** 收藏的卡号 */
+    favorites: string[];
+    /** 最近抽卡记录，新的在后 */
+    history: DrawHistoryEntry[];
+    /** 各奖杯轨道已领取的阶梯数 */
+    trophies: TrophySeen;
 }
 
 export interface DrawOutcome {

@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { emptySave } from '../src/utils/gacha-storage.ts';
+import { buildTrophyStats, countReached, settleTrophies, trophyCount } from '../src/utils/gacha-trophies.ts';
+import { TROPHY_TRACKS } from '../src/data/gacha-trophies.ts';
+import type { GachaCard, GachaSave } from '../src/utils/gacha-types.ts';
+
+function card(id: string, rarity: GachaCard['rarity'], overrides: Partial<GachaCard> = {}): GachaCard {
+    return { id, kind: 'character', rarity, name: id, href: `/${id}/`, sortKey: id, ...overrides };
+}
+
+function saveWithCards(cards: GachaCard[], overrides: Partial<GachaSave> = {}): GachaSave {
+    const base = emptySave(0);
+    return { ...base, owned: Object.fromEntries(cards.map((item) => [item.id, 1])), ...overrides };
+}
+
+function track(id: string) {
+    const found = TROPHY_TRACKS.find((item) => item.id === id);
+    assert.ok(found);
+    return found;
+}
+
+test('buildTrophyStats: 收藏、形态、特性、兵种与五维极值', () => {
+    const cards = [
+        card('bio:caocao:base:0', 'UR', { edition: 'base', traits: ['勇将', '勇将*'], classNames: ['骑兵'], data: [90, 60, 70, 80, 85] }),
+        card('bio:caocao:base:1', 'N', { edition: 'base' }),
+        card('bio:liubei:dlc', 'SR', { edition: 'dlc' }),
+        card('class:cavalry', 'N', { kind: 'class', classNames: ['骑兵'] })
+    ];
+    const stats = buildTrophyStats(cards, saveWithCards(cards));
+    assert.equal(stats.cards, 4);
+    assert.equal(stats.ur, 1);
+    assert.equal(stats.sr, 1);
+    assert.equal(stats.baseChars, 2);
+    assert.equal(stats.dlcChars, 1);
+    assert.equal(stats.classCards, 1);
+    assert.equal(stats.traits, 1);
+    assert.equal(stats.multiform, 1);
+    assert.equal(stats.peak, 1);
+    assert.equal(stats.rainbow, 3);
+    assert.equal(
+        stats.total,
+        countReached(track('ur'), stats) + countReached(track('multiform'), stats) + countReached(track('rainbow'), stats) + countReached(track('peak'), stats)
+    );
+});
+
+test('settleTrophies: 新阶梯发经验、写入已领取、不重复发放', () => {
+    const cards = [card('bio:caocao:base:0', 'UR', { edition: 'base' }), card('bio:caocao:base:1', 'N', { edition: 'base' })];
+    const save = saveWithCards(cards);
+    const first = settleTrophies(cards, save);
+    assert.equal(first.gains.length, 3);
+    assert.equal(first.expGained, 3);
+    assert.equal(first.levelAfter, 1);
+    assert.deepEqual(first.save.trophies, { ur: 1, multiform: 1, rainbow: 1 });
+    assert.equal(trophyCount(first.save), 3);
+
+    const second = settleTrophies(cards, first.save);
+    assert.equal(second.gains.length, 0);
+    assert.equal(second.expGained, 0);
+    assert.deepEqual(second.save.trophies, first.save.trophies);
+});
+
+test('settleTrophies: 奖杯经验接入升级、宝箱与黄金包', () => {
+    const cards = [card('bio:caocao:base:0', 'UR', { edition: 'base' }), card('bio:caocao:base:1', 'N', { edition: 'base' })];
+    const save = saveWithCards(cards, { level: { lv: 9, exp: 9 } });
+    const result = settleTrophies(cards, save);
+    assert.equal(result.levelBefore, 9);
+    assert.equal(result.levelAfter, 10);
+    assert.equal(result.save.level.lv, 10);
+    assert.equal(result.save.chests, 1);
+    assert.equal(result.save.packs['gold:1'], 1);
+    assert.equal(result.levelsGained, 1);
+    assert.ok(result.gains.some((gain) => gain.trackId === 'level'));
+});

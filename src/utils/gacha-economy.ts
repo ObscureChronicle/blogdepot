@@ -9,13 +9,9 @@ import {
     SHELF_WEIGHTS,
     SHOP_TEN_PULL_PRICE
 } from '../data/gacha-config.ts';
+import { dayKey } from './gacha-date.ts';
+import { recordBaseSupply, recordDailyClaim, recordShelfClaim } from './gacha-stats.ts';
 import type { GachaSave, PackKey, TimersState } from './gacha-types.ts';
-
-/** 本地日期键，用于每日十连 */
-export function dayKey(now: number): string {
-    const date = new Date(now);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
 
 /** 把毫秒格式化成「X 分 Y 秒」，用于倒计时 */
 export function formatDuration(ms: number): string {
@@ -60,11 +56,14 @@ export function claimBaseSupply(save: GachaSave, now: number): GachaSave {
     const state = baseSupplyState(save, now);
     if (state.pending <= 0) return save;
     const advanced = advanceBaseClock(save.timers, now);
-    return {
-        ...save,
-        packs: { ...save.packs, [BASE_GIFT_PACK]: state.held + state.pending },
-        timers: { ...save.timers, baseAt: advanced.baseAt }
-    };
+    return recordBaseSupply(
+        {
+            ...save,
+            packs: { ...save.packs, [BASE_GIFT_PACK]: state.held + state.pending },
+            timers: { ...save.timers, baseAt: advanced.baseAt }
+        },
+        state.pending
+    );
 }
 
 export interface ShelfState {
@@ -126,11 +125,11 @@ export function claimShelfOffer(save: GachaSave, index: number, now: number): Ga
     if (save.timers.shelfSlot !== slot || save.timers.shelfClaimed.includes(index)) return save;
     const key = save.timers.shelf[index];
     if (!key) return save;
-    return {
+    return recordShelfClaim({
         ...save,
         packs: { ...save.packs, [key]: (save.packs[key] ?? 0) + 1 },
         timers: { ...save.timers, shelfClaimed: [...save.timers.shelfClaimed, index] }
-    };
+    });
 }
 
 export interface DailyState {
@@ -149,11 +148,11 @@ export function dailyState(save: GachaSave, now: number): DailyState {
 
 export function claimDaily(save: GachaSave, now: number): GachaSave {
     if (dailyState(save, now).claimed) return save;
-    return {
+    return recordDailyClaim({
         ...save,
         packs: { ...save.packs, [DAILY_PACK]: (save.packs[DAILY_PACK] ?? 0) + 1 },
         timers: { ...save.timers, daily: dayKey(now), dailyClaimed: true }
-    };
+    });
 }
 
 export type BuyTenResult = { ok: true; save: GachaSave } | { ok: false; reason: 'jade'; save: GachaSave };

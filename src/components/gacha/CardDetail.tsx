@@ -4,10 +4,12 @@ import type { GachaCard } from '../../utils/gacha-types';
 
 export interface CardDetailProps {
     card: GachaCard;
+    favorite?: boolean;
+    onToggleFavorite?: (card: GachaCard) => void;
     onClose: () => void;
 }
 
-export default function CardDetail({ card, onClose }: CardDetailProps) {
+export default function CardDetail({ card, favorite = false, onToggleFavorite, onClose }: CardDetailProps) {
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') onClose();
@@ -34,9 +36,22 @@ export default function CardDetail({ card, onClose }: CardDetailProps) {
                     <span className="gacha-rarity" data-rarity={card.rarity}>
                         {RARITY_LABELS[card.rarity]}
                     </span>
-                    <button type="button" className="gacha-icon-button" onClick={onClose} aria-label="关闭" autoFocus>
-                        ×
-                    </button>
+                    <div className="gacha-modal__actions">
+                        {onToggleFavorite && (
+                            <button
+                                type="button"
+                                className="gacha-favorite gacha-favorite--text"
+                                aria-label={favorite ? '取消收藏' : '收藏'}
+                                aria-pressed={favorite}
+                                onClick={() => onToggleFavorite(card)}
+                            >
+                                {favorite ? '★ 已收藏' : '☆ 收藏'}
+                            </button>
+                        )}
+                        <button type="button" className="gacha-icon-button" onClick={onClose} aria-label="关闭" autoFocus>
+                            ×
+                        </button>
+                    </div>
                 </div>
 
                 <h2 className="gacha-modal__title">{card.name}</h2>

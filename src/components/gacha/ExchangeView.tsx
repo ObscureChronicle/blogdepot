@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { EXCHANGE_PRICE, SHOP_TEN_PULL_PRICE } from '../../data/gacha-config';
-import { sortCardsByRarity } from '../../utils/gacha-logic';
+import { filterCards, sortCardsByRarity } from '../../utils/gacha-logic';
 import type { GachaCard, GachaSave, Rarity } from '../../utils/gacha-types';
 
 export interface ExchangeViewProps {
@@ -19,20 +19,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyTen, onSele
     const [rarity, setRarity] = useState<Rarity | 'all'>('all');
     const [limit, setLimit] = useState(PAGE_SIZE);
 
-    const unowned = useMemo(() => {
-        const keyword = query.trim().toLowerCase();
-        return sortCardsByRarity(
-            cards.filter((card) => {
-                if ((save.owned[card.id] ?? 0) > 0) return false;
-                if (rarity !== 'all' && card.rarity !== rarity) return false;
-                if (!keyword) return true;
-                return [card.name, card.subtitle, card.description, ...(card.traits ?? []), ...(card.classNames ?? [])]
-                    .join(' ')
-                    .toLowerCase()
-                    .includes(keyword);
-            })
-        );
-    }, [cards, save, query, rarity]);
+    const unowned = useMemo(() => sortCardsByRarity(filterCards(cards, save, { query, rarity, unownedOnly: true })), [cards, save, query, rarity]);
 
     const visible = unowned.slice(0, limit);
 
@@ -72,7 +59,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyTen, onSele
                             setQuery(event.target.value);
                             setLimit(PAGE_SIZE);
                         }}
-                        placeholder="姓名、特性、兵种"
+                        placeholder="姓名、拼音、特性、兵种"
                     />
                 </label>
                 <label>

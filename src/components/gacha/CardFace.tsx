@@ -6,6 +6,8 @@ export interface CardFaceProps {
     ownedCount?: number;
     muted?: boolean;
     compact?: boolean;
+    favorite?: boolean;
+    onToggleFavorite?: (card: GachaCard) => void;
 }
 
 function editionLabel(card: GachaCard): string {
@@ -24,7 +26,7 @@ function TraitChip({ name }: { name: string }) {
     );
 }
 
-export default function CardFace({ card, ownedCount = 0, muted = false, compact = false }: CardFaceProps) {
+export default function CardFace({ card, ownedCount = 0, muted = false, compact = false, favorite = false, onToggleFavorite }: CardFaceProps) {
     return (
         <article className={['gacha-card', muted ? 'is-muted' : '', compact ? 'is-compact' : ''].filter(Boolean).join(' ')} data-rarity={card.rarity}>
             <div className="gacha-card__head">
@@ -33,6 +35,17 @@ export default function CardFace({ card, ownedCount = 0, muted = false, compact 
                 </span>
                 <span className="gacha-edition">{editionLabel(card)}</span>
                 {ownedCount > 0 && <span className="gacha-owned">×{ownedCount}</span>}
+                {onToggleFavorite && (
+                    <button
+                        type="button"
+                        className="gacha-favorite"
+                        aria-label={favorite ? '取消收藏' : '收藏'}
+                        aria-pressed={favorite}
+                        onClick={() => onToggleFavorite(card)}
+                    >
+                        {favorite ? '★' : '☆'}
+                    </button>
+                )}
             </div>
 
             <div className="gacha-card__title">

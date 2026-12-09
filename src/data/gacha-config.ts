@@ -44,6 +44,12 @@ export const LEVEL_EXP = 10;
 /** 每提升 10 级送 1 个黄金包 */
 export const GOLD_PACK_MILESTONE = 10;
 
+/** 抽卡记录最多保留多少条 */
+export const HISTORY_LIMIT = 100;
+
+/** 奖杯「极致」判定：五维中任意一项达到该值 */
+export const PEAK_STAT_THRESHOLD = 90;
+
 /** 升级宝箱的掉落表：基础包 60%、基础三连包 20%、稀有包 10%、超稀有包 5%、黄金包 5% */
 export const CHEST_TABLE: ReadonlyArray<{ pack: PackKey; weight: number }> = [
     { pack: 'base:1', weight: 60 },
@@ -142,4 +148,4 @@ export const CLASS_LINK_LABEL = '查看兵种词条';
 
 /** 存档 key 与版本；旧版本存档直接回退为空存档 */
 export const GACHA_SAVE_KEY = 'hohan-gacha-save';
-export const GACHA_SAVE_VERSION = 3;
+export const GACHA_SAVE_VERSION = 4;

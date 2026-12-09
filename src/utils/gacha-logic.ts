@@ -1,6 +1,7 @@
 import { DRAW_ODDS, DUPLICATE_JADE, EXCHANGE_PRICE, PACK_TYPES, PITY } from '../data/gacha-config.ts';
 import { advanceBaseClock } from './gacha-economy.ts';
 import { applyExp, expFromCards } from './gacha-level.ts';
+import { recordExchange, recordPack } from './gacha-stats.ts';
 import {
     RARITY_ORDER,
     type DrawOutcome,
@@ -24,7 +25,11 @@ export interface CardFilter {
     rarity?: Rarity | 'all';
     edition?: GachaEdition | 'all';
     kind?: GachaCardKind | 'all';
+    trait?: string;
+    className?: string;
     ownedOnly?: boolean;
+    unownedOnly?: boolean;
+    favoriteOnly?: boolean;
 }
 
 export type ExchangeResult = { ok: true; save: GachaSave } | { ok: false; reason: 'owned' | 'jade'; save: GachaSave };
@@ -171,15 +176,20 @@ export function openPack(pool: GachaPool, save: GachaSave, packKey: PackKey, now
         pity = advancePity(pity, rarity);
     }
 
-    const packed = {
-        ...save,
-        owned,
-        jade,
-        draws: save.draws + pack.size,
-        packs: { ...save.packs, [packKey]: held - 1 },
-        pity,
-        timers: advanceBaseClock(save.timers, now)
-    };
+    const packed = recordPack(
+        {
+            ...save,
+            owned,
+            jade,
+            draws: save.draws + pack.size,
+            packs: { ...save.packs, [packKey]: held - 1 },
+            pity,
+            timers: advanceBaseClock(save.timers, now)
+        },
+        packKey,
+        outcomes,
+        now
+    );
     const settled = applyExp(packed, expFromCards(outcomes.map((outcome) => outcome.card)));
 
     return {
@@ -200,8 +210,15 @@ export function exchangeCard(save: GachaSave, card: GachaCard): ExchangeResult {
     if (save.jade < price) return { ok: false, reason: 'jade', save };
     return {
         ok: true,
-        save: { ...save, jade: save.jade - price, owned: { ...save.owned, [card.id]: 1 } }
+        save: recordExchange({ ...save, jade: save.jade - price, owned: { ...save.owned, [card.id]: 1 } })
     };
+}
+
+/** 切换收藏；未持有的卡不会被收藏 */
+export function toggleFavorite(save: GachaSave, cardId: string): GachaSave {
+    if ((save.owned[cardId] ?? 0) <= 0) return save;
+    const favorites = save.favorites.includes(cardId) ? save.favorites.filter((id) => id !== cardId) : [...save.favorites, cardId];
+    return { ...save, favorites };
 }
 
 export function collectionProgress(cards: GachaCard[], save: GachaSave): { owned: number; total: number } {
@@ -214,9 +231,13 @@ export function filterCards(cards: GachaCard[], save: GachaSave, filter: CardFil
         if (filter.rarity && filter.rarity !== 'all' && card.rarity !== filter.rarity) return false;
         if (filter.edition && filter.edition !== 'all' && card.edition !== filter.edition) return false;
         if (filter.kind && filter.kind !== 'all' && card.kind !== filter.kind) return false;
+        if (filter.trait && !(card.traits ?? []).some((trait) => trait.replace(/\*$/, '') === filter.trait)) return false;
+        if (filter.className && !(card.classNames ?? []).includes(filter.className)) return false;
         if (filter.ownedOnly && (save.owned[card.id] ?? 0) === 0) return false;
+        if (filter.unownedOnly && (save.owned[card.id] ?? 0) > 0) return false;
+        if (filter.favoriteOnly && !save.favorites.includes(card.id)) return false;
         if (!query) return true;
-        const haystack = [card.name, card.subtitle, card.description, ...(card.traits ?? []), ...(card.classNames ?? [])].join(' ').toLowerCase();
+        const haystack = [card.name, card.subtitle, card.description, card.sortKey, ...(card.traits ?? []), ...(card.classNames ?? [])].join(' ').toLowerCase();
         return haystack.includes(query);
     });
 }

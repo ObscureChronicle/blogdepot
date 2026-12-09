@@ -1,4 +1,5 @@
 import { CHEST_TABLE, EXP_BY_RARITY, GOLD_PACK_MILESTONE, LEVEL_EXP } from '../data/gacha-config.ts';
+import { recordChestOpen } from './gacha-stats.ts';
 import type { GachaCard, GachaSave, PackKey, Rarity } from './gacha-types.ts';
 
 export interface ExpResult {
@@ -85,11 +86,14 @@ export function openChest(save: GachaSave, rng: () => number = Math.random): Che
     if (save.chests <= 0) return null;
     const pack = rollChest(rng);
     return {
-        save: {
-            ...save,
-            chests: save.chests - 1,
-            packs: { ...save.packs, [pack]: (save.packs[pack] ?? 0) + 1 }
-        },
+        save: recordChestOpen(
+            {
+                ...save,
+                chests: save.chests - 1,
+                packs: { ...save.packs, [pack]: (save.packs[pack] ?? 0) + 1 }
+            },
+            1
+        ),
         pack
     };
 }

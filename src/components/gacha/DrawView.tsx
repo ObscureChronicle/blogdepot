@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { CHEST_TABLE, EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES } from '../../data/gacha-config';
 import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
 import { nextGoldLevel } from '../../utils/gacha-level';
@@ -12,6 +13,8 @@ export interface DrawViewProps {
     onOpenPack: (packKey: PackKey) => void;
     onOpenChest: () => void;
     onOpenAllChests: () => void;
+    onOpenHelp: () => void;
+    onRevealComplete?: () => void;
     onSelect: (card: GachaCard) => void;
 }
 
@@ -22,12 +25,45 @@ function oddsText(packKey: PackKey): string {
         .join(' / ');
 }
 
-export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenChest, onOpenAllChests, onSelect }: DrawViewProps) {
+export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenChest, onOpenAllChests, onOpenHelp, onRevealComplete, onSelect }: DrawViewProps) {
     const owned = collectionProgress(cards, save).owned;
     const pity = pityLeft(save.pity);
     const available = PACK_ORDER.filter((key) => (save.packs[key] ?? 0) > 0);
     const expGained = outcomes ? outcomes.reduce((sum, outcome) => sum + EXP_BY_RARITY[outcome.card.rarity], 0) : 0;
     const chestOdds = CHEST_TABLE.map((row) => `${PACK_TYPES[row.pack].label} ${row.weight}%`).join(' / ');
+    const [reveal, setReveal] = useState({ draw: -1, count: 0 });
+    const completedDraw = useRef<number | null>(null);
+    const revealed = reveal.draw === drawNonce ? reveal.count : 0;
+
+    useEffect(() => {
+        if (!outcomes || outcomes.length === 0) return;
+        if (reveal.draw !== drawNonce || reveal.count < outcomes.length) return;
+        if (completedDraw.current === drawNonce) return;
+        completedDraw.current = drawNonce;
+        onRevealComplete?.();
+    }, [reveal, outcomes, drawNonce, onRevealComplete]);
+
+    useEffect(() => {
+        if (!outcomes || outcomes.length === 0) {
+            setReveal({ draw: drawNonce, count: 0 });
+            return;
+        }
+        if (typeof window === 'undefined' || outcomes.length <= 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setReveal({ draw: drawNonce, count: outcomes.length });
+            return;
+        }
+        setReveal({ draw: drawNonce, count: 0 });
+        let timer = 0;
+        timer = window.setInterval(() => {
+            setReveal((current) => {
+                if (current.draw !== drawNonce) return current;
+                const next = Math.min(outcomes.length, current.count + 1);
+                if (next >= outcomes.length) window.clearInterval(timer);
+                return { draw: drawNonce, count: next };
+            });
+        }, 260);
+        return () => window.clearInterval(timer);
+    }, [outcomes, drawNonce]);
 
     return (
         <section className="gacha-view">
@@ -38,7 +74,12 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                         已收集 {owned} / {cards.length} 张，累计抽卡 {save.draws} 次。
                     </p>
                 </div>
-                <p className="gacha-jade">玉璧 {save.jade}</p>
+                <div className="gacha-draw-head__actions">
+                    <p className="gacha-jade">玉璧 {save.jade}</p>
+                    <button type="button" className="gacha-button" onClick={onOpenHelp}>
+                        规则说明
+                    </button>
+                </div>
             </div>
 
             <div className="gacha-level">
@@ -118,26 +159,50 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
 
             {outcomes && outcomes.length > 0 && (
                 <div className="gacha-result" key={drawNonce}>
-                    <h3>本次结果</h3>
-                    <p>
-                        {outcomes.filter((outcome) => outcome.duplicate).length > 0 ? '重复卡已自动换成玉璧。' : '全部为新卡。'}本次经验 +{expGained}。
-                    </p>
+                    <div className="gacha-result__head">
+                        <div>
+                            <h3>本次结果</h3>
+                            <p>
+                                {outcomes.filter((outcome) => outcome.duplicate).length > 0 ? '重复卡已自动换成玉璧。' : '全部为新卡。'}本次经验 +{expGained}。
+                            </p>
+                        </div>
+                        {revealed < outcomes.length && (
+                            <button type="button" className="gacha-button" onClick={() => setReveal({ draw: drawNonce, count: outcomes.length })}>
+                                跳过动画
+                            </button>
+                        )}
+                    </div>
                     <div className="gacha-result-grid">
-                        {outcomes.map((outcome, index) => (
-                            <div className="gacha-result__item" data-rarity={outcome.card.rarity} key={`${outcome.card.id}-${index}`}>
-                                <CardFace card={outcome.card} ownedCount={save.owned[outcome.card.id]} />
-                                <div className="gacha-result__badges">
-                                    {outcome.duplicate ? (
-                                        <span className="gacha-badge gacha-badge--dup">重复 +{outcome.jadeGained} 玉璧</span>
+                        {outcomes.map((outcome, index) => {
+                            const shown = index < revealed;
+                            return (
+                                <div
+                                    className={['gacha-result__item', shown ? 'is-revealed' : 'is-hidden'].join(' ')}
+                                    data-rarity={outcome.card.rarity}
+                                    key={`${outcome.card.id}-${index}`}
+                                >
+                                    {shown ? (
+                                        <>
+                                            <CardFace card={outcome.card} ownedCount={save.owned[outcome.card.id]} />
+                                            <div className="gacha-result__badges">
+                                                {outcome.duplicate ? (
+                                                    <span className="gacha-badge gacha-badge--dup">重复 +{outcome.jadeGained} 玉璧</span>
+                                                ) : (
+                                                    <span className="gacha-badge">首次获得</span>
+                                                )}
+                                                <button type="button" className="gacha-text-button" onClick={() => onSelect(outcome.card)}>
+                                                    详情
+                                                </button>
+                                            </div>
+                                        </>
                                     ) : (
-                                        <span className="gacha-badge">首次获得</span>
+                                        <div className="gacha-reveal-back" aria-label="未翻开的卡">
+                                            <span>？</span>
+                                        </div>
                                     )}
-                                    <button type="button" className="gacha-text-button" onClick={() => onSelect(outcome.card)}>
-                                        详情
-                                    </button>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             )}
