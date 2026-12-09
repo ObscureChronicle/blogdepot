@@ -29,7 +29,7 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
             <div className="gacha-modal__panel gacha-help" role="dialog" aria-modal="true" aria-label="概率与规则" onClick={(event) => event.stopPropagation()}>
                 <div className="gacha-modal__head">
                     <h2 className="gacha-modal__title">概率与规则</h2>
-                    <button type="button" className="gacha-modal__close" aria-label="关闭" onClick={onClose}>
+                    <button type="button" className="gacha-icon-button" aria-label="关闭" onClick={onClose}>
                         ×
                     </button>
                 </div>

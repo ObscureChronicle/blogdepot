@@ -289,7 +289,6 @@ html.dark .gacha-root {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    animation: gacha-card-in 0.32s ease-out both;
 }
 
 @keyframes gacha-card-in {
@@ -1487,7 +1486,8 @@ html.dark .gacha-root {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .gacha-result__item {
+    .gacha-result__item.is-revealed,
+    .gacha-result__item.is-revealed[data-rarity] .gacha-card {
         animation: none;
     }
 }

@@ -244,8 +244,11 @@ export default function GachaGame() {
         const anchor = document.createElement('a');
         anchor.href = url;
         anchor.download = 'hohan-gacha-save.json';
+        document.body.append(anchor);
         anchor.click();
-        URL.revokeObjectURL(url);
+        anchor.remove();
+        // 同步释放会让部分浏览器在下载开始前就失去 URL，延后到下一轮事件循环
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
     };
 
     const handleImport = async (file: File | undefined) => {

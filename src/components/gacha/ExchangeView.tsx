@@ -91,7 +91,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyTen, onSele
                         return (
                             <li className="gacha-exchange-row" data-rarity={card.rarity} key={card.id}>
                                 <span className="gacha-rarity" data-rarity={card.rarity}>
-                                    {card.rarity}
+                                    {RARITY_LABELS[card.rarity]}
                                 </span>
                                 <div className="gacha-exchange-row__name">
                                     <strong>{card.name}</strong>
