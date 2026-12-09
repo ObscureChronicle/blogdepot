@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPool, collectionProgress, exchangeCard, filterCards, openPack, rollRarity, sortCardsByRarity, toggleFavorite } from '../src/utils/gacha-logic.ts';
+import {
+    buildPool,
+    collectionProgress,
+    exchangeCard,
+    filterCards,
+    formatOdds,
+    openPack,
+    rollRarity,
+    sortCardsByRarity,
+    toggleFavorite
+} from '../src/utils/gacha-logic.ts';
 import { emptySave } from '../src/utils/gacha-storage.ts';
 import type { GachaCard, GachaSave, PackKey, Rarity } from '../src/utils/gacha-types.ts';
 
@@ -184,6 +194,12 @@ test('toggleFavorite: 只收藏已拥有的卡，可再次取消', () => {
     assert.deepEqual(added.favorites, ['a']);
     assert.deepEqual(toggleFavorite(added, 'a').favorites, []);
     assert.equal(toggleFavorite(base, 'b'), base);
+});
+
+test('formatOdds: 按稀有度从低到高列出非零档位，忽略 0 与缺省', () => {
+    assert.equal(formatOdds({ UR: 10, SSR: 90 }), '英 90% / 奇 10%');
+    assert.equal(formatOdds({ N: 0, R: 50, SR: 50 }), '众 50% / 才 50%');
+    assert.equal(formatOdds({}), '');
 });
 
 test('sortCardsByRarity: 稀有度从高到低，同档按拼音键', () => {

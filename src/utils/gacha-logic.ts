@@ -1,4 +1,4 @@
-import { DRAW_ODDS, DUPLICATE_JADE, EXCHANGE_PRICE, PACK_TYPES, PITY } from '../data/gacha-config.ts';
+import { DRAW_ODDS, DUPLICATE_JADE, EXCHANGE_PRICE, PACK_TYPES, PITY, RARITY_LABELS } from '../data/gacha-config.ts';
 import { advanceBaseClock } from './gacha-economy.ts';
 import { applyExp, expFromCards } from './gacha-level.ts';
 import { recordExchange, recordPack } from './gacha-stats.ts';
@@ -105,6 +105,13 @@ export function pityLeft(pity: PityState): { sr: number; ssr: number; ur: number
         ssr: Math.max(1, PITY.ssr - pity.ssr),
         ur: Math.max(1, urPityLimit(pity) - pity.ur)
     };
+}
+
+/** 概率文案：按稀有度从低到高列出非零档位，如「庸 70% / 众 15% / …」 */
+export function formatOdds(odds: Partial<Record<Rarity, number>>): string {
+    return RARITY_ORDER.filter((rarity) => (odds[rarity] ?? 0) > 0)
+        .map((rarity) => `${RARITY_LABELS[rarity]} ${odds[rarity]}%`)
+        .join(' / ');
 }
 
 function hasTier(odds: Partial<Record<Rarity, number>>, rarity: Rarity): boolean {

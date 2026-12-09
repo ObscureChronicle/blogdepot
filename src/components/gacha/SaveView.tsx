@@ -1,0 +1,113 @@
+import { useRef } from 'react';
+import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
+import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
+import { exportSave } from '../../utils/gacha-storage';
+import { trophyCount } from '../../utils/gacha-trophies';
+import type { GachaCard, GachaSave } from '../../utils/gacha-types';
+
+export interface SaveViewProps {
+    cards: GachaCard[];
+    save: GachaSave;
+    onImport: (file: File) => void;
+    onReset: () => void;
+}
+
+function downloadSave(save: GachaSave) {
+    const blob = new Blob([exportSave(save)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'hohan-gacha-save.json';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    // 同步释放会让部分浏览器在下载开始前就失去 URL，延后到下一轮事件循环
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+export default function SaveView({ cards, save, onImport, onReset }: SaveViewProps) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const ownedCount = collectionProgress(cards, save).owned;
+    const packTotal = PACK_ORDER.reduce((sum, key) => sum + (save.packs[key] ?? 0), 0);
+    const pity = pityLeft(save.pity);
+
+    return (
+        <section className="gacha-view">
+            <div className="gacha-draw-head">
+                <div>
+                    <h2>存档</h2>
+                    <p>存档保存在当前浏览器；换设备时用导出/导入迁移。</p>
+                </div>
+            </div>
+            <dl className="gacha-save-stats">
+                <div>
+                    <dt>等级</dt>
+                    <dd>
+                        Lv.{save.level.lv}（{save.level.exp} / {LEVEL_EXP}）
+                    </dd>
+                </div>
+                <div>
+                    <dt>升级宝箱</dt>
+                    <dd>{save.chests} 个</dd>
+                </div>
+                <div>
+                    <dt>收藏</dt>
+                    <dd>{ownedCount} 张</dd>
+                </div>
+                <div>
+                    <dt>玉璧</dt>
+                    <dd>{save.jade}</dd>
+                </div>
+                <div>
+                    <dt>抽卡次数</dt>
+                    <dd>{save.draws}</dd>
+                </div>
+                <div>
+                    <dt>包裹</dt>
+                    <dd>{packTotal} 个</dd>
+                </div>
+                <div>
+                    <dt>最爱</dt>
+                    <dd>{save.favorites.length} 张</dd>
+                </div>
+                <div>
+                    <dt>奖杯</dt>
+                    <dd>{trophyCount(save)} 个</dd>
+                </div>
+            </dl>
+            <ul className="gacha-save-packs">
+                {PACK_ORDER.map((key) => (
+                    <li key={key}>
+                        <span>{PACK_TYPES[key].label}</span>
+                        <strong>{save.packs[key] ?? 0}</strong>
+                    </li>
+                ))}
+            </ul>
+            <p className="gacha-pity-line">
+                保底：{RARITY_LABELS.SR}+ 再 {pity.sr} 抽 · {RARITY_LABELS.SSR}+ 再 {pity.ssr} 抽 · {RARITY_LABELS.UR} 再 {pity.ur} 抽
+            </p>
+            <div className="gacha-draw-actions">
+                <button type="button" className="gacha-button" onClick={() => downloadSave(save)}>
+                    导出存档
+                </button>
+                <button type="button" className="gacha-button" onClick={() => fileInputRef.current?.click()}>
+                    导入存档
+                </button>
+                <button type="button" className="gacha-button gacha-button--danger" onClick={onReset}>
+                    清空存档
+                </button>
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                    onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) onImport(file);
+                        event.target.value = '';
+                    }}
+                />
+            </div>
+        </section>
+    );
+}

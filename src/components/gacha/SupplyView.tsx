@@ -1,6 +1,7 @@
-import { BASE_GIFT_CAP, BASE_GIFT_INTERVAL, PACK_TYPES, RARITY_LABELS, SHELF_INTERVAL } from '../../data/gacha-config';
+import { BASE_GIFT_CAP, BASE_GIFT_INTERVAL, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
 import { baseSupplyState, dailyState, formatDuration, shelfState } from '../../utils/gacha-economy';
-import { RARITY_ORDER, type GachaSave, type PackKey } from '../../utils/gacha-types';
+import { formatOdds } from '../../utils/gacha-logic';
+import type { GachaSave } from '../../utils/gacha-types';
 import { useNow } from './useNow';
 
 export interface SupplyViewProps {
@@ -8,13 +9,6 @@ export interface SupplyViewProps {
     onClaimBase: () => void;
     onClaimDaily: () => void;
     onClaimShelf: (index: number) => void;
-}
-
-function oddsText(packKey: PackKey): string {
-    const pack = PACK_TYPES[packKey];
-    return RARITY_ORDER.filter((rarity) => (pack.odds[rarity] ?? 0) > 0)
-        .map((rarity) => `${RARITY_LABELS[rarity]} ${pack.odds[rarity]}%`)
-        .join(' / ');
 }
 
 export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShelf }: SupplyViewProps) {
@@ -88,7 +82,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                                 <p>
                                     {pack.size} 张 · {pack.note}
                                 </p>
-                                <p className="gacha-pack__odds">{oddsText(key)}</p>
+                                <p className="gacha-pack__odds">{formatOdds(pack.odds)}</p>
                                 <button
                                     type="button"
                                     className="gacha-button gacha-button--small"

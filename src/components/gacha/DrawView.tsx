@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { CHEST_TABLE, EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
-import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
+import { collectionProgress, formatOdds, pityLeft } from '../../utils/gacha-logic';
 import { nextGoldLevel } from '../../utils/gacha-level';
-import { RARITY_ORDER, type DrawOutcome, type GachaCard, type GachaSave, type PackKey } from '../../utils/gacha-types';
+import type { DrawOutcome, GachaCard, GachaSave, PackKey } from '../../utils/gacha-types';
 import CardFace from './CardFace';
 
 export interface DrawViewProps {
@@ -16,13 +16,6 @@ export interface DrawViewProps {
     onOpenHelp: () => void;
     onRevealComplete?: () => void;
     onSelect: (card: GachaCard) => void;
-}
-
-function oddsText(packKey: PackKey): string {
-    const pack = PACK_TYPES[packKey];
-    return RARITY_ORDER.filter((rarity) => (pack.odds[rarity] ?? 0) > 0)
-        .map((rarity) => `${RARITY_LABELS[rarity]} ${pack.odds[rarity]}%`)
-        .join(' / ');
 }
 
 export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenChest, onOpenAllChests, onOpenHelp, onRevealComplete, onSelect }: DrawViewProps) {
@@ -150,7 +143,7 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                                 <p>
                                     {pack.size} 张 · {pack.note}
                                 </p>
-                                <p className="gacha-pack__odds">{oddsText(key)}</p>
+                                <p className="gacha-pack__odds">{formatOdds(pack.odds)}</p>
                                 <button type="button" className="gacha-button gacha-button--primary" onClick={() => onOpenPack(key)}>
                                     开启
                                 </button>
