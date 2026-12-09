@@ -1,5 +1,6 @@
-import { PACK_ORDER, PACK_TYPES } from '../../data/gacha-config';
+import { CHEST_TABLE, EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES } from '../../data/gacha-config';
 import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
+import { nextGoldLevel } from '../../utils/gacha-level';
 import { RARITY_ORDER, type DrawOutcome, type GachaCard, type GachaSave, type PackKey } from '../../utils/gacha-types';
 import CardFace from './CardFace';
 
@@ -9,6 +10,8 @@ export interface DrawViewProps {
     outcomes: DrawOutcome[] | null;
     drawNonce: number;
     onOpenPack: (packKey: PackKey) => void;
+    onOpenChest: () => void;
+    onOpenAllChests: () => void;
     onSelect: (card: GachaCard) => void;
 }
 
@@ -19,10 +22,12 @@ function oddsText(packKey: PackKey): string {
         .join(' / ');
 }
 
-export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onSelect }: DrawViewProps) {
+export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenChest, onOpenAllChests, onSelect }: DrawViewProps) {
     const owned = collectionProgress(cards, save).owned;
     const pity = pityLeft(save.pity);
     const available = PACK_ORDER.filter((key) => (save.packs[key] ?? 0) > 0);
+    const expGained = outcomes ? outcomes.reduce((sum, outcome) => sum + EXP_BY_RARITY[outcome.card.rarity], 0) : 0;
+    const chestOdds = CHEST_TABLE.map((row) => `${PACK_TYPES[row.pack].label} ${row.weight}%`).join(' / ');
 
     return (
         <section className="gacha-view">
@@ -34,6 +39,36 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                     </p>
                 </div>
                 <p className="gacha-jade">玉璧 {save.jade}</p>
+            </div>
+
+            <div className="gacha-level">
+                <div className="gacha-level__head">
+                    <span className="gacha-level__lv">Lv.{save.level.lv}</span>
+                    <span className="gacha-level__exp">
+                        {save.level.exp} / {LEVEL_EXP} 经验
+                    </span>
+                </div>
+                <div className="gacha-level__bar" role="progressbar" aria-valuemin={0} aria-valuemax={LEVEL_EXP} aria-valuenow={save.level.exp}>
+                    <span style={{ width: `${(save.level.exp / LEVEL_EXP) * 100}%` }} />
+                </div>
+                <p>
+                    每 {LEVEL_EXP} 点经验提升 1 级并获得 1 个宝箱；每 10 级额外获得 1 个黄金包（下一份 Lv.{nextGoldLevel(save.level.lv)}）。等级不影响抽卡概率。
+                </p>
+            </div>
+
+            <div className="gacha-chest">
+                <div>
+                    <h3>升级宝箱 ×{save.chests}</h3>
+                    <p>每升 1 级获得 1 个宝箱，可开出：{chestOdds}。</p>
+                </div>
+                <div className="gacha-chest__actions">
+                    <button type="button" className="gacha-button" disabled={save.chests <= 0} onClick={onOpenChest}>
+                        开启一个
+                    </button>
+                    <button type="button" className="gacha-button gacha-button--accent" disabled={save.chests <= 0} onClick={onOpenAllChests}>
+                        全部开启
+                    </button>
+                </div>
             </div>
 
             <div className="gacha-pity">
@@ -83,13 +118,13 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
 
             {outcomes && outcomes.length > 0 && (
                 <div className="gacha-result" key={drawNonce}>
-                    <div className="gacha-result__head">
-                        <h3>本次结果</h3>
-                        <p>{outcomes.filter((outcome) => outcome.duplicate).length > 0 ? '重复卡已自动换成玉璧。' : '全部为新卡。'}</p>
-                    </div>
+                    <h3>本次结果</h3>
+                    <p>
+                        {outcomes.filter((outcome) => outcome.duplicate).length > 0 ? '重复卡已自动换成玉璧。' : '全部为新卡。'}本次经验 +{expGained}。
+                    </p>
                     <div className="gacha-result-grid">
                         {outcomes.map((outcome, index) => (
-                            <div className="gacha-result__item" key={`${outcome.card.id}-${index}`} style={{ animationDelay: `${index * 45}ms` }}>
+                            <div className="gacha-result__item" data-rarity={outcome.card.rarity} key={`${outcome.card.id}-${index}`}>
                                 <CardFace card={outcome.card} ownedCount={save.owned[outcome.card.id]} />
                                 <div className="gacha-result__badges">
                                     {outcome.duplicate ? (

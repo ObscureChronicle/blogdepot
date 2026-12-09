@@ -54,8 +54,14 @@ export interface TimersState {
     dailyClaimed: boolean;
 }
 
+/** 等级与当前等级内的经验；每级所需经验见 LEVEL_EXP */
+export interface LevelState {
+    lv: number;
+    exp: number;
+}
+
 export interface GachaSave {
-    version: 2;
+    version: 3;
     /** 卡号 → 持有数量 */
     owned: Record<string, number>;
     jade: number;
@@ -64,6 +70,9 @@ export interface GachaSave {
     packs: Record<PackKey, number>;
     pity: PityState;
     timers: TimersState;
+    level: LevelState;
+    /** 尚未开启的升级宝箱 */
+    chests: number;
 }
 
 export interface DrawOutcome {

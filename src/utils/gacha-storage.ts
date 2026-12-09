@@ -1,6 +1,6 @@
-import { GACHA_SAVE_KEY, GACHA_SAVE_VERSION, PACK_ORDER } from '../data/gacha-config.ts';
+import { GACHA_SAVE_KEY, GACHA_SAVE_VERSION, LEVEL_EXP, PACK_ORDER } from '../data/gacha-config.ts';
 import { dayKey } from './gacha-economy.ts';
-import type { GachaSave, PackKey, TimersState } from './gacha-types.ts';
+import type { GachaSave, LevelState, PackKey, TimersState } from './gacha-types.ts';
 
 export interface StorageLike {
     getItem(key: string): string | null;
@@ -31,7 +31,9 @@ export function emptySave(now: number = Date.now()): GachaSave {
             shelfClaimed: [],
             daily: dayKey(now),
             dailyClaimed: false
-        }
+        },
+        level: { lv: 1, exp: 0 },
+        chests: 0
     };
 }
 
@@ -52,6 +54,14 @@ function parsePacks(raw: unknown): Record<PackKey, number> {
         packs[key] = value;
     }
     return packs;
+}
+
+function parseLevel(raw: unknown): LevelState {
+    if (!isRecord(raw)) throw new Error('存档缺少等级数据');
+    const { lv, exp } = raw;
+    if (!Number.isInteger(lv) || (lv as number) < 1) throw new Error('等级不合法');
+    if (!isNonNegativeInteger(exp) || exp >= LEVEL_EXP) throw new Error('经验不合法');
+    return { lv: lv as number, exp };
 }
 
 function parseTimers(raw: unknown): TimersState {
@@ -97,6 +107,8 @@ export function parseSave(raw: string): GachaSave {
     if (!isNonNegativeInteger(sr) || !isNonNegativeInteger(ssr) || !isNonNegativeInteger(ur)) throw new Error('保底计数不合法');
     if (typeof urSeen !== 'boolean') throw new Error('UR 保底状态不合法');
 
+    if (!isNonNegativeInteger(data.chests)) throw new Error('宝箱数量不合法');
+
     return {
         version: GACHA_SAVE_VERSION,
         owned,
@@ -104,7 +116,9 @@ export function parseSave(raw: string): GachaSave {
         draws,
         packs,
         pity: { sr, ssr, ur, urSeen },
-        timers: parseTimers(data.timers)
+        timers: parseTimers(data.timers),
+        level: parseLevel(data.level),
+        chests: data.chests
     };
 }
 
@@ -121,13 +135,13 @@ function defaultStorage(): StorageLike | null {
     }
 }
 
-export function loadSave(storage: StorageLike | null = defaultStorage()): GachaSave {
-    if (!storage) return emptySave();
+export function loadSave(storage: StorageLike | null = defaultStorage(), now: number = Date.now()): GachaSave {
+    if (!storage) return emptySave(now);
     try {
         const raw = storage.getItem(GACHA_SAVE_KEY);
-        return raw ? parseSave(raw) : emptySave();
+        return raw ? parseSave(raw) : emptySave(now);
     } catch {
-        return emptySave();
+        return emptySave(now);
     }
 }
 

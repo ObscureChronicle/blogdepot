@@ -42,6 +42,24 @@ test('openPack: 没有包裹时返回 null', () => {
     assert.equal(openPack(pool, saveWith({ 'base:1': 0 }), 'base:1', 0, () => 0), null);
 });
 
+test('openPack: 开包给经验并结算升级宝箱', () => {
+    const save = saveWith({ 'base:1': 1 }, { level: { lv: 1, exp: 9 } });
+    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    assert.equal(result.outcomes[0].card.rarity, 'N');
+    assert.equal(result.expGained, 1);
+    assert.equal(result.levelsGained, 1);
+    assert.deepEqual(result.save.level, { lv: 2, exp: 0 });
+    assert.equal(result.save.chests, 1);
+});
+
+test('openPack: 升到 10 的倍数时送黄金包', () => {
+    const save = saveWith({ 'base:1': 1 }, { level: { lv: 9, exp: 9 } });
+    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    assert.equal(result.levelAfter, 10);
+    assert.equal(result.goldGained, 1);
+    assert.equal(result.save.packs['gold:1'], 1);
+});
+
 test('openPack: 单包消耗库存，重复卡返还玉璧', () => {
     const save = saveWith({ 'base:1': 2 });
     const first = openPack(pool, save, 'base:1', 0, () => 0)!;
@@ -98,6 +116,9 @@ test('exchangeCard: 玉璧足够时兑换，已拥有或不足时拒绝', () => 
     assert.equal(enough.ok, true);
     assert.equal(enough.save.jade, 0);
     assert.equal(enough.save.owned.sr, 1);
+    // 直接兑换不给经验
+    assert.deepEqual(enough.save.level, { lv: 1, exp: 0 });
+    assert.equal(enough.save.chests, 0);
 
     const owned = exchangeCard({ ...emptySave(), jade: 80, owned: { sr: 1 } }, sr);
     assert.equal(owned.ok, false);

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PACK_ORDER, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
 import { baseSupplyState, buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, dailyState, ensureShelf, shelfState } from '../../utils/gacha-economy';
+import { openAllChests, openChest } from '../../utils/gacha-level';
 import { buildPool, collectionProgress, exchangeCard, openPack, pityLeft } from '../../utils/gacha-logic';
 import { clearSave, emptySave, exportSave, importSave, loadSave, saveSave } from '../../utils/gacha-storage';
 import type { DrawOutcome, GachaCard, GachaSave, PackKey } from '../../utils/gacha-types';
@@ -8,9 +9,17 @@ import BinderView from './BinderView';
 import CardDetail from './CardDetail';
 import DrawView from './DrawView';
 import ExchangeView from './ExchangeView';
+import LevelUpDialog from './LevelUpDialog';
 import SupplyView from './SupplyView';
 
 type View = 'draw' | 'binder' | 'exchange' | 'supply' | 'save';
+
+interface LevelUpInfo {
+    before: number;
+    after: number;
+    chests: number;
+    gold: number;
+}
 
 const TABS: Array<{ value: View; label: string }> = [
     { value: 'draw', label: '抽卡' },
@@ -29,6 +38,7 @@ export default function GachaGame() {
     const [outcomes, setOutcomes] = useState<DrawOutcome[] | null>(null);
     const [drawNonce, setDrawNonce] = useState(0);
     const [selected, setSelected] = useState<GachaCard | null>(null);
+    const [levelUp, setLevelUp] = useState<LevelUpInfo | null>(null);
     const [toast, setToast] = useState<string | null>(null);
     const [now, setNow] = useState(() => Date.now());
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -79,7 +89,7 @@ export default function GachaGame() {
     }, [saveReady, shelfSlot]);
 
     const pool = useMemo(() => (cards ? buildPool(cards) : null), [cards]);
-    const closeDetail = useCallback(() => setSelected(null), []);
+    const closeDetail = () => setSelected(null);
 
     const handleOpenPack = (packKey: PackKey) => {
         if (!pool) return;
@@ -89,9 +99,35 @@ export default function GachaGame() {
             return;
         }
         setSave(result.save);
+        if (result.levelsGained > 0) {
+            setLevelUp({ before: result.levelBefore, after: result.levelAfter, chests: result.chestsGained, gold: result.goldGained });
+        }
         setOutcomes(result.outcomes);
         setDrawNonce((value) => value + 1);
         setView('draw');
+    };
+
+    const handleOpenChest = () => {
+        const result = openChest(save);
+        if (!result) {
+            setToast('没有可开启的宝箱');
+            return;
+        }
+        setSave(result.save);
+        setToast(`宝箱开出「${PACK_TYPES[result.pack].label}」`);
+    };
+
+    const handleOpenAllChests = () => {
+        const result = openAllChests(save);
+        if (result.count <= 0) {
+            setToast('没有可开启的宝箱');
+            return;
+        }
+        setSave(result.save);
+        const summary = Object.entries(result.gained)
+            .map(([key, count]) => `${PACK_TYPES[key as PackKey].label}×${count}`)
+            .join('、');
+        setToast(`开启 ${result.count} 个宝箱：${summary}`);
     };
 
     const handleExchange = (card: GachaCard) => {
@@ -145,10 +181,11 @@ export default function GachaGame() {
     };
 
     const handleReset = () => {
-        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、包裹和保底都会重置。')) return;
+        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、包裹、等级都会重置。')) return;
         clearSave();
         setSave(ensureShelf(emptySave(), Date.now()));
         setOutcomes(null);
+        setLevelUp(null);
         setToast('存档已清空');
     };
 
@@ -165,8 +202,8 @@ export default function GachaGame() {
     const handleImport = async (file: File | undefined) => {
         if (!file) return;
         try {
-            const imported = importSave(await file.text());
-            setSave(ensureShelf(imported, Date.now()));
+            const imported = ensureShelf(importSave(await file.text()), Date.now());
+            setSave(imported);
             setOutcomes(null);
             setToast('存档已导入');
         } catch {
@@ -210,10 +247,12 @@ export default function GachaGame() {
                     <p>以站内人物与兵种词条为卡池，收集五维、特性与形态。</p>
                 </div>
                 <div className="gacha-header__stats">
+                    <span>Lv.{save.level.lv}</span>
                     <span>卡池 {cards.length}</span>
                     <span>已收集 {ownedCount}</span>
                     <span>玉璧 {save.jade}</span>
                     <span>包裹 {packTotal}</span>
+                    <span>宝箱 {save.chests}</span>
                 </div>
             </header>
 
@@ -232,12 +271,29 @@ export default function GachaGame() {
             </nav>
 
             {view === 'draw' && (
-                <DrawView cards={cards} save={save} outcomes={outcomes} drawNonce={drawNonce} onOpenPack={handleOpenPack} onSelect={setSelected} />
+                <DrawView
+                    cards={cards}
+                    save={save}
+                    outcomes={outcomes}
+                    drawNonce={drawNonce}
+                    onOpenPack={handleOpenPack}
+                    onOpenChest={handleOpenChest}
+                    onOpenAllChests={handleOpenAllChests}
+                    onSelect={setSelected}
+                />
             )}
             {view === 'binder' && <BinderView cards={cards} save={save} onSelect={setSelected} />}
             {view === 'exchange' && <ExchangeView cards={cards} save={save} onExchange={handleExchange} onBuyTen={handleBuyTen} onSelect={setSelected} />}
             {view === 'supply' && (
-                <SupplyView save={save} base={base} daily={daily} shelf={shelf} onClaimBase={handleClaimBase} onClaimDaily={handleClaimDaily} onClaimShelf={handleClaimShelf} />
+                <SupplyView
+                    save={save}
+                    base={base}
+                    daily={daily}
+                    shelf={shelf}
+                    onClaimBase={handleClaimBase}
+                    onClaimDaily={handleClaimDaily}
+                    onClaimShelf={handleClaimShelf}
+                />
             )}
             {view === 'save' && (
                 <section className="gacha-view">
@@ -248,6 +304,16 @@ export default function GachaGame() {
                         </div>
                     </div>
                     <dl className="gacha-save-stats">
+                        <div>
+                            <dt>等级</dt>
+                            <dd>
+                                Lv.{save.level.lv}（{save.level.exp} / {LEVEL_EXP}）
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>升级宝箱</dt>
+                            <dd>{save.chests} 个</dd>
+                        </div>
                         <div>
                             <dt>收藏</dt>
                             <dd>{ownedCount} 张</dd>
@@ -301,6 +367,9 @@ export default function GachaGame() {
             )}
 
             {selected && <CardDetail card={selected} onClose={closeDetail} />}
+            {levelUp && (
+                <LevelUpDialog before={levelUp.before} after={levelUp.after} chests={levelUp.chests} gold={levelUp.gold} onClose={() => setLevelUp(null)} />
+            )}
             {toast && (
                 <p className="gacha-toast" role="status" aria-live="polite">
                     {toast}

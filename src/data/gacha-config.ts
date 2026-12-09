@@ -20,7 +20,7 @@ export const BASE_RARITY_THRESHOLDS = { ur: 360, ssr: 330 } as const;
  */
 export const CARD_RARITY_OVERRIDES: Record<string, Rarity> = {};
 
-/** 基础包（全卡池包裹）的概率，合计 100 */
+/** 基础包（全卡池包裹）的概率，合计 100；等级不改变概率 */
 export const DRAW_ODDS: Record<Rarity, number> = {
     N: 70,
     R: 15,
@@ -28,6 +28,30 @@ export const DRAW_ODDS: Record<Rarity, number> = {
     SSR: 4,
     UR: 1
 };
+
+/** 每张卡给的经验：N 1 / R 2 / SR 5 / SSR 10 / UR 50，重复卡同样计算 */
+export const EXP_BY_RARITY: Record<Rarity, number> = {
+    N: 1,
+    R: 2,
+    SR: 5,
+    SSR: 10,
+    UR: 50
+};
+
+/** 每级所需经验（固定 10，与原作一致） */
+export const LEVEL_EXP = 10;
+
+/** 每提升 10 级送 1 个黄金包 */
+export const GOLD_PACK_MILESTONE = 10;
+
+/** 升级宝箱的掉落表：基础包 60%、基础三连包 20%、稀有包 10%、超稀有包 5%、黄金包 5% */
+export const CHEST_TABLE: ReadonlyArray<{ pack: PackKey; weight: number }> = [
+    { pack: 'base:1', weight: 60 },
+    { pack: 'base:3', weight: 20 },
+    { pack: 'rare:3', weight: 10 },
+    { pack: 'elite:3', weight: 5 },
+    { pack: 'gold:1', weight: 5 }
+];
 
 export interface PackType {
     key: PackKey;
@@ -116,6 +140,6 @@ export const SECONDARY_STAT_LABELS = ['胆识', '冷静'] as const;
 export const CHARACTER_LINK_LABEL = '查看人物列传';
 export const CLASS_LINK_LABEL = '查看兵种词条';
 
-/** 存档 key 与版本；Phase 1 未上线，旧版本存档直接回退为空存档 */
+/** 存档 key 与版本；旧版本存档直接回退为空存档 */
 export const GACHA_SAVE_KEY = 'hohan-gacha-save';
-export const GACHA_SAVE_VERSION = 2;
+export const GACHA_SAVE_VERSION = 3;

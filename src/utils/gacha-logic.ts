@@ -1,5 +1,6 @@
 import { DRAW_ODDS, DUPLICATE_JADE, EXCHANGE_PRICE, PACK_TYPES, PITY } from '../data/gacha-config.ts';
 import { advanceBaseClock } from './gacha-economy.ts';
+import { applyExp, expFromCards } from './gacha-level.ts';
 import {
     RARITY_ORDER,
     type DrawOutcome,
@@ -31,6 +32,13 @@ export type ExchangeResult = { ok: true; save: GachaSave } | { ok: false; reason
 export interface OpenPackResult {
     save: GachaSave;
     outcomes: DrawOutcome[];
+    /** 本次开包获得的经验 */
+    expGained: number;
+    levelsGained: number;
+    chestsGained: number;
+    goldGained: number;
+    levelBefore: number;
+    levelAfter: number;
 }
 
 export function buildPool(cards: GachaCard[]): GachaPool {
@@ -163,17 +171,26 @@ export function openPack(pool: GachaPool, save: GachaSave, packKey: PackKey, now
         pity = advancePity(pity, rarity);
     }
 
+    const packed = {
+        ...save,
+        owned,
+        jade,
+        draws: save.draws + pack.size,
+        packs: { ...save.packs, [packKey]: held - 1 },
+        pity,
+        timers: advanceBaseClock(save.timers, now)
+    };
+    const settled = applyExp(packed, expFromCards(outcomes.map((outcome) => outcome.card)));
+
     return {
-        save: {
-            ...save,
-            owned,
-            jade,
-            draws: save.draws + pack.size,
-            packs: { ...save.packs, [packKey]: held - 1 },
-            pity,
-            timers: advanceBaseClock(save.timers, now)
-        },
-        outcomes
+        save: settled.save,
+        outcomes,
+        expGained: settled.expGained,
+        levelsGained: settled.levelsGained,
+        chestsGained: settled.chestsGained,
+        goldGained: settled.goldGained,
+        levelBefore: settled.levelBefore,
+        levelAfter: settled.levelAfter
     };
 }
 

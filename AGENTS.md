@@ -82,9 +82,10 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 - `src/pages/gacha/index.astro` 用 `client:only="react"` 挂载 `src/components/gacha/GachaGame.tsx`；卡池由 `src/pages/gacha/cards.json.ts` 在构建时从 `bio/`、`class/` 词条生成。
 - 定档只算统御、武勇、智略、魅力：多形态人物最高形态提一档、其余降一档（下限 SR，封顶 UR），无属性人物为 R，兵种词条为 N。阈值、概率、重复返还与兑换价格在 `src/data/gacha-config.ts`，人工覆盖表 `CARD_RARITY_OVERRIDES` 首版为空。兵种概念页（`class/01_*.md`）与总览页不进入卡池。
 - 经济系统（Phase 1）是「包裹库存」：抽卡消耗对应包裹（基础包 1 / 3 / 十连、稀有包 3、超稀有包 3、黄金包 1），包裹类型与概率在 `PACK_TYPES`。基础补给每 5 分钟 1 个基础包、上限 6；每日可领 1 个基础十连包；货架每 30 分钟刷新 3 个包裹（权重在 `SHELF_WEIGHTS`）；兑换页可用 100 玉璧买基础十连包，指定卡价格为 N10 / R25 / SR80 / SSR250 / UR800。
-- 保底跨包裹累计：SR 10 抽、SSR 50 抽、UR 首张 50 抽之后 80 抽；基础十连包第 10 张若前 9 张没有 SR+ 则补 SR+。包裹没有对应档位时保底等待，不降档兑现。等级、经验、宝箱留到 Phase 2。
+- 保底跨包裹累计：SR 10 抽、SSR 50 抽、UR 首张 50 抽之后 80 抽；基础十连包第 10 张若前 9 张没有 SR+ 则补 SR+。包裹没有对应档位时保底等待，不降档兑现。
 - 客户端只拿精简卡片 JSON 和构建时生成好的 `href`、`sortKey`；不要在 React 组件里导入 `wiki-links.ts` 或 `pinyin-pro`。站内链接照常带结尾斜杠。
-- 存档在 `localStorage`（`hohan-gacha-save`，版本 2）；纯逻辑在 `src/utils/gacha-parser.ts`、`gacha-rarity.ts`、`gacha-logic.ts`、`gacha-economy.ts`、`gacha-storage.ts`，单测在 `tests/gacha-*.test.ts`。
+- 等级与经验（Phase 2）：开包按卡面稀有度给经验（N 1 / R 2 / SR 5 / SSR 10 / UR 50，重复卡同样计算），每 10 点经验升 1 级；等级不改变抽卡概率。每升 1 级得 1 个升级宝箱，每 10 级另送 1 个黄金包；宝箱掉落为基础包 60%、基础三连包 20%、稀有包 10%、超稀有包 5%、黄金包 5%。直接兑换指定卡不给经验。相关纯逻辑在 `src/utils/gacha-level.ts`。
+- 存档在 `localStorage`（`hohan-gacha-save`，版本 3）；纯逻辑在 `src/utils/gacha-parser.ts`、`gacha-rarity.ts`、`gacha-logic.ts`、`gacha-economy.ts`、`gacha-level.ts`、`gacha-storage.ts`，单测在 `tests/gacha-*.test.ts`。
 
 ### 测试分层
 

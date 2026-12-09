@@ -1,4 +1,4 @@
-.gacha-page {
+﻿.gacha-page {
     padding-block: 1.5rem 4rem;
 }
 
@@ -966,6 +966,111 @@ html.dark .gacha-root {
     display: inline-block;
     margin-top: 0.5rem;
     text-decoration: none;
+}
+
+/* 等级 / 宝箱 */
+.gacha-level {
+    margin-bottom: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--gacha-line);
+    background: var(--bg-muted);
+}
+
+.gacha-level__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.4rem;
+}
+
+.gacha-level__lv {
+    font-size: 1.15rem;
+    font-weight: 500;
+}
+
+.gacha-level__exp {
+    color: var(--chart-text-muted);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gacha-level__bar {
+    height: 10px;
+    border: 1px solid var(--gacha-line);
+    background: var(--bg-main);
+}
+
+.gacha-level__bar span {
+    display: block;
+    height: 100%;
+    background: var(--seal-ink);
+    transition: width 0.3s ease;
+}
+
+.gacha-chest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--seal-ink);
+    background: var(--bg-muted);
+}
+
+.gacha-chest h3 {
+    margin: 0 0 0.2rem;
+}
+
+.gacha-chest p {
+    margin: 0;
+}
+
+.gacha-chest__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.gacha-levelup__lv {
+    margin: 0.25rem 0 0.75rem;
+    color: var(--seal-ink);
+    font-size: 1.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gacha-levelup__rewards {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.gacha-levelup__rewards li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--gacha-line);
+    background: var(--bg-muted);
+    font-size: 0.95rem;
+}
+
+.gacha-levelup__rewards strong {
+    color: var(--seal-ink);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gacha-levelup p {
+    margin: 0 0 0.75rem;
+    color: var(--chart-text-muted);
+    font-size: 0.85rem;
 }
 
 /* 提示 */
