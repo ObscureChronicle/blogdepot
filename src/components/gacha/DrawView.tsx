@@ -179,16 +179,13 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                                 >
                                     {shown ? (
                                         <>
-                                            <CardFace card={outcome.card} ownedCount={save.owned[outcome.card.id]} />
+                                            <CardFace card={outcome.card} onSelect={onSelect} ownedCount={save.owned[outcome.card.id]} />
                                             <div className="gacha-result__badges">
                                                 {outcome.duplicate ? (
                                                     <span className="gacha-badge gacha-badge--dup">重复 +{outcome.jadeGained} 玉璧</span>
                                                 ) : (
                                                     <span className="gacha-badge">首次获得</span>
                                                 )}
-                                                <button type="button" className="gacha-text-button" onClick={() => onSelect(outcome.card)}>
-                                                    详情
-                                                </button>
                                             </div>
                                         </>
                                     ) : (

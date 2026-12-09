@@ -165,15 +165,13 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                             <div className="gacha-binder-item" key={card.id}>
                                 <CardFace
                                     card={card}
+                                    onSelect={onSelect}
                                     ownedCount={count}
                                     muted={count === 0}
                                     compact
                                     favorite={save.favorites.includes(card.id)}
                                     onToggleFavorite={count > 0 ? onToggleFavorite : undefined}
                                 />
-                                <button type="button" className="gacha-text-button" onClick={() => onSelect(card)}>
-                                    详情
-                                </button>
                             </div>
                         );
                     })}

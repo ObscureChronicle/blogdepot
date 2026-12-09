@@ -524,7 +524,7 @@ html.dark .gacha-root {
     font-variant-numeric: tabular-nums;
 }
 
-/* 卡面 */
+/* 卡面：稀有度用古籍版框区分——庸 / 众 四周单边，才 左右双边，英 四周双边，奇 文武线（外粗内细） */
 .gacha-card {
     --rarity-color: var(--gacha-n);
     position: relative;
@@ -532,12 +532,12 @@ html.dark .gacha-root {
     flex-direction: column;
     gap: 0.45rem;
     padding: 0.8rem;
-    border: 1px solid var(--gacha-line);
-    border-top: 3px solid var(--rarity-color);
+    border: 1px solid var(--rarity-color);
     background: var(--bg-main);
     color: var(--text-main);
     height: 23rem;
-    overflow: hidden;
+    /* clip 只裁切、不成为滚动容器：收藏星的点击区域伸出卡底时，聚焦它也不会把卡面内容滚动 */
+    overflow: clip;
 }
 
 .gacha-card[data-rarity='N'] {
@@ -548,14 +548,27 @@ html.dark .gacha-root {
 }
 .gacha-card[data-rarity='SR'] {
     --rarity-color: var(--gacha-sr);
+    border-inline-width: 3px;
+    border-inline-style: double;
 }
 .gacha-card[data-rarity='SSR'] {
     --rarity-color: var(--gacha-ssr);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gacha-ssr) 35%, transparent);
+    border: 3px double var(--rarity-color);
+    background: color-mix(in srgb, var(--rarity-color) 4%, var(--bg-main));
 }
 .gacha-card[data-rarity='UR'] {
     --rarity-color: var(--gacha-ur);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gacha-ur) 45%, transparent);
+    border: 2px solid var(--rarity-color);
+    background: color-mix(in srgb, var(--rarity-color) 6%, var(--bg-main));
+}
+
+/* 奇的内细线：不占布局，也不改 padding */
+.gacha-card[data-rarity='UR']::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px solid var(--rarity-color);
+    pointer-events: none;
 }
 
 .gacha-card.is-muted {
@@ -568,8 +581,50 @@ html.dark .gacha-root {
 
 .gacha-card__head {
     display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+/* 稀有度印章：庸 / 众 朱文单框，才 朱文双框，英 白文，奇 白文外加一道边框 */
+.gacha-seal {
+    --rarity-color: var(--gacha-n);
+    display: inline-flex;
+    flex: none;
     align-items: center;
-    gap: 0.4rem;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin: 0.1rem 0.1rem 0 0;
+    border: 1px solid var(--rarity-color);
+    border-radius: 2px;
+    color: var(--rarity-color);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1;
+    rotate: -3deg;
+}
+
+.gacha-seal[data-rarity='R'] {
+    --rarity-color: var(--gacha-r);
+}
+.gacha-seal[data-rarity='SR'] {
+    --rarity-color: var(--gacha-sr);
+    border: 3px double var(--rarity-color);
+}
+.gacha-seal[data-rarity='SSR'],
+.gacha-seal[data-rarity='UR'] {
+    border: none;
+    background: var(--rarity-color);
+    color: var(--bg-main);
+}
+.gacha-seal[data-rarity='SSR'] {
+    --rarity-color: var(--gacha-ssr);
+}
+.gacha-seal[data-rarity='UR'] {
+    --rarity-color: var(--gacha-ur);
+    outline: 1px solid var(--rarity-color);
+    outline-offset: 2px;
 }
 
 .gacha-rarity {
@@ -598,27 +653,72 @@ html.dark .gacha-root {
     --rarity-color: var(--gacha-ur);
 }
 
-.gacha-edition,
 .gacha-owned {
     color: var(--chart-text-muted);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
 }
 
-.gacha-owned {
-    margin-left: auto;
+.gacha-card__title {
+    min-width: 0;
+}
+
+.gacha-card__meta {
+    margin: 0;
+    color: var(--chart-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
 }
 
 .gacha-card__title h3 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     font-weight: 500;
     line-height: 1.3;
 }
 
-.gacha-card__title p {
-    margin: 0;
+.gacha-card__title h3 small {
+    display: block;
     color: var(--chart-text-muted);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+/* 没有五维的卡（兵种、背景人物）：卡面中部是一枚竖排题签 */
+.gacha-card__plaque {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+/* 竖排里每个块级子元素自成一列，从右往左排：本名在右，别名在左作夹注 */
+.gacha-card__plaque h3 {
+    max-height: 100%;
+    margin: 0;
+    padding: 0.7rem 0.45rem;
+    border: 1px solid var(--rarity-color);
+    outline: 1px solid var(--rarity-color);
+    outline-offset: -4px;
+    writing-mode: vertical-rl;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.25em;
+}
+
+.gacha-card__plaque h3 span,
+.gacha-card__plaque h3 small {
+    display: block;
+    white-space: nowrap;
+}
+
+.gacha-card__plaque h3 small {
+    padding-block-start: 0.15em;
+    color: var(--chart-text-muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
 }
 
 .gacha-stats {
@@ -637,7 +737,7 @@ html.dark .gacha-root {
     grid-template-columns: 2.4em 1fr;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
 }
 
 .gacha-stat dt {
@@ -665,6 +765,8 @@ html.dark .gacha-root {
 
 .gacha-stat__value {
     min-width: 1.8em;
+    font-size: 0.85rem;
+    line-height: 1.25;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
@@ -678,25 +780,62 @@ html.dark .gacha-root {
 .gacha-trait {
     padding: 0.02rem 0.3rem;
     border: 1px solid var(--gacha-line);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     line-height: 1.4;
 }
 
 .gacha-classes {
     margin: 0;
     color: var(--chart-text-muted);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
 }
 
-.gacha-card__link {
+.gacha-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
     margin-top: auto;
-    color: var(--wiki-link);
-    font-size: 0.76rem;
 }
 
-.gacha-card__link:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+/* 铺满卡面的详情按钮：定位元素画在普通流内容之上，所以点卡面任何位置都落到它身上 */
+.gacha-card__open {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+@media (hover: hover) {
+    .gacha-card__open:hover {
+        background: color-mix(in srgb, var(--text-main) 5%, transparent);
+    }
+}
+
+/* 卡面裁切溢出（overflow: clip），焦点框要画在内侧才不会被裁掉 */
+.gacha-card__open:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: -5px;
+}
+
+/* 收藏按钮叠在详情按钮之上；外观仍是 16px 的星，点击区域用伪元素扩到 44px */
+.gacha-card .gacha-favorite {
+    position: relative;
+    z-index: 1;
+}
+
+.gacha-card .gacha-favorite::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+}
+
+.gacha-card .gacha-favorite:focus-visible {
+    outline: 2px solid var(--text-main);
+    outline-offset: 2px;
 }
 
 /* 图鉴 */
@@ -760,14 +899,10 @@ html.dark .gacha-root {
     gap: 0.3rem;
     /* 图鉴一次列出全部卡面，屏幕外的卡跳过布局与绘制；auto 会记住渲染过的实际高度 */
     content-visibility: auto;
-    contain-intrinsic-size: auto 24rem;
-    /* content-visibility 带绘制裁剪：留出余量，避免 SSR/UR 外描边和焦点框被裁掉，负外边距抵消布局变化 */
+    contain-intrinsic-size: auto 23.5rem;
+    /* content-visibility 带绘制裁剪：留出余量，避免焦点框被裁掉，负外边距抵消布局变化 */
     padding: 0.25rem;
     margin: -0.25rem;
-}
-
-.gacha-binder-item .gacha-text-button {
-    align-self: flex-start;
 }
 
 .gacha-empty,
@@ -1148,25 +1283,25 @@ html.dark .gacha-root {
 
 @keyframes gacha-glow-ssr {
     0% {
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--gacha-ssr) 35%, transparent);
+        box-shadow: 0 0 0 0 transparent;
     }
     35% {
         box-shadow: 0 0 1.2rem color-mix(in srgb, var(--gacha-ssr) 70%, transparent);
     }
     100% {
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--gacha-ssr) 35%, transparent);
+        box-shadow: 0 0 0 0 transparent;
     }
 }
 
 @keyframes gacha-glow-ur {
     0% {
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--gacha-ur) 45%, transparent);
+        box-shadow: 0 0 0 0 transparent;
     }
     35% {
         box-shadow: 0 0 1.4rem color-mix(in srgb, var(--gacha-ur) 80%, transparent);
     }
     100% {
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--gacha-ur) 45%, transparent);
+        box-shadow: 0 0 0 0 transparent;
     }
 }
 
