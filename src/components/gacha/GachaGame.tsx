@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS, SHELF_INTERVAL } from '../../data/gacha-config';
+import { GACHA_SAVE_KEY, LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS, SHELF_INTERVAL } from '../../data/gacha-config';
 import { buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, ensureShelf } from '../../utils/gacha-economy';
 import { openAllChests, openChest } from '../../utils/gacha-level';
 import { buildPool, collectionProgress, exchangeCard, openPack, pityLeft, toggleFavorite } from '../../utils/gacha-logic';
@@ -56,6 +56,7 @@ export default function GachaGame() {
     const [helpOpen, setHelpOpen] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const skipNextWrite = useRef(false);
 
     useEffect(() => {
         setSave(loadSave());
@@ -63,8 +64,26 @@ export default function GachaGame() {
     }, []);
 
     useEffect(() => {
-        if (saveReady) saveSave(save);
+        if (!saveReady) return;
+        if (skipNextWrite.current) {
+            skipNextWrite.current = false;
+            return;
+        }
+        saveSave(save);
     }, [save, saveReady]);
+
+    // 同一浏览器开着多个抽卡页时，另一个标签页写入存档后在这里同步，避免后写入的一方覆盖对方的进度。
+    // 同步来的存档不再回写：两边序列化顺序可能不同，回写会触发对方的 storage 事件来回弹跳。
+    useEffect(() => {
+        const onStorage = (event: StorageEvent) => {
+            // key 为 null 表示另一个标签页调用了 localStorage.clear()
+            if (event.key !== null && event.key !== GACHA_SAVE_KEY) return;
+            skipNextWrite.current = true;
+            setSave(ensureShelf(loadSave(), Date.now()));
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
