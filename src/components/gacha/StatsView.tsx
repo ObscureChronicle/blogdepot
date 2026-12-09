@@ -88,15 +88,15 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                 <h3>保底进度</h3>
                 <dl className="gacha-stats-pity">
                     <div>
-                        <dt>SR 或以上</dt>
+                        <dt>{RARITY_LABELS.SR} 或以上</dt>
                         <dd>{pity.sr} 抽内</dd>
                     </div>
                     <div>
-                        <dt>SSR 或以上</dt>
+                        <dt>{RARITY_LABELS.SSR} 或以上</dt>
                         <dd>{pity.ssr} 抽内</dd>
                     </div>
                     <div>
-                        <dt>UR</dt>
+                        <dt>{RARITY_LABELS.UR}</dt>
                         <dd>{pity.ur} 抽内</dd>
                     </div>
                 </dl>

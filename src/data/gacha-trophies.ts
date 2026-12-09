@@ -1,3 +1,4 @@
+import { RARITY_LABELS } from './gacha-config.ts';
 import type { TrophyGrade, TrophyStep, TrophyTrack } from '../utils/gacha-types.ts';
 
 /** 奖杯阶梯的经验奖励：白 1 / 蓝 2 / 紫 5 / 橙 10 / 彩 50 */
@@ -49,37 +50,37 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
     },
     {
         id: 'n',
-        name: 'N 收藏',
+        name: `${RARITY_LABELS.N} 收藏`,
         metric: 'n',
-        describe: (goal) => `收藏 ${goal} 张 N 卡`,
+        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.N}卡`,
         steps: steps([20, 0], [40, 1], [60, 2], [80, 3], [95, 4])
     },
     {
         id: 'r',
-        name: 'R 收藏',
+        name: `${RARITY_LABELS.R} 收藏`,
         metric: 'r',
-        describe: (goal) => `收藏 ${goal} 张 R 卡`,
+        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.R}卡`,
         steps: steps([5, 0], [20, 1], [50, 2], [80, 3], [100, 4])
     },
     {
         id: 'sr',
-        name: 'SR 收藏',
+        name: `${RARITY_LABELS.SR} 收藏`,
         metric: 'sr',
-        describe: (goal) => `收藏 ${goal} 张 SR 卡`,
+        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.SR}卡`,
         steps: steps([10, 0], [50, 1], [120, 2], [220, 3], [320, 4])
     },
     {
         id: 'ssr',
-        name: 'SSR 收藏',
+        name: `${RARITY_LABELS.SSR} 收藏`,
         metric: 'ssr',
-        describe: (goal) => `收藏 ${goal} 张 SSR 卡`,
+        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.SSR}卡`,
         steps: steps([1, 0], [5, 1], [15, 2], [30, 3], [60, 4])
     },
     {
         id: 'ur',
-        name: 'UR 收藏',
+        name: `${RARITY_LABELS.UR} 收藏`,
         metric: 'ur',
-        describe: (goal) => `收藏 ${goal} 张 UR 卡`,
+        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.UR}卡`,
         steps: steps([1, 0], [3, 1], [6, 2], [12, 3], [20, 4])
     },
     {
@@ -156,14 +157,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'twin',
         name: '双黄',
         metric: 'twin',
-        describe: (goal) => `${goal} 次单包开出 2 张以上 SR+`,
+        describe: (goal) => `${goal} 次单包开出 2 张以上${RARITY_LABELS.SR}+`,
         steps: steps([1, 0], [5, 1], [15, 2], [30, 3], [60, 4])
     },
     {
         id: 'hot',
         name: '连红',
         metric: 'hotMax',
-        describe: (goal) => `连续 ${goal} 包开出 R+`,
+        describe: (goal) => `连续 ${goal} 包开出${RARITY_LABELS.R}+`,
         steps: steps([2, 0], [4, 1], [7, 2], [14, 3], [20, 4])
     },
     {

@@ -1,4 +1,4 @@
-import { BASE_GIFT_CAP, BASE_GIFT_INTERVAL, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
+import { BASE_GIFT_CAP, BASE_GIFT_INTERVAL, PACK_TYPES, RARITY_LABELS, SHELF_INTERVAL } from '../../data/gacha-config';
 import { formatDuration, type BaseSupplyState, type DailyState, type ShelfState } from '../../utils/gacha-economy';
 import { RARITY_ORDER, type GachaSave, type PackKey } from '../../utils/gacha-types';
 
@@ -15,7 +15,7 @@ export interface SupplyViewProps {
 function oddsText(packKey: PackKey): string {
     const pack = PACK_TYPES[packKey];
     return RARITY_ORDER.filter((rarity) => (pack.odds[rarity] ?? 0) > 0)
-        .map((rarity) => `${rarity} ${pack.odds[rarity]}%`)
+        .map((rarity) => `${RARITY_LABELS[rarity]} ${pack.odds[rarity]}%`)
         .join(' / ');
 }
 
@@ -54,7 +54,7 @@ export default function SupplyView({ save, base, daily, shelf, onClaimBase, onCl
 
                 <article className="gacha-supply">
                     <h3>每日十连</h3>
-                    <p>每天可领 1 个基础十连包，第 10 张 SR+。</p>
+                    <p>每天可领 1 个基础十连包，第 10 张才以上。</p>
                     <p className="gacha-supply__count">{daily.claimed ? '今日已领取' : '今日尚未领取'}</p>
                     <p className="gacha-timer">{daily.claimed ? `明日刷新 ${formatDuration(daily.nextIn)}` : '按本地日期 0 点刷新'}</p>
                     <button type="button" className="gacha-button gacha-button--primary" disabled={daily.claimed} aria-label="领取每日十连" onClick={onClaimDaily}>

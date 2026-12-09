@@ -48,7 +48,7 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                             return (
                                 <li key={key}>
                                     <strong>{pack.label}</strong>（{pack.size} 张）：{oddsText(pack.odds)}
-                                    {pack.tenFloor ? '；第 10 张若前 9 张没有 SR+ 则补 SR+' : ''}
+                                    {pack.tenFloor ? '；第 10 张若前 9 张没有才以上则补才以上' : ''}
                                 </li>
                             );
                         })}
@@ -58,16 +58,16 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                 <section className="gacha-help__section">
                     <h3>保底</h3>
                     <p>
-                        SR {PITY.sr} 抽、SSR {PITY.ssr} 抽、UR 首张 {PITY.urFirst} 抽，之后 {PITY.ur} 抽。保底跨包裹累计；包裹没有对应档位时等待，不降档兑现。
+                        {RARITY_LABELS.SR} {PITY.sr} 抽、{RARITY_LABELS.SSR} {PITY.ssr} 抽、{RARITY_LABELS.UR} 首张 {PITY.urFirst} 抽，之后 {PITY.ur} 抽。保底跨包裹累计；包裹没有对应档位时等待，不降档兑现。
                     </p>
                 </section>
 
                 <section className="gacha-help__section">
                     <h3>经验与升级</h3>
                     <p>
-                        开包按卡面稀有度获得经验：N {EXP_BY_RARITY.N} / R {EXP_BY_RARITY.R} / SR {EXP_BY_RARITY.SR} / SSR {EXP_BY_RARITY.SSR} / UR{' '}
-                        {EXP_BY_RARITY.UR}，重复卡同样计算。 每 {LEVEL_EXP} 点经验提升 1 级并获得 1 个升级宝箱，每 {GOLD_PACK_MILESTONE} 级额外获得 1
-                        个黄金包。直接兑换指定卡不给经验。
+                        开包按卡面稀有度获得经验：{RARITY_LABELS.N} {EXP_BY_RARITY.N} / {RARITY_LABELS.R} {EXP_BY_RARITY.R} / {RARITY_LABELS.SR}{' '}
+                        {EXP_BY_RARITY.SR} / {RARITY_LABELS.SSR} {EXP_BY_RARITY.SSR} / {RARITY_LABELS.UR} {EXP_BY_RARITY.UR}，重复卡同样计算。 每{' '}
+                        {LEVEL_EXP} 点经验提升 1 级并获得 1 个升级宝箱，每 {GOLD_PACK_MILESTONE} 级额外获得 1 个黄金包。直接兑换指定卡不给经验。
                     </p>
                 </section>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
+import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS, SHELF_INTERVAL } from '../../data/gacha-config';
 import { baseSupplyState, buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, dailyState, ensureShelf, shelfState } from '../../utils/gacha-economy';
 import { openAllChests, openChest } from '../../utils/gacha-level';
 import { buildPool, collectionProgress, exchangeCard, openPack, pityLeft, toggleFavorite } from '../../utils/gacha-logic';
@@ -406,7 +406,7 @@ export default function GachaGame() {
                         ))}
                     </ul>
                     <p className="gacha-pity-line">
-                        保底：SR+ 再 {pity.sr} 抽 · SSR+ 再 {pity.ssr} 抽 · UR 再 {pity.ur} 抽
+                        保底：{RARITY_LABELS.SR}+ 再 {pity.sr} 抽 · {RARITY_LABELS.SSR}+ 再 {pity.ssr} 抽 · {RARITY_LABELS.UR} 再 {pity.ur} 抽
                     </p>
                     <div className="gacha-draw-actions">
                         <button type="button" className="gacha-button" onClick={handleExport}>

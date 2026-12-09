@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CHEST_TABLE, EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES } from '../../data/gacha-config';
+import { CHEST_TABLE, EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
 import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
 import { nextGoldLevel } from '../../utils/gacha-level';
 import { RARITY_ORDER, type DrawOutcome, type GachaCard, type GachaSave, type PackKey } from '../../utils/gacha-types';
@@ -21,7 +21,7 @@ export interface DrawViewProps {
 function oddsText(packKey: PackKey): string {
     const pack = PACK_TYPES[packKey];
     return RARITY_ORDER.filter((rarity) => (pack.odds[rarity] ?? 0) > 0)
-        .map((rarity) => `${rarity} ${pack.odds[rarity]}%`)
+        .map((rarity) => `${RARITY_LABELS[rarity]} ${pack.odds[rarity]}%`)
         .join(' / ');
 }
 
@@ -116,15 +116,18 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                 <h3>距离保底</h3>
                 <dl>
                     <div className="gacha-pity__row" data-rarity="SR">
-                        <dt>SR 或以上</dt>
+                        <dt>{RARITY_LABELS.SR} 或以上</dt>
                         <dd>{pity.sr} 抽内</dd>
                     </div>
                     <div className="gacha-pity__row" data-rarity="SSR">
-                        <dt>SSR 或以上</dt>
+                        <dt>{RARITY_LABELS.SSR} 或以上</dt>
                         <dd>{pity.ssr} 抽内</dd>
                     </div>
                     <div className="gacha-pity__row" data-rarity="UR">
-                        <dt>UR{save.pity.urSeen ? '（首张后）' : '（首张）'}</dt>
+                        <dt>
+                            {RARITY_LABELS.UR}
+                            {save.pity.urSeen ? '（首张后）' : '（首张）'}
+                        </dt>
                         <dd>{pity.ur} 抽内</dd>
                     </div>
                 </dl>

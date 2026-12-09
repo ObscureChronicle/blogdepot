@@ -1,4 +1,4 @@
-import { CHARACTER_LINK_LABEL, CLASS_LINK_LABEL, RARITY_LABELS, STAT_LABELS } from '../../data/gacha-config';
+import { CHARACTER_LINK_LABEL, CLASS_LINK_LABEL, RARITY_LABELS, SECONDARY_STAT_LABELS, STAT_LABELS } from '../../data/gacha-config';
 import type { GachaCard } from '../../utils/gacha-types';
 
 export interface CardFaceProps {
@@ -63,6 +63,25 @@ export default function CardFace({ card, ownedCount = 0, muted = false, compact 
                                 <dd>
                                     <span className="gacha-stat__bar" aria-hidden="true">
                                         <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+                                    </span>
+                                    <span className="gacha-stat__value">{value}</span>
+                                </dd>
+                            </div>
+                        );
+                    })}
+                </dl>
+            )}
+
+            {card.data2 && card.data2.length > 0 && (
+                <dl className="gacha-stats gacha-stats--secondary">
+                    {SECONDARY_STAT_LABELS.map((label, index) => {
+                        const value = card.data2?.[index] ?? 0;
+                        return (
+                            <div className="gacha-stat" key={label}>
+                                <dt>{label}</dt>
+                                <dd>
+                                    <span className="gacha-stat__bar" aria-hidden="true">
+                                        <span style={{ width: `${Math.max(0, Math.min(100, value * 10))}%` }} />
                                     </span>
                                     <span className="gacha-stat__value">{value}</span>
                                 </dd>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { RARITY_LABELS } from '../../data/gacha-config';
 import { collectionProgress, filterCards, sortCards, sortCardsByRarity } from '../../utils/gacha-logic';
 import type { GachaCard, GachaCardKind, GachaEdition, GachaSave, Rarity } from '../../utils/gacha-types';
 import CardFace from './CardFace';
@@ -84,7 +85,7 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                     <select value={rarity} onChange={(event) => setRarity(event.target.value as Rarity | 'all')}>
                         {RARITIES.map((item) => (
                             <option value={item} key={item}>
-                                {item === 'all' ? '全部' : item}
+                                {item === 'all' ? '全部' : RARITY_LABELS[item]}
                             </option>
                         ))}
                     </select>

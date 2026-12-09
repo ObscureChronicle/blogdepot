@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { EXCHANGE_PRICE, SHOP_TEN_PULL_PRICE } from '../../data/gacha-config';
+import { EXCHANGE_PRICE, RARITY_LABELS, SHOP_TEN_PULL_PRICE } from '../../data/gacha-config';
 import { filterCards, sortCardsByRarity } from '../../utils/gacha-logic';
 import type { GachaCard, GachaSave, Rarity } from '../../utils/gacha-types';
 
@@ -36,7 +36,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyTen, onSele
             <div className="gacha-shop-banner">
                 <div>
                     <h3>随机十连包</h3>
-                    <p>用 {SHOP_TEN_PULL_PRICE} 玉璧换 1 个基础十连包，第 10 张 SR+。</p>
+                    <p>用 {SHOP_TEN_PULL_PRICE} 玉璧换 1 个基础十连包，第 10 张才以上。</p>
                 </div>
                 <button
                     type="button"
@@ -73,7 +73,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyTen, onSele
                     >
                         {RARITIES.map((item) => (
                             <option value={item} key={item}>
-                                {item === 'all' ? '全部' : item}
+                                {item === 'all' ? '全部' : RARITY_LABELS[item]}
                             </option>
                         ))}
                     </select>

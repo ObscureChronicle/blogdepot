@@ -537,7 +537,8 @@ html.dark .gacha-root {
     border-top: 3px solid var(--rarity-color);
     background: var(--bg-main);
     color: var(--text-main);
-    min-height: 11rem;
+    height: 23rem;
+    overflow: hidden;
 }
 
 .gacha-card[data-rarity='N'] {
@@ -563,7 +564,6 @@ html.dark .gacha-root {
 }
 
 .gacha-card.is-compact {
-    min-height: 9rem;
     padding: 0.6rem;
 }
 
@@ -626,6 +626,11 @@ html.dark .gacha-root {
     display: grid;
     gap: 1px;
     margin: 0;
+}
+
+.gacha-stats--secondary {
+    padding-top: 0.3rem;
+    border-top: 1px dashed var(--gacha-line);
 }
 
 .gacha-stat {
@@ -1107,7 +1112,7 @@ html.dark .gacha-root {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 11rem;
+    min-height: 23rem;
     border: 1px solid var(--gacha-line);
     background:
         linear-gradient(135deg, transparent 46%, var(--gacha-line) 47%, var(--gacha-line) 48%, transparent 49%),
@@ -1490,9 +1495,5 @@ html.dark .gacha-root {
 @media (max-width: 480px) {
     .gacha-result-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .gacha-card {
-        min-height: 9.5rem;
     }
 }
