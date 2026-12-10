@@ -7,7 +7,6 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Nav from '../components/Nav.astro';
 import ScrollToTop from '../components/ScrollToTop.astro';
-import { thirdParty } from '../data/site-config';
 
 export type Props = HeadProps & { showHeader?: boolean; breadcrumbOwnTags?: string[] };
 
@@ -47,8 +46,7 @@ const { showHeader = true, breadcrumb, breadcrumbOwnTags = [], ...head } = Astro
             window.addEventListener('resize', measureScrollbar, { passive: true });
         </script>
         <ClientRouter />
-        <!-- Google tag (gtag.js) -->
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${thirdParty.ga4MeasurementId}`}></script>
+        <!-- Google tag (gtag.js)：脚本本体由下面的模块脚本在页面 load 之后插入 -->
         <script>
         import { thirdParty } from '../data/site-config';
 
@@ -64,6 +62,18 @@ const { showHeader = true, breadcrumb, breadcrumbOwnTags = [], ...head } = Astro
         }
         gtag('js', new Date());
         gtag('config', thirdParty.ga4MeasurementId);
+
+        // gtag.js 约 180KB，等页面 load 之后再插入，首屏期间不和题图、字体抢带宽。
+        // 上面排进 dataLayer 的命令会在 gtag.js 加载后按顺序处理，不会丢；代价是 load 之前就离开的访问不计入统计。
+        // 模块脚本每个文档只执行一次，ClientRouter 换页不会重复插入
+        function loadGtag() {
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${thirdParty.ga4MeasurementId}`;
+            document.head.append(script);
+        }
+        if (document.readyState === 'complete') loadGtag();
+        else window.addEventListener('load', loadGtag, { once: true });
         </script>
     </head>
     <body class="bg-main text-main">
