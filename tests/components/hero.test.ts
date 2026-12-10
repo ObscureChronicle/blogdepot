@@ -44,13 +44,19 @@ describe('Hero.astro 轮播（真实 site-config）', () => {
         expect(panels[1]).toMatch(/\sinert[\s>]/);
     });
 
-    it('只有第 1 个 Steam widget 直接加载，后续的只留 data-src 等首次切换', async () => {
+    it('Steam widget 一律只留 data-src 由脚本延后加载，无 JS 时第 1 张由 noscript 兜底', async () => {
         const html = await renderHero();
-        const iframes = openingTags(html, /<iframe[^>]*>/g);
+        const iframes = openingTags(html, /<iframe[^>]*data-hero-steam[^>]*>/g);
         expect(iframes).toHaveLength(2);
-        expect(iframes[0]).toContain(' src="https://store.steampowered.com/widget/2010900/"');
-        expect(iframes[1]).not.toContain(' src=');
+        for (const iframe of iframes) expect(iframe).not.toMatch(/\ssrc=/);
+        expect(iframes[0]).toContain('data-src="https://store.steampowered.com/widget/2010900/"');
         expect(iframes[1]).toContain('data-src="https://store.steampowered.com/widget/2694320/"');
+
+        const noscripts = html.match(/<noscript>[\s\S]*?<\/noscript>/g) ?? [];
+        expect(noscripts).toHaveLength(1);
+        expect(noscripts[0]).toContain('src="https://store.steampowered.com/widget/2010900/"');
+        // 无 JS 时隐藏空的占位 iframe，避免和 noscript 里的 iframe 叠出两块
+        expect(noscripts[0]).toMatch(/<style>\s*\[data-hero-steam\]:not\(\[src\]\)\s*\{\s*display:\s*none;?\s*\}\s*<\/style>/);
     });
 
     it('标题图输出 AVIF/WebP 并带宽高，首张高优先级、其余低优先级', async () => {
