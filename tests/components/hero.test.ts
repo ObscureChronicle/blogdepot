@@ -53,6 +53,18 @@ describe('Hero.astro 轮播（真实 site-config）', () => {
         expect(iframes[1]).toContain('data-src="https://store.steampowered.com/widget/2694320/"');
     });
 
+    it('标题图输出 AVIF/WebP 并带宽高，首张高优先级、其余低优先级', async () => {
+        const html = await renderHero();
+        expect(openingTags(html, /<source[^>]*type="image\/avif"[^>]*>/g)).toHaveLength(2);
+        expect(openingTags(html, /<source[^>]*type="image\/webp"[^>]*>/g)).toHaveLength(2);
+        const imgs = openingTags(html, /<img[^>]*>/g);
+        expect(imgs).toHaveLength(2);
+        for (const img of imgs) expect(img).toMatch(/\swidth="\d+"[\s\S]*\sheight="\d+"|\sheight="\d+"[\s\S]*\swidth="\d+"/);
+        expect(imgs[0]).toContain('fetchpriority="high"');
+        expect(imgs[0]).toContain('loading="eager"');
+        expect(imgs[1]).toContain('fetchpriority="low"');
+    });
+
     it('多张时渲染左右箭头、进度线和暂停按钮', async () => {
         const html = await renderHero();
         expect(html).toContain('aria-label="上一个"');

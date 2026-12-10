@@ -1,4 +1,5 @@
 ---
+import { Picture } from 'astro:assets';
 import { marked } from 'marked';
 import siteConfig from '../data/site-config';
 import ArrowLeft from '../icons/ArrowLeft.astro';
@@ -9,6 +10,9 @@ import IconButton from './IconButton.astro';
 const hero = siteConfig.hero;
 const slides = hero?.slides ?? [];
 const steamWidgetUrl = (appId: number) => `https://store.steampowered.com/widget/${appId}/`;
+// 标题图在手机上铺满内容区（约 340–400px），sm 以上固定 700px；宽度档覆盖 1x–2x 屏
+const heroImageWidths = [400, 700, 1050, 1400];
+const heroImageSizes = '(min-width: 640px) 700px, 100vw';
 ---
 
 {
@@ -22,10 +26,16 @@ const steamWidgetUrl = (appId: number) => `https://store.steampowered.com/widget
                         <div class="relative mx-auto grid w-full sm:w-[700px]">
                             {slides.map((slide, index) => (
                                 <figure data-hero-slide data-active={String(index === 0)} aria-hidden={index === 0 ? undefined : 'true'} class="hero-slide">
-                                    <img
+                                    {/* 首张是首页的 LCP 元素：立即加载并提高优先级；其余叠放在同一位置，
+                                        loading="lazy" 对它们不起作用（视口内），改为降低优先级，不和首张抢带宽 */}
+                                    <Picture
                                         class="w-full"
                                         src={slide.image.src}
+                                        formats={['avif', 'webp']}
+                                        widths={heroImageWidths}
+                                        sizes={heroImageSizes}
                                         loading={index === 0 ? 'eager' : 'lazy'}
+                                        fetchpriority={index === 0 ? 'high' : 'low'}
                                         decoding="async"
                                         alt={slide.image.alt || ''}
                                     />
