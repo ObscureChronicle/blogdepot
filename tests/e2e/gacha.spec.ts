@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('求贤令页开包、升级、开宝箱、查看里程与记录、收藏卡片，并在刷新后保留存档', async ({ page }) => {
-    // 开包、开宝箱、收藏都可能因经验或里程经验升级，弹窗出现与否取决于随机抽卡结果；
+test('求贤令页开包、升级、清议、查看里程与记录、收藏卡片，并在刷新后保留存档', async ({ page }) => {
+    // 开包、清议、收藏都可能因经验或里程经验升级，弹窗出现与否取决于随机抽卡结果；
     // 由 Playwright 在弹窗挡住后续操作时自动点「继续」，不在固定步骤后检查
     await page.addLocatorHandler(page.locator('.gacha-levelup'), async (dialog) => {
         await dialog.getByRole('button', { name: '继续' }).click();
@@ -40,7 +40,7 @@ test('求贤令页开包、升级、开宝箱、查看里程与记录、收藏�
     await expect(page.locator('.gacha-level__lv')).not.toHaveText('霸府等级 1');
 
     await page.getByRole('button', { name: '清议', exact: true }).click();
-    await expect(page.getByRole('heading', { name: '升级宝箱', exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '清议', exact: false })).toBeVisible();
     await page.getByRole('button', { name: '领取每日中品' }).click();
     await expect(page.getByRole('button', { name: '领取每日中品' })).toHaveText('今日已领取');
 
@@ -50,7 +50,7 @@ test('求贤令页开包、升级、开宝箱、查看里程与记录、收藏�
 
     await page.getByRole('button', { name: '清议', exact: true }).click();
     await page.getByRole('button', { name: '开启一个' }).click();
-    await expect(page.locator('.gacha-toast')).toContainText('宝箱开出');
+    await expect(page.locator('.gacha-toast')).toContainText('清议开出');
 
     await page.getByRole('button', { name: '求贤', exact: true }).click();
 

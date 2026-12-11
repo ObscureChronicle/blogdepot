@@ -47,7 +47,7 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                     </dd>
                 </div>
                 <div>
-                    <dt>升级宝箱</dt>
+                    <dt>清议</dt>
                     <dd>{save.chests} 个</dd>
                 </div>
                 <div>

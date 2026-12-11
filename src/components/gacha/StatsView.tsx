@@ -59,7 +59,7 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                     <dd>{save.stats.streak} 天</dd>
                 </div>
                 <div>
-                    <dt>开启宝箱</dt>
+                    <dt>开启清议</dt>
                     <dd>{save.stats.chestsOpened} 个</dd>
                 </div>
                 <div>

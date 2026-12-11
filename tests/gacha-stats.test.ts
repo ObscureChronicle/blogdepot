@@ -1,7 +1,7 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptySave } from '../src/utils/gacha-storage.ts';
+import { test } from 'node:test';
 import { recordBaseSupply, recordChestOpen, recordDailyClaim, recordExchange, recordPack, recordShelfClaim } from '../src/utils/gacha-stats.ts';
+import { emptySave } from '../src/utils/gacha-storage.ts';
 import type { DrawOutcome, GachaCard, Rarity } from '../src/utils/gacha-types.ts';
 
 function card(rarity: Rarity, id: string = rarity): GachaCard {
@@ -76,7 +76,7 @@ test('recordPack: 抽卡记录只保留最近 100 条', () => {
     assert.equal(save.stats.packsOpened, 110);
 });
 
-test('领取、宝箱、兑换计数', () => {
+test('领取、清议、兑换计数', () => {
     let save = emptySave(0);
     save = recordBaseSupply(save, 3);
     save = recordChestOpen(save, 2);

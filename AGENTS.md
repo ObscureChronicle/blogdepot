@@ -84,9 +84,9 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 - 经济系统（Phase 1）是「包裹库存」：抽卡消耗对应包裹（下品 `base:3` 3 张、中品 `rare:3` 3 张、上品 `elite:3` 3 张、逸群 `gold:1` 1 张；显示名不带「求贤令」），包裹类型与概率在 `PACK_TYPES`。基础补给每 5 分钟 1 个下品、上限 6；每日可领 1 个中品；货架每 30 分钟刷新 3 个包裹（权重在 `SHELF_WEIGHTS`）；兑换页可用 100 玉璧买中品，指定卡价格为 N10 / R25 / SR80 / SSR250 / UR800。旧存档里的 `base:1` / `base:10` 在读取时按数量折算成 `base:3` / `rare:3`（`gacha-storage.ts` 的 `LEGACY_PACK_KEYS`），包裹统计、抽卡记录与货架同步折算。
 - 保底跨包裹累计：SR 10 抽、SSR 50 抽、UR 首张 50 抽之后 80 抽。包裹没有对应档位时保底等待，不降档兑现。
 - 客户端只拿精简卡片 JSON 和构建时生成好的 `href`、`sortKey`；不要在 React 组件里导入 `wiki-links.ts` 或 `pinyin-pro`。站内链接照常带结尾斜杠。
-- 等级与经验（Phase 2）：开包按卡面稀有度给经验（N 1 / R 2 / SR 5 / SSR 10 / UR 50，重复卡同样计算），每 10 点经验升 1 级；等级不改变抽卡概率。每升 1 级得 1 个升级宝箱，每 10 级另送 1 个逸群；宝箱掉落为下品 80%、中品 10%、上品 5%、逸群 5%。直接兑换指定卡不给经验。相关纯逻辑在 `src/utils/gacha-level.ts`。
-- 奖杯（Phase 3）：`src/data/gacha-trophies.ts` 定义开包、收藏、等级、稀有度、特性/兵种、三张/逸群包、双黄、连红、时段、连续天数、领取、兑换、玉璧、宝箱、收藏等阶梯；`src/utils/gacha-trophies.ts` 从卡池与存档汇总统计并结算新阶梯，按白 1 / 蓝 2 / 紫 5 / 橙 10 / 彩 50 的经验走现有 `applyExp`，可能继续触发升级弹窗。奖杯进度存在存档 `trophies`。
-- 收藏、记录与图鉴检索：`favorites` 保存收藏卡号；`history` 只留最近 100 条抽卡记录，`stats` 保存开包、稀有度、双黄、连红、时段、连续天数、领取/兑换/玉璧/宝箱等历史计数。图鉴支持特性、兵种、收集状态、收藏筛选与稀有度排序，搜索框会把构建时的 `sortKey` 一并匹配（因此可输拼音，客户端仍不引入 `pinyin-pro`）。抽卡页逐张翻牌，可跳过；SSR/UR 有光效。规则说明在 `src/components/gacha/HelpDialog.tsx`。
+- 等级与经验（Phase 2）：开包按卡面稀有度给经验（N 1 / R 2 / SR 5 / SSR 10 / UR 50，重复卡同样计算），每 10 点经验升 1 级；等级不改变抽卡概率。每升 1 级得 1 个清议，每 10 级另送 1 个逸群；清议掉落为下品 80%、中品 10%、上品 5%、逸群 5%。直接兑换指定卡不给经验。相关纯逻辑在 `src/utils/gacha-level.ts`。
+- 奖杯（Phase 3）：`src/data/gacha-trophies.ts` 定义开包、收藏、等级、稀有度、特性/兵种、三张/逸群包、双黄、连红、时段、连续天数、领取、兑换、玉璧、清议、收藏等阶梯；`src/utils/gacha-trophies.ts` 从卡池与存档汇总统计并结算新阶梯，按白 1 / 蓝 2 / 紫 5 / 橙 10 / 彩 50 的经验走现有 `applyExp`，可能继续触发升级弹窗。奖杯进度存在存档 `trophies`。
+- 收藏、记录与图鉴检索：`favorites` 保存收藏卡号；`history` 只留最近 100 条抽卡记录，`stats` 保存开包、稀有度、双黄、连红、时段、连续天数、领取/兑换/玉璧/清议等历史计数。图鉴支持特性、兵种、收集状态、收藏筛选与稀有度排序，搜索框会把构建时的 `sortKey` 一并匹配（因此可输拼音，客户端仍不引入 `pinyin-pro`）。抽卡页逐张翻牌，可跳过；SSR/UR 有光效。规则说明在 `src/components/gacha/HelpDialog.tsx`。
 - 存档在 `localStorage`（`hohan-gacha-save`，版本 4，含 `stats`、`favorites`、`history`、`trophies`；旧版本直接回退为空存档）；纯逻辑在 `src/utils/gacha-parser.ts`、`gacha-rarity.ts`、`gacha-logic.ts`、`gacha-economy.ts`、`gacha-level.ts`、`gacha-stats.ts`、`gacha-trophies.ts`、`gacha-storage.ts`，单测在 `tests/gacha-*.test.ts`。
 
 ### 测试分层

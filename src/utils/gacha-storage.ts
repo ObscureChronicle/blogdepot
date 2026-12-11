@@ -135,7 +135,7 @@ function parseStats(raw: unknown): GachaStats {
         giftPacks: requireCount(raw.giftPacks, '补给领取统计'),
         exchanges: requireCount(raw.exchanges, '兑换统计'),
         jadeEarned: requireCount(raw.jadeEarned, '玉璧获得统计'),
-        chestsOpened: requireCount(raw.chestsOpened, '宝箱开启统计')
+        chestsOpened: requireCount(raw.chestsOpened, '清议开启统计')
     };
 }
 
@@ -227,7 +227,7 @@ export function parseSave(raw: string): GachaSave {
     if (!isNonNegativeInteger(sr) || !isNonNegativeInteger(ssr) || !isNonNegativeInteger(ur)) throw new Error('保底计数不合法');
     if (typeof urSeen !== 'boolean') throw new Error('UR 保底状态不合法');
 
-    if (!isNonNegativeInteger(data.chests)) throw new Error('宝箱数量不合法');
+    if (!isNonNegativeInteger(data.chests)) throw new Error('清议数量不合法');
 
     return {
         version: GACHA_SAVE_VERSION,

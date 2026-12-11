@@ -178,24 +178,24 @@ export default function GachaGame() {
     const handleOpenChest = () => {
         const result = openChest(save);
         if (!result) {
-            setToast('没有可开启的宝箱');
+            setToast('没有可开启的清议');
             return;
         }
         commitSave(result.save, save);
-        setToast(`宝箱开出「${PACK_TYPES[result.pack].label}」`);
+        setToast(`清议开出「${PACK_TYPES[result.pack].label}」`);
     };
 
     const handleOpenAllChests = () => {
         const result = openAllChests(save);
         if (result.count <= 0) {
-            setToast('没有可开启的宝箱');
+            setToast('没有可开启的清议');
             return;
         }
         commitSave(result.save, save);
         const summary = Object.entries(result.gained)
             .map(([key, count]) => `${PACK_TYPES[key as PackKey].label}×${count}`)
             .join('、');
-        setToast(`开启 ${result.count} 个宝箱：${summary}`);
+        setToast(`开启 ${result.count} 个清议：${summary}`);
     };
 
     const handleExchange = (card: GachaCard) => {
@@ -314,7 +314,7 @@ export default function GachaGame() {
                     <span>已收集 {ownedCount}</span>
                     <span>玉璧 {save.jade}</span>
                     <span>求贤令 {packTotal}</span>
-                    <span>宝箱 {save.chests}</span>
+                    <span>清议 {save.chests}</span>
                     <span>里程 {trophyCount(save)}</span>
                 </div>
             </header>

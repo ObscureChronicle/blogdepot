@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { clearSave, emptySave, exportSave, importSave, loadSave, parseSave, saveSave, serializeSave, type StorageLike } from '../src/utils/gacha-storage.ts';
 
 function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Record<string, string> } {
@@ -108,7 +108,7 @@ test('parseSave: 拒绝损坏 JSON、版本不符与非法字段', () => {
     assert.throws(() => parseSave(JSON.stringify({ ...base, level: undefined })), /等级/);
     assert.throws(() => parseSave(JSON.stringify({ ...base, level: { lv: 0, exp: 0 } })), /等级/);
     assert.throws(() => parseSave(JSON.stringify({ ...base, level: { lv: 1, exp: 10 } })), /经验/);
-    assert.throws(() => parseSave(JSON.stringify({ ...base, chests: -1 })), /宝箱/);
+    assert.throws(() => parseSave(JSON.stringify({ ...base, chests: -1 })), /清议/);
     assert.throws(() => parseSave(JSON.stringify({ ...base, stats: undefined })), /统计/);
     assert.throws(() => parseSave(JSON.stringify({ ...base, stats: { ...base.stats, packsOpened: -1 } })), /开包统计/);
     assert.throws(() => parseSave(JSON.stringify({ ...base, favorites: [1] })), /收藏卡号/);

@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import {
     buildPool,
     collectionProgress,
@@ -55,7 +55,7 @@ test('openPack: 没有包裹时返回 null', () => {
     );
 });
 
-test('openPack: 开包给经验并结算升级宝箱', () => {
+test('openPack: 开包给经验并结算清议', () => {
     const save = saveWith({ 'base:3': 1 }, { level: { lv: 1, exp: 9 } });
     const result = openPack(pool, save, 'base:3', 0, () => 0)!;
     assert.equal(result.outcomes.length, 3);

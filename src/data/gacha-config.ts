@@ -50,7 +50,7 @@ export const HISTORY_LIMIT = 100;
 /** 奖杯「极致」判定：五维中任意一项达到该值 */
 export const PEAK_STAT_THRESHOLD = 90;
 
-/** 升级宝箱的掉落表：下品 80%、中品 10%、上品 5%、逸群 5% */
+/** 清议的掉落表：下品 80%、中品 10%、上品 5%、逸群 5% */
 export const CHEST_TABLE: ReadonlyArray<{ pack: PackKey; weight: number }> = [
     { pack: 'base:3', weight: 80 },
     { pack: 'rare:3', weight: 10 },

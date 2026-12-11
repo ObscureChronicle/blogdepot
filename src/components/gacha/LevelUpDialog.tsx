@@ -8,7 +8,7 @@ export interface LevelUpDialogProps {
     onClose: () => void;
 }
 
-/** 升级结算弹窗：展示新等级与获得的宝箱、逸群 */
+/** 升级结算弹窗：展示新等级与获得的清议、逸群 */
 export default function LevelUpDialog({ before, after, chests, gold, onClose }: LevelUpDialogProps) {
     return (
         <GachaModal label="等级提升" className="gacha-levelup" onClose={onClose}>
@@ -18,7 +18,7 @@ export default function LevelUpDialog({ before, after, chests, gold, onClose }: 
             </p>
             <ul className="gacha-levelup__rewards">
                 <li>
-                    升级宝箱 <strong>+{chests}</strong>
+                    清议 <strong>+{chests}</strong>
                 </li>
                 {gold > 0 && (
                     <li>
@@ -26,7 +26,7 @@ export default function LevelUpDialog({ before, after, chests, gold, onClose }: 
                     </li>
                 )}
             </ul>
-            <p>宝箱可在「清议」页签中开启，每 10 级还会额外获得 1 个逸群。</p>
+            <p>清议可在「清议」页签中开启，每 10 级还会额外获得 1 个逸群。</p>
             <button type="button" className="gacha-button gacha-button--primary" autoFocus onClick={onClose}>
                 继续
             </button>

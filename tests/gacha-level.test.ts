@@ -1,5 +1,5 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { applyExp, expFromCards, nextGoldLevel, openAllChests, openChest, rollChest } from '../src/utils/gacha-level.ts';
 import { emptySave } from '../src/utils/gacha-storage.ts';
 import type { GachaCard, Rarity } from '../src/utils/gacha-types.ts';
@@ -13,7 +13,7 @@ test('expFromCards: N1 / R2 / SR5 / SSR10 / UR50，重复卡同样计算', () =>
     assert.equal(expFromCards(cards), 1 + 2 + 5 + 10 + 50 + 1);
 });
 
-test('applyExp: 每 10 点经验升 1 级并掉 1 个宝箱', () => {
+test('applyExp: 每 10 点经验升 1 级并掉 1 个清议', () => {
     const start = emptySave(0);
     const nine = applyExp(start, 9);
     assert.deepEqual(nine.save.level, { lv: 1, exp: 9 });
@@ -77,7 +77,7 @@ test('rollChest: 按掉落表抽包裹', () => {
     );
 });
 
-test('openChest / openAllChests: 扣除宝箱并加入包裹', () => {
+test('openChest / openAllChests: 扣除清议并加入包裹', () => {
     const save = { ...emptySave(0), chests: 3 };
     const one = openChest(save, () => 0);
     assert.ok(one);

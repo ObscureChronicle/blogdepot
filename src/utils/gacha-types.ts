@@ -166,7 +166,7 @@ export interface GachaSave {
     pity: PityState;
     timers: TimersState;
     level: LevelState;
-    /** 尚未开启的升级宝箱 */
+    /** 尚未开启的清议 */
     chests: number;
     stats: GachaStats;
     /** 收藏的卡号 */

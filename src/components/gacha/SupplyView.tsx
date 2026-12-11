@@ -1,7 +1,7 @@
 import { BASE_GIFT_CAP, BASE_GIFT_INTERVAL, CHEST_TABLE, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
 import { baseSupplyState, dailyState, formatDuration, shelfState } from '../../utils/gacha-economy';
-import { formatOdds } from '../../utils/gacha-logic';
 import { nextGoldLevel } from '../../utils/gacha-level';
+import { formatOdds } from '../../utils/gacha-logic';
 import type { GachaSave } from '../../utils/gacha-types';
 import { useNow } from './useNow';
 
@@ -15,7 +15,7 @@ export interface SupplyViewProps {
 }
 
 export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShelf, onOpenChest, onOpenAllChests }: SupplyViewProps) {
-    // 倒计时只在宝箱页需要，秒级时钟放在这里而不是 GachaGame
+    // 倒计时只在清议页需要，秒级时钟放在这里而不是 GachaGame
     const now = useNow();
     const base = baseSupplyState(save, now);
     const daily = dailyState(save, now);
@@ -26,17 +26,17 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
         <section className="gacha-view">
             <div className="gacha-draw-head">
                 <div>
-                    <h2>宝箱</h2>
-                    <p>开启升级宝箱，领取基础补给、每日中品与货架上的求贤令。</p>
+                    <h2>清议</h2>
+                    <p>进行清议，获取不同品质的求贤令。</p>
                 </div>
                 <p className="gacha-jade">玉璧 {save.jade}</p>
             </div>
 
             <div className="gacha-chest">
                 <div>
-                    <h3>升级宝箱 ×{save.chests}</h3>
+                    <h3>清议 ×{save.chests}</h3>
                     <p>
-                        霸府等级每提升 1 级获得 1 个宝箱，可开出：{chestOdds}；每 10 级额外获得 1 个逸群（下一份在霸府等级{' '}
+                        霸府等级每提升 1 级获得 1 个清议，可开出：{chestOdds}；每 10 级额外获得 1 个逸群（下一份在霸府等级{' '}
                         {nextGoldLevel(save.level.lv)}）。
                     </p>
                 </div>

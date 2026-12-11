@@ -53,12 +53,12 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                 <p>
                     开包按卡面稀有度获得经验：{RARITY_LABELS.N} {EXP_BY_RARITY.N} / {RARITY_LABELS.R} {EXP_BY_RARITY.R} / {RARITY_LABELS.SR} {EXP_BY_RARITY.SR}{' '}
                     / {RARITY_LABELS.SSR} {EXP_BY_RARITY.SSR} / {RARITY_LABELS.UR} {EXP_BY_RARITY.UR}，重复卡同样计算。 每 {LEVEL_EXP} 点经验提升 1
-                    级霸府等级并获得 1 个升级宝箱，每 {GOLD_PACK_MILESTONE} 级额外获得 1 个逸群。直接兑换指定卡不给经验。
+                    级霸府等级并获得 1 个清议，每 {GOLD_PACK_MILESTONE} 级额外获得 1 个逸群。直接兑换指定卡不给经验。
                 </p>
             </section>
 
             <section className="gacha-help__section">
-                <h3>升级宝箱</h3>
+                <h3>清议</h3>
                 <p>{CHEST_TABLE.map((row) => `${PACK_TYPES[row.pack].label} ${row.weight}%`).join(' / ')}</p>
             </section>
 
