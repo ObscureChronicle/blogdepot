@@ -57,10 +57,6 @@ test('nextGoldLevel: 下一份黄金包所在的等级', () => {
 test('rollChest: 按掉落表抽包裹', () => {
     assert.equal(
         rollChest(() => 0),
-        'base:1'
-    );
-    assert.equal(
-        rollChest(() => 0.6),
         'base:3'
     );
     assert.equal(
@@ -85,9 +81,9 @@ test('openChest / openAllChests: 扣除宝箱并加入包裹', () => {
     const save = { ...emptySave(0), chests: 3 };
     const one = openChest(save, () => 0);
     assert.ok(one);
-    assert.equal(one.pack, 'base:1');
+    assert.equal(one.pack, 'base:3');
     assert.equal(one.save.chests, 2);
-    assert.equal(one.save.packs['base:1'], 11);
+    assert.equal(one.save.packs['base:3'], 11);
     assert.equal(
         openChest({ ...save, chests: 0 }, () => 0),
         null
@@ -96,7 +92,7 @@ test('openChest / openAllChests: 扣除宝箱并加入包裹', () => {
     const all = openAllChests(save, () => 0);
     assert.equal(all.count, 3);
     assert.equal(all.save.chests, 0);
-    assert.equal(all.save.packs['base:1'], 13);
-    assert.deepEqual(all.gained, { 'base:1': 3 });
+    assert.equal(all.save.packs['base:3'], 13);
+    assert.deepEqual(all.gained, { 'base:3': 3 });
     assert.equal(openAllChests({ ...save, chests: 0 }).count, 0);
 });

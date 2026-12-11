@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE_GIFT_INTERVAL, SHELF_INTERVAL, SHOP_TEN_PULL_PRICE } from '../src/data/gacha-config.ts';
+import { BASE_GIFT_INTERVAL, SHELF_INTERVAL, SHOP_PACK_PRICE } from '../src/data/gacha-config.ts';
 import {
     baseSupplyState,
-    buyTenPull,
+    buyPack,
     claimBaseSupply,
     claimDaily,
     claimShelfOffer,
@@ -17,7 +17,7 @@ import { emptySave } from '../src/utils/gacha-storage.ts';
 
 function saveWithoutGift(): ReturnType<typeof emptySave> {
     const save = emptySave(0);
-    return { ...save, packs: { ...save.packs, 'base:1': 0 } };
+    return { ...save, packs: { ...save.packs, 'base:3': 0 } };
 }
 
 test('baseSupplyState: 每 5 分钟累积 1 包，最多 6 包', () => {
@@ -32,7 +32,7 @@ test('baseSupplyState: 每 5 分钟累积 1 包，最多 6 包', () => {
 test('claimBaseSupply: 领取后推进计时并保留周期余量', () => {
     const save = saveWithoutGift();
     const claimed = claimBaseSupply(save, BASE_GIFT_INTERVAL * 5);
-    assert.equal(claimed.packs['base:1'], 5);
+    assert.equal(claimed.packs['base:3'], 5);
     assert.equal(claimed.timers.baseAt, BASE_GIFT_INTERVAL * 5);
     assert.equal(baseSupplyState(claimed, BASE_GIFT_INTERVAL * 5).pending, 0);
     assert.equal(baseSupplyState(claimed, BASE_GIFT_INTERVAL * 6).pending, 1);
@@ -42,7 +42,7 @@ test('claimBaseSupply: 没有可领取或已满时返回原存档', () => {
     const save = saveWithoutGift();
     assert.equal(claimBaseSupply(save, 0), save);
 
-    const full = { ...save, packs: { ...save.packs, 'base:1': 6 } };
+    const full = { ...save, packs: { ...save.packs, 'base:3': 6 } };
     assert.equal(claimBaseSupply(full, BASE_GIFT_INTERVAL * 20), full);
     assert.equal(baseSupplyState(full, BASE_GIFT_INTERVAL * 20).pending, 0);
 });
@@ -55,7 +55,7 @@ test('rollShelf: 按权重抽 3 个且不重复', () => {
 });
 
 test('ensureShelf / claimShelfOffer: 刷新与领取', () => {
-    const save = emptySave(0);
+    const save = saveWithoutGift();
     const ensured = ensureShelf(save, 0, () => 0);
     assert.equal(ensured.timers.shelfSlot, 0);
     assert.deepEqual(ensured.timers.shelf, ['base:3', 'rare:3', 'elite:3']);
@@ -79,25 +79,25 @@ test('dailyState / claimDaily: 每日一次，次日重置', () => {
     assert.equal(dailyState(save, now).claimed, false);
 
     const claimed = claimDaily(save, now);
-    assert.equal(claimed.packs['base:10'], 1);
+    assert.equal(claimed.packs['rare:3'], 1);
     assert.equal(dailyState(claimed, now).claimed, true);
     assert.equal(claimDaily(claimed, now), claimed);
 
     const nextDay = new Date(2026, 0, 2, 12, 0, 0).getTime();
     assert.equal(dailyState(claimed, nextDay).claimed, false);
-    assert.equal(claimDaily(claimed, nextDay).packs['base:10'], 2);
+    assert.equal(claimDaily(claimed, nextDay).packs['rare:3'], 2);
 });
 
-test('buyTenPull: 100 玉璧换一个基础十连包', () => {
-    const poor = buyTenPull(emptySave());
+test('buyPack: 100 玉璧换一个中品求贤令', () => {
+    const poor = buyPack(emptySave());
     assert.equal(poor.ok, false);
     assert.equal(poor.reason, 'jade');
 
-    const result = buyTenPull({ ...emptySave(), jade: SHOP_TEN_PULL_PRICE });
+    const result = buyPack({ ...emptySave(), jade: SHOP_PACK_PRICE });
     assert.equal(result.ok, true);
     if (!result.ok) return;
     assert.equal(result.save.jade, 0);
-    assert.equal(result.save.packs['base:10'], 1);
+    assert.equal(result.save.packs['rare:3'], 1);
 });
 
 test('formatDuration: 分秒显示', () => {

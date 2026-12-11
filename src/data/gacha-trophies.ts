@@ -134,23 +134,23 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
     },
     {
         id: 'ten',
-        name: '十连',
+        name: '三连',
         metric: 'tenPulls',
-        describe: (goal) => `开启 ${goal} 个十连求贤令`,
+        describe: (goal) => `开启 ${goal} 个三连求贤令`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
         id: 'gold',
-        name: '黄金',
+        name: '逸群',
         metric: 'goldPacks',
-        describe: (goal) => `开启 ${goal} 个黄金求贤令`,
+        describe: (goal) => `开启 ${goal} 个逸群求贤令`,
         steps: steps([1, 0], [5, 1], [15, 2], [30, 3], [60, 4])
     },
     {
         id: 'rare',
-        name: '稀有',
+        name: '中上',
         metric: 'rarePacks',
-        describe: (goal) => `开启 ${goal} 个稀有或超稀有求贤令`,
+        describe: (goal) => `开启 ${goal} 个中品或上品求贤令`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
@@ -199,14 +199,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'daily',
         name: '每日',
         metric: 'dailyClaims',
-        describe: (goal) => `领取 ${goal} 次每日十连`,
+        describe: (goal) => `领取 ${goal} 次每日求贤令`,
         steps: steps([1, 0], [7, 1], [30, 2], [100, 3], [200, 4])
     },
     {
         id: 'gift',
         name: '补给',
         metric: 'giftPacks',
-        describe: (goal) => `领取 ${goal} 个基础求贤令`,
+        describe: (goal) => `领取 ${goal} 个下品求贤令`,
         steps: steps([10, 0], [50, 1], [200, 2], [500, 3], [1000, 4])
     },
     {
@@ -234,8 +234,8 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'kinds',
         name: '尝鲜',
         metric: 'kinds',
-        describe: (goal) => `使用过 ${goal} 种包裹`,
-        steps: steps([1, 0], [2, 0], [3, 1], [4, 2], [5, 3], [6, 4])
+        describe: (goal) => `使用过 ${goal} 种求贤令`,
+        steps: steps([1, 0], [2, 0], [3, 1], [4, 2])
     },
     {
         id: 'favorites',

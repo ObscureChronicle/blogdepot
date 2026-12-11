@@ -18,32 +18,27 @@ function at(day: number, hour = 12): number {
 
 test('recordPack: 包裹、稀有度、历史与玉璧统计', () => {
     const save = emptySave(0);
-    const next = recordPack(save, 'base:1', [outcome('N')], at(1));
+    const next = recordPack(save, 'base:3', [outcome('N'), outcome('N'), outcome('N')], at(1));
     assert.equal(next.stats.packsOpened, 1);
-    assert.equal(next.stats.packCounts['base:1'], 1);
-    assert.equal(next.stats.rarityPulls.N, 1);
+    assert.equal(next.stats.packCounts['base:3'], 1);
+    assert.equal(next.stats.rarityPulls.N, 3);
     assert.equal(next.history[0]?.cardId, 'N');
-    assert.equal(next.history.length, 1);
+    assert.equal(next.history.length, 3);
     assert.equal(next.stats.lastPackDay, '2026-01-01');
     assert.equal(next.stats.streak, 1);
 });
 
-test('recordPack: 十连、双黄与连续 R+', () => {
+test('recordPack: 三连、双黄与连续 R+', () => {
     const save = emptySave(0);
-    const ten = recordPack(
-        save,
-        'base:10',
-        [outcome('N'), outcome('N'), outcome('SR'), outcome('SR'), ...Array.from({ length: 6 }, () => outcome('N'))],
-        at(1)
-    );
+    const ten = recordPack(save, 'base:3', [outcome('SR'), outcome('SR'), outcome('N')], at(1));
     assert.equal(ten.stats.tenPulls, 1);
     assert.equal(ten.stats.twin, 1);
     assert.equal(ten.stats.hot, 1);
     assert.equal(ten.stats.hotMax, 1);
     assert.equal(ten.stats.rarityPulls.SR, 2);
-    assert.equal(ten.history.length, 10);
+    assert.equal(ten.history.length, 3);
 
-    const reset = recordPack(ten, 'base:1', [outcome('N')], at(1));
+    const reset = recordPack(ten, 'base:3', [outcome('N')], at(1));
     assert.equal(reset.stats.hot, 0);
     assert.equal(reset.stats.hotMax, 1);
 
@@ -60,21 +55,21 @@ test('recordPack: 稀有包、时段与连续开包天数', () => {
     assert.equal(night.stats.nightPacks, 1);
     assert.equal(night.stats.dawnPacks, 0);
 
-    const dawn = recordPack(night, 'base:1', [outcome('N')], at(1, 6));
+    const dawn = recordPack(night, 'base:3', [outcome('N')], at(1, 6));
     assert.equal(dawn.stats.dawnPacks, 1);
     assert.equal(dawn.stats.streak, 1);
 
-    const nextDay = recordPack(dawn, 'base:1', [outcome('N')], at(2, 12));
+    const nextDay = recordPack(dawn, 'base:3', [outcome('N')], at(2, 12));
     assert.equal(nextDay.stats.streak, 2);
 
-    const gap = recordPack(nextDay, 'base:1', [outcome('N')], at(4, 12));
+    const gap = recordPack(nextDay, 'base:3', [outcome('N')], at(4, 12));
     assert.equal(gap.stats.streak, 1);
 });
 
 test('recordPack: 抽卡记录只保留最近 100 条', () => {
     let save = emptySave(0);
     for (let index = 0; index < 110; index += 1) {
-        save = recordPack(save, 'base:1', [outcome('N', false, 1)], at(1));
+        save = recordPack(save, 'gold:1', [outcome('N', false, 1)], at(1));
     }
     assert.equal(save.history.length, 100);
     assert.equal(save.stats.jadeEarned, 110);

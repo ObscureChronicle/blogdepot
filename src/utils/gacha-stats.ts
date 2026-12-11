@@ -7,9 +7,7 @@ export function emptyStats(): GachaStats {
     return {
         packsOpened: 0,
         packCounts: {
-            'base:1': 0,
             'base:3': 0,
-            'base:10': 0,
             'rare:3': 0,
             'elite:3': 0,
             'gold:1': 0
@@ -46,7 +44,7 @@ export function recordPack(save: GachaSave, packKey: PackKey, outcomes: DrawOutc
         rarityPulls: { ...save.stats.rarityPulls }
     };
     stats.packsOpened += 1;
-    if (PACK_TYPES[packKey].size === 10) stats.tenPulls += 1;
+    if (PACK_TYPES[packKey].size === 3) stats.tenPulls += 1;
     if (packKey === 'gold:1') stats.goldPacks += 1;
     if (packKey === 'rare:3' || packKey === 'elite:3') stats.rarePacks += 1;
 

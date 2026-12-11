@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GACHA_SAVE_KEY, PACK_ORDER, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
-import { buyTenPull, claimBaseSupply, claimDaily, claimShelfOffer, ensureShelf } from '../../utils/gacha-economy';
+import { buyPack, claimBaseSupply, claimDaily, claimShelfOffer, ensureShelf } from '../../utils/gacha-economy';
 import { openAllChests, openChest } from '../../utils/gacha-level';
 import { buildPool, collectionProgress, exchangeCard, openPack, toggleFavorite } from '../../utils/gacha-logic';
 import { clearSave, emptySave, importSave, loadSave, saveSave } from '../../utils/gacha-storage';
@@ -214,14 +214,14 @@ export default function GachaGame() {
         commitSave(next, save);
     };
 
-    const handleBuyTen = () => {
-        const result = buyTenPull(save);
+    const handleBuyPack = () => {
+        const result = buyPack(save);
         if (!result.ok) {
             setToast('玉璧不足');
             return;
         }
         commitSave(result.save, save);
-        setToast('已购买随机十连求贤令');
+        setToast('已购买中品求贤令');
     };
 
     const handleClaimBase = () => {
@@ -237,11 +237,11 @@ export default function GachaGame() {
     const handleClaimDaily = () => {
         const next = claimDaily(save, Date.now());
         if (next === save) {
-            setToast('今日每日十连已领取');
+            setToast('今日的每日求贤令已领取');
             return;
         }
         commitSave(next, save);
-        setToast('已领取每日十连求贤令');
+        setToast('已领取每日求贤令');
     };
 
     const handleClaimShelf = (index: number) => {
@@ -352,7 +352,7 @@ export default function GachaGame() {
             {view === 'binder' && <BinderView cards={cards} save={save} onSelect={setSelected} onToggleFavorite={handleToggleFavorite} />}
             {view === 'trophy' && <TrophyView cards={cards} save={save} />}
             {view === 'stats' && <StatsView cards={cards} save={save} />}
-            {view === 'exchange' && <ExchangeView cards={cards} save={save} onExchange={handleExchange} onBuyTen={handleBuyTen} onSelect={setSelected} />}
+            {view === 'exchange' && <ExchangeView cards={cards} save={save} onExchange={handleExchange} onBuyPack={handleBuyPack} onSelect={setSelected} />}
             {view === 'supply' && (
                 <SupplyView
                     save={save}

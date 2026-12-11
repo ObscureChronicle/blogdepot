@@ -126,13 +126,12 @@ function hasAtLeast(odds: Partial<Record<Rarity, number>>, rarity: Rarity): bool
 /**
  * 本次抽卡必须达到的最低档位：
  * UR 保底到期且包裹有 UR → UR；否则 SSR 到期且包裹有 SSR+ → SSR；
- * 否则十连最后一张且前 9 张没有 SR+ → SR；否则 SR 到期且包裹有 SR+ → SR。
+ * 否则 SR 到期且包裹有 SR+ → SR。
  * 包裹没有对应档位时保底等待，不用更稀有的档位兑现。
  */
-function pityFloorFor(pity: PityState, odds: Partial<Record<Rarity, number>>, tenFloor: boolean): Rarity | null {
+function pityFloorFor(pity: PityState, odds: Partial<Record<Rarity, number>>): Rarity | null {
     if (pity.ur + 1 >= urPityLimit(pity) && hasTier(odds, 'UR')) return 'UR';
     if (pity.ssr + 1 >= PITY.ssr && hasAtLeast(odds, 'SSR')) return 'SSR';
-    if (tenFloor && hasAtLeast(odds, 'SR')) return 'SR';
     if (pity.sr + 1 >= PITY.sr && hasAtLeast(odds, 'SR')) return 'SR';
     return null;
 }
@@ -152,7 +151,7 @@ function advancePity(pity: PityState, rarity: Rarity): PityState {
 
 /**
  * 开一个包裹并结算重复。
- * - 抽到的档位受跨包保底与十连第 10 张 SR+ 约束；
+ * - 抽到的档位受跨包保底约束；
  * - 同一张卡在同一包里第二次出现也算重复；
  * - 开包会推进基础补给计时，避免满仓后留下过期积压。
  */
@@ -164,15 +163,10 @@ export function openPack(pool: GachaPool, save: GachaSave, packKey: PackKey, now
     const owned = { ...save.owned };
     let jade = save.jade;
     let pity: PityState = { ...save.pity };
-    let hasSrPlus = false;
     const outcomes: DrawOutcome[] = [];
 
     for (let index = 0; index < pack.size; index++) {
-        const isLast = index === pack.size - 1;
-        const tenFloor = Boolean(pack.tenFloor) && isLast && !hasSrPlus;
-        const rarity = rollRarityAtLeast(rng, pack.odds, pityFloorFor(pity, pack.odds, tenFloor));
-        if (RARITY_ORDER.indexOf(rarity) >= RARITY_ORDER.indexOf('SR')) hasSrPlus = true;
-
+        const rarity = rollRarityAtLeast(rng, pack.odds, pityFloorFor(pity, pack.odds));
         const card = pickCard(pool, rarity, rng);
         const ownedBefore = owned[card.id] ?? 0;
         const duplicate = ownedBefore > 0;

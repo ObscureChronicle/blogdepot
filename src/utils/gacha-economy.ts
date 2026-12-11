@@ -7,7 +7,7 @@ import {
     SHELF_OFFERS,
     SHELF_PACKS,
     SHELF_WEIGHTS,
-    SHOP_TEN_PULL_PRICE
+    SHOP_PACK_PRICE
 } from '../data/gacha-config.ts';
 import { dayKey } from './gacha-date.ts';
 import { recordBaseSupply, recordDailyClaim, recordShelfClaim } from './gacha-stats.ts';
@@ -155,16 +155,16 @@ export function claimDaily(save: GachaSave, now: number): GachaSave {
     });
 }
 
-export type BuyTenResult = { ok: true; save: GachaSave } | { ok: false; reason: 'jade'; save: GachaSave };
+export type BuyPackResult = { ok: true; save: GachaSave } | { ok: false; reason: 'jade'; save: GachaSave };
 
-/** 用玉璧购买一个随机十连包 */
-export function buyTenPull(save: GachaSave): BuyTenResult {
-    if (save.jade < SHOP_TEN_PULL_PRICE) return { ok: false, reason: 'jade', save };
+/** 用玉璧购买一个中品求贤令（与每日领取的是同一种） */
+export function buyPack(save: GachaSave): BuyPackResult {
+    if (save.jade < SHOP_PACK_PRICE) return { ok: false, reason: 'jade', save };
     return {
         ok: true,
         save: {
             ...save,
-            jade: save.jade - SHOP_TEN_PULL_PRICE,
+            jade: save.jade - SHOP_PACK_PRICE,
             packs: { ...save.packs, [DAILY_PACK]: (save.packs[DAILY_PACK] ?? 0) + 1 }
         }
     };

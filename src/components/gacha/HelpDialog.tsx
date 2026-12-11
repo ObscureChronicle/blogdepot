@@ -34,7 +34,6 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                         return (
                             <li key={key}>
                                 <strong>{pack.label}</strong>（{pack.size} 张）：{formatOdds(pack.odds)}
-                                {pack.tenFloor ? '；第 10 张若前 9 张没有才以上则补才以上' : ''}
                             </li>
                         );
                     })}

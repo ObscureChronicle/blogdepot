@@ -30,8 +30,8 @@ export interface GachaCard {
     sortKey: string;
 }
 
-/** 包裹类型：基础包（1 / 3 / 十连）、稀有包、超稀有包、黄金包 */
-export type PackKey = 'base:1' | 'base:3' | 'base:10' | 'rare:3' | 'elite:3' | 'gold:1';
+/** 包裹类型：下品（3 张）、中品（3 张）、上品（3 张）、逸群（1 张） */
+export type PackKey = 'base:3' | 'rare:3' | 'elite:3' | 'gold:1';
 
 /** 跨包累计的保底计数：各值表示距离上次命中已抽的张数 */
 export interface PityState {
@@ -49,7 +49,7 @@ export interface TimersState {
     shelfSlot: number;
     shelf: PackKey[];
     shelfClaimed: number[];
-    /** 每日十连所属的日期键（本地时间） */
+    /** 每日求贤令所属的日期键（本地时间） */
     daily: string;
     dailyClaimed: boolean;
 }
@@ -73,6 +73,7 @@ export interface GachaStats {
     packsOpened: number;
     packCounts: Record<PackKey, number>;
     rarityPulls: Record<Rarity, number>;
+    /** 开出 3 张的求贤令数量；沿用旧字段名，避免旧存档失效 */
     tenPulls: number;
     goldPacks: number;
     rarePacks: number;

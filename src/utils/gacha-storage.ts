@@ -19,7 +19,7 @@ export interface StorageLike {
     removeItem(key: string): void;
 }
 
-/** 新存档：送 10 个基础包，其余包裹为 0；每日十连当天未领 */
+/** 新存档：送 10 个下品求贤令，其余包裹为 0；每日求贤令当天未领 */
 export function emptySave(now: number = Date.now()): GachaSave {
     return {
         version: GACHA_SAVE_VERSION,
@@ -27,9 +27,7 @@ export function emptySave(now: number = Date.now()): GachaSave {
         jade: 0,
         draws: 0,
         packs: {
-            'base:1': 10,
-            'base:3': 0,
-            'base:10': 0,
+            'base:3': 10,
             'rare:3': 0,
             'elite:3': 0,
             'gold:1': 0
@@ -60,13 +58,30 @@ function isNonNegativeInteger(value: unknown): value is number {
     return typeof value === 'number' && Number.isInteger(value) && value >= 0;
 }
 
+/**
+ * 旧存档里的包裹键与新类型的对应关系：
+ * `base:1` 并入 `base:3`、`base:10` 并入 `rare:3`，数量照搬。
+ */
+const LEGACY_PACK_KEYS: Record<string, PackKey> = {
+    'base:1': 'base:3',
+    'base:10': 'rare:3'
+};
+
+/** 把存档里的包裹键折算成当前类型；未知键返回 null */
+function normalizePackKey(key: string): PackKey | null {
+    if (PACK_ORDER.includes(key as PackKey)) return key as PackKey;
+    return LEGACY_PACK_KEYS[key] ?? null;
+}
+
 function parsePacks(raw: unknown): Record<PackKey, number> {
     if (!isRecord(raw)) throw new Error('存档缺少包裹数据');
     const packs = {} as Record<PackKey, number>;
-    for (const key of PACK_ORDER) {
-        const value = raw[key] ?? 0;
-        if (!isNonNegativeInteger(value)) throw new Error(`包裹数量不合法：${key}`);
-        packs[key] = value;
+    for (const key of PACK_ORDER) packs[key] = 0;
+    for (const [rawKey, value] of Object.entries(raw)) {
+        const key = normalizePackKey(rawKey);
+        if (!key) continue;
+        if (!isNonNegativeInteger(value)) throw new Error(`包裹数量不合法：${rawKey}`);
+        packs[key] += value;
     }
     return packs;
 }
@@ -91,7 +106,12 @@ function parseStats(raw: unknown): GachaStats {
     if (typeof raw.lastPackDay !== 'string') throw new Error('连续开包日期不合法');
 
     const packCounts = {} as Record<PackKey, number>;
-    for (const key of PACK_ORDER) packCounts[key] = requireCount(raw.packCounts[key] ?? 0, `包裹统计：${key}`);
+    for (const key of PACK_ORDER) packCounts[key] = 0;
+    for (const [rawKey, value] of Object.entries(raw.packCounts)) {
+        const key = normalizePackKey(rawKey);
+        if (!key) continue;
+        packCounts[key] += requireCount(value, `包裹统计：${rawKey}`);
+    }
 
     const rarityPulls = {} as Record<Rarity, number>;
     for (const rarity of RARITY_ORDER) rarityPulls[rarity] = requireCount(raw.rarityPulls[rarity] ?? 0, `稀有度统计：${rarity}`);
@@ -100,7 +120,7 @@ function parseStats(raw: unknown): GachaStats {
         packsOpened: requireCount(raw.packsOpened, '开包统计'),
         packCounts,
         rarityPulls,
-        tenPulls: requireCount(raw.tenPulls, '十连统计'),
+        tenPulls: requireCount(raw.tenPulls, '三连统计'),
         goldPacks: requireCount(raw.goldPacks, '黄金包统计'),
         rarePacks: requireCount(raw.rarePacks, '稀有包统计'),
         twin: requireCount(raw.twin, '双黄统计'),
@@ -137,9 +157,10 @@ function parseHistory(raw: unknown): DrawHistoryEntry[] {
         const { cardId, rarity, pack, at } = item;
         if (typeof cardId !== 'string' || cardId.length === 0) throw new Error('抽卡记录卡号不合法');
         if (!RARITY_ORDER.includes(rarity as Rarity)) throw new Error('抽卡记录稀有度不合法');
-        if (!PACK_ORDER.includes(pack as PackKey)) throw new Error('抽卡记录包裹不合法');
+        const packKey = typeof pack === 'string' ? normalizePackKey(pack) : null;
+        if (!packKey) throw new Error('抽卡记录包裹不合法');
         if (typeof at !== 'number' || !Number.isFinite(at)) throw new Error('抽卡记录时间不合法');
-        history.push({ cardId, rarity: rarity as Rarity, pack: pack as PackKey, at });
+        history.push({ cardId, rarity: rarity as Rarity, pack: packKey, at });
     }
     return history.slice(-HISTORY_LIMIT);
 }
@@ -150,8 +171,9 @@ function parseTrophies(raw: unknown): Record<string, number> {
     for (const [id, count] of Object.entries(raw)) {
         const track = TROPHY_TRACKS.find((item) => item.id === id);
         if (!track) throw new Error(`未知里程轨道：${id}`);
-        if (!isNonNegativeInteger(count) || count > track.steps.length) throw new Error(`里程进度不合法：${id}`);
-        seen[id] = count;
+        if (!isNonNegativeInteger(count)) throw new Error(`里程进度不合法：${id}`);
+        // 轨道阶梯变少时（如包裹类型合并）按当前阶梯数截断，不让旧存档整份失效
+        seen[id] = Math.min(count, track.steps.length);
     }
     return seen;
 }
@@ -161,13 +183,19 @@ function parseTimers(raw: unknown): TimersState {
     const { baseAt, shelfSlot, shelf, shelfClaimed, daily, dailyClaimed } = raw;
     if (typeof baseAt !== 'number' || !Number.isFinite(baseAt)) throw new Error('基础补给计时不合法');
     if (!Number.isInteger(shelfSlot) || (shelfSlot as number) < -1) throw new Error('货架时间片不合法');
-    if (!Array.isArray(shelf) || !shelf.every((key) => PACK_ORDER.includes(key as PackKey))) throw new Error('货架包裹不合法');
+    if (!Array.isArray(shelf)) throw new Error('货架包裹不合法');
+    const shelfKeys: PackKey[] = [];
+    for (const key of shelf) {
+        const normalized = typeof key === 'string' ? normalizePackKey(key) : null;
+        if (!normalized) throw new Error('货架包裹不合法');
+        shelfKeys.push(normalized);
+    }
     if (!Array.isArray(shelfClaimed) || !shelfClaimed.every(isNonNegativeInteger)) throw new Error('货架领取记录不合法');
-    if (typeof daily !== 'string' || typeof dailyClaimed !== 'boolean') throw new Error('每日十连状态不合法');
+    if (typeof daily !== 'string' || typeof dailyClaimed !== 'boolean') throw new Error('每日求贤令状态不合法');
     return {
         baseAt,
         shelfSlot: shelfSlot as number,
-        shelf: shelf as PackKey[],
+        shelf: shelfKeys,
         shelfClaimed: shelfClaimed as number[],
         daily,
         dailyClaimed

@@ -50,74 +50,71 @@ test('rollRarity: 五档权重累计正确', () => {
 
 test('openPack: 没有包裹时返回 null', () => {
     assert.equal(
-        openPack(pool, saveWith({ 'base:1': 0 }), 'base:1', 0, () => 0),
+        openPack(pool, saveWith({ 'gold:1': 0 }), 'gold:1', 0, () => 0),
         null
     );
 });
 
 test('openPack: 开包给经验并结算升级宝箱', () => {
-    const save = saveWith({ 'base:1': 1 }, { level: { lv: 1, exp: 9 } });
-    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
-    assert.equal(result.outcomes[0].card.rarity, 'N');
-    assert.equal(result.expGained, 1);
+    const save = saveWith({ 'base:3': 1 }, { level: { lv: 1, exp: 9 } });
+    const result = openPack(pool, save, 'base:3', 0, () => 0)!;
+    assert.equal(result.outcomes.length, 3);
+    assert.equal(result.expGained, 3);
     assert.equal(result.levelsGained, 1);
-    assert.deepEqual(result.save.level, { lv: 2, exp: 0 });
+    assert.deepEqual(result.save.level, { lv: 2, exp: 2 });
     assert.equal(result.save.chests, 1);
 });
 
 test('openPack: 升到 10 的倍数时送黄金包', () => {
-    const save = saveWith({ 'base:1': 1 }, { level: { lv: 9, exp: 9 } });
-    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    const save = saveWith({ 'base:3': 1 }, { level: { lv: 9, exp: 8 } });
+    const result = openPack(pool, save, 'base:3', 0, () => 0)!;
     assert.equal(result.levelAfter, 10);
     assert.equal(result.goldGained, 1);
     assert.equal(result.save.packs['gold:1'], 1);
 });
 
 test('openPack: 单包消耗库存，重复卡返还玉璧', () => {
-    const save = saveWith({ 'base:1': 2 });
-    const first = openPack(pool, save, 'base:1', 0, () => 0)!;
+    const save = saveWith({ 'gold:1': 2 });
+    const first = openPack(pool, save, 'gold:1', 0, () => 0)!;
     assert.equal(first.outcomes.length, 1);
-    assert.equal(first.outcomes[0].card.rarity, 'N');
+    assert.equal(first.outcomes[0].card.rarity, 'SSR');
     assert.equal(first.outcomes[0].duplicate, false);
-    assert.equal(first.save.packs['base:1'], 1);
+    assert.equal(first.save.packs['gold:1'], 1);
     assert.equal(first.save.draws, 1);
     assert.equal(first.save.jade, 0);
 
-    const second = openPack(pool, first.save, 'base:1', 0, () => 0)!;
+    const second = openPack(pool, first.save, 'gold:1', 0, () => 0)!;
     assert.equal(second.outcomes[0].duplicate, true);
-    assert.equal(second.outcomes[0].jadeGained, 1);
-    assert.equal(second.save.jade, 1);
-    assert.equal(second.save.packs['base:1'], 0);
+    assert.equal(second.outcomes[0].jadeGained, 20);
+    assert.equal(second.save.jade, 20);
+    assert.equal(second.save.packs['gold:1'], 0);
 });
 
-test('openPack: 基础十连第 10 张保底 SR+', () => {
-    const result = openPack(pool, saveWith({ 'base:10': 1 }), 'base:10', 0, () => 0)!;
-    assert.equal(result.outcomes.length, 10);
-    assert.equal(result.outcomes.at(-1)?.card.rarity, 'SR');
-    assert.equal(result.save.draws, 10);
-    assert.equal(result.save.packs['base:10'], 0);
-    // 前 9 张 N 全为同一张卡，后 8 张算重复
-    assert.equal(result.outcomes.filter((outcome) => outcome.duplicate).length, 8);
-    assert.equal(result.save.jade, 8);
+test('openPack: 三连求贤令不再有第 10 张补底', () => {
+    const result = openPack(pool, saveWith({ 'base:3': 1 }), 'base:3', 0, () => 0.8)!;
+    assert.equal(result.outcomes.length, 3);
+    assert.ok(result.outcomes.every((outcome) => outcome.card.rarity === 'R'));
+    assert.equal(result.save.draws, 3);
+    assert.equal(result.save.packs['base:3'], 0);
 });
 
 test('openPack: SR 保底到期时强制 SR+', () => {
-    const save = saveWith({ 'base:1': 1 }, { pity: { sr: 9, ssr: 0, ur: 0, urSeen: false } });
-    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    const save = saveWith({ 'elite:3': 1 }, { pity: { sr: 9, ssr: 0, ur: 0, urSeen: false } });
+    const result = openPack(pool, save, 'elite:3', 0, () => 0)!;
     assert.equal(result.outcomes[0].card.rarity, 'SR');
     assert.equal(result.save.pity.sr, 0);
 });
 
 test('openPack: SSR 保底到期时强制 SSR+', () => {
-    const save = saveWith({ 'base:1': 1 }, { pity: { sr: 0, ssr: 49, ur: 0, urSeen: false } });
-    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    const save = saveWith({ 'gold:1': 1 }, { pity: { sr: 0, ssr: 49, ur: 0, urSeen: false } });
+    const result = openPack(pool, save, 'gold:1', 0, () => 0)!;
     assert.equal(result.outcomes[0].card.rarity, 'SSR');
     assert.equal(result.save.pity.ssr, 0);
 });
 
 test('openPack: UR 保底到期时强制 UR，并记录首张', () => {
-    const save = saveWith({ 'base:1': 1 }, { pity: { sr: 0, ssr: 0, ur: 49, urSeen: false } });
-    const result = openPack(pool, save, 'base:1', 0, () => 0)!;
+    const save = saveWith({ 'gold:1': 1 }, { pity: { sr: 0, ssr: 0, ur: 49, urSeen: false } });
+    const result = openPack(pool, save, 'gold:1', 0, () => 0)!;
     assert.equal(result.outcomes[0].card.rarity, 'UR');
     assert.equal(result.save.pity.ur, 0);
     assert.equal(result.save.pity.urSeen, true);
