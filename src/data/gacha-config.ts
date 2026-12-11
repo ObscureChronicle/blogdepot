@@ -74,12 +74,12 @@ export interface PackType {
 }
 
 export const PACK_TYPES: Record<PackKey, PackType> = {
-    'base:1': { key: 'base:1', label: '基础包', size: 1, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
-    'base:3': { key: 'base:3', label: '基础三连包', size: 3, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
-    'base:10': { key: 'base:10', label: '基础十连包', size: 10, odds: DRAW_ODDS, floor: 'N', tenFloor: true, note: '第 10 张才以上' },
-    'rare:3': { key: 'rare:3', label: '稀有包', size: 3, odds: { R: 50, SR: 35, SSR: 12, UR: 3 }, floor: 'R', note: '众以上' },
-    'elite:3': { key: 'elite:3', label: '超稀有包', size: 3, odds: { SR: 70, SSR: 25, UR: 5 }, floor: 'SR', note: '才以上' },
-    'gold:1': { key: 'gold:1', label: '黄金包', size: 1, odds: { SSR: 90, UR: 10 }, floor: 'SSR', note: '英以上' }
+    'base:1': { key: 'base:1', label: '基础求贤令', size: 1, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
+    'base:3': { key: 'base:3', label: '基础三连求贤令', size: 3, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
+    'base:10': { key: 'base:10', label: '基础十连求贤令', size: 10, odds: DRAW_ODDS, floor: 'N', tenFloor: true, note: '第 10 张才以上' },
+    'rare:3': { key: 'rare:3', label: '稀有求贤令', size: 3, odds: { R: 50, SR: 35, SSR: 12, UR: 3 }, floor: 'R', note: '众以上' },
+    'elite:3': { key: 'elite:3', label: '超稀有求贤令', size: 3, odds: { SR: 70, SSR: 25, UR: 5 }, floor: 'SR', note: '才以上' },
+    'gold:1': { key: 'gold:1', label: '黄金求贤令', size: 1, odds: { SSR: 90, UR: 10 }, floor: 'SSR', note: '英以上' }
 };
 
 /** 包裹展示顺序 */

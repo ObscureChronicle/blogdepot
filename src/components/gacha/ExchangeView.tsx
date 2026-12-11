@@ -35,8 +35,8 @@ export default function ExchangeView({ cards, save, onExchange, onBuyTen, onSele
 
             <div className="gacha-shop-banner">
                 <div>
-                    <h3>随机十连包</h3>
-                    <p>用 {SHOP_TEN_PULL_PRICE} 玉璧换 1 个基础十连包，第 10 张才以上。</p>
+                    <h3>随机十连求贤令</h3>
+                    <p>用 {SHOP_TEN_PULL_PRICE} 玉璧换 1 个基础十连求贤令，第 10 张才以上。</p>
                 </div>
                 <button
                     type="button"

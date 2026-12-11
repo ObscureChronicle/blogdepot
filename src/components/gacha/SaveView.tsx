@@ -41,9 +41,9 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
             </div>
             <dl className="gacha-save-stats">
                 <div>
-                    <dt>等级</dt>
+                    <dt>霸府等级</dt>
                     <dd>
-                        Lv.{save.level.lv}（{save.level.exp} / {LEVEL_EXP}）
+                        {save.level.lv} 级（{save.level.exp} / {LEVEL_EXP}）
                     </dd>
                 </div>
                 <div>
@@ -63,7 +63,7 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                     <dd>{save.draws}</dd>
                 </div>
                 <div>
-                    <dt>包裹</dt>
+                    <dt>求贤令</dt>
                     <dd>{packTotal} 个</dd>
                 </div>
                 <div>

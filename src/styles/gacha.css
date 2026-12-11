@@ -414,13 +414,6 @@ html.dark .gacha-root {
     line-height: 1.5;
 }
 
-.gacha-supply-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-}
-
 .gacha-supply {
     display: flex;
     flex-direction: column;
@@ -433,6 +426,52 @@ html.dark .gacha-root {
 .gacha-supply .gacha-button {
     margin-top: auto;
     align-self: flex-start;
+}
+
+.gacha-supply__head h3 {
+    margin: 0 0 0.2rem;
+}
+
+.gacha-supply__head p {
+    margin: 0;
+}
+
+.gacha-supply__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--gacha-line);
+}
+
+.gacha-supply__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.gacha-supply__body h4 {
+    margin: 0;
+}
+
+.gacha-supply__body p {
+    margin: 0;
+}
+
+.gacha-supply__row .gacha-button {
+    margin-top: 0;
+    align-self: center;
+}
+
+.gacha-supply__shelf {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--gacha-line);
+}
+
+.gacha-shelf-head h4 {
+    margin: 0;
 }
 
 .gacha-view .gacha-supply__count {

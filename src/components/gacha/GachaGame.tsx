@@ -38,7 +38,7 @@ const TABS: Array<{ value: View; label: string }> = [
     { value: 'trophy', label: '奖杯' },
     { value: 'stats', label: '记录' },
     { value: 'exchange', label: '兑换' },
-    { value: 'supply', label: '补给' },
+    { value: 'supply', label: '宝箱' },
     { value: 'save', label: '存档' }
 ];
 
@@ -166,7 +166,7 @@ export default function GachaGame() {
         if (!pool) return;
         const result = openPack(pool, save, packKey, Date.now());
         if (!result) {
-            setToast('包裹不足');
+            setToast('求贤令不足');
             return;
         }
         commitSave(result.save, save, { deferLevelUp: result.outcomes.length > 1 });
@@ -221,7 +221,7 @@ export default function GachaGame() {
             return;
         }
         commitSave(result.save, save);
-        setToast('已购买随机十连包');
+        setToast('已购买随机十连求贤令');
     };
 
     const handleClaimBase = () => {
@@ -241,21 +241,21 @@ export default function GachaGame() {
             return;
         }
         commitSave(next, save);
-        setToast('已领取每日十连包');
+        setToast('已领取每日十连求贤令');
     };
 
     const handleClaimShelf = (index: number) => {
         const next = claimShelfOffer(save, index, Date.now());
         if (next === save) {
-            setToast('该包裹已领取或货架已刷新');
+            setToast('该求贤令已领取或货架已刷新');
             return;
         }
         commitSave(next, save);
-        setToast('已领取货架包裹');
+        setToast('已领取货架求贤令');
     };
 
     const handleReset = () => {
-        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、包裹、等级、奖杯和记录都会重置。')) return;
+        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、求贤令、霸府等级、奖杯和记录都会重置。')) return;
         clearSave();
         setSave(ensureShelf(emptySave(), Date.now()));
         setOutcomes(null);
@@ -305,21 +305,21 @@ export default function GachaGame() {
             <header className="gacha-header">
                 <div>
                     <p className="gacha-kicker">后汉稽异录</p>
-                    <h1>人物抽卡</h1>
+                    <h1>求贤令</h1>
                     <p>以站内人物与兵种词条为卡池，收集五维、特性与形态。</p>
                 </div>
                 <div className="gacha-header__stats">
-                    <span>Lv.{save.level.lv}</span>
+                    <span>霸府等级 {save.level.lv}</span>
                     <span>卡池 {cards.length}</span>
                     <span>已收集 {ownedCount}</span>
                     <span>玉璧 {save.jade}</span>
-                    <span>包裹 {packTotal}</span>
+                    <span>求贤令 {packTotal}</span>
                     <span>宝箱 {save.chests}</span>
                     <span>奖杯 {trophyCount(save)}</span>
                 </div>
             </header>
 
-            <nav className="gacha-tabs" aria-label="抽卡页面导航">
+            <nav className="gacha-tabs" aria-label="求贤令页面导航">
                 {TABS.map((tab) => (
                     <button
                         type="button"
@@ -340,8 +340,6 @@ export default function GachaGame() {
                     outcomes={outcomes}
                     drawNonce={drawNonce}
                     onOpenPack={handleOpenPack}
-                    onOpenChest={handleOpenChest}
-                    onOpenAllChests={handleOpenAllChests}
                     onOpenHelp={() => setHelpOpen(true)}
                     onRevealComplete={() => {
                         if (!pendingLevelUp) return;
@@ -355,7 +353,16 @@ export default function GachaGame() {
             {view === 'trophy' && <TrophyView cards={cards} save={save} />}
             {view === 'stats' && <StatsView cards={cards} save={save} />}
             {view === 'exchange' && <ExchangeView cards={cards} save={save} onExchange={handleExchange} onBuyTen={handleBuyTen} onSelect={setSelected} />}
-            {view === 'supply' && <SupplyView save={save} onClaimBase={handleClaimBase} onClaimDaily={handleClaimDaily} onClaimShelf={handleClaimShelf} />}
+            {view === 'supply' && (
+                <SupplyView
+                    save={save}
+                    onClaimBase={handleClaimBase}
+                    onClaimDaily={handleClaimDaily}
+                    onClaimShelf={handleClaimShelf}
+                    onOpenChest={handleOpenChest}
+                    onOpenAllChests={handleOpenAllChests}
+                />
+            )}
             {view === 'save' && <SaveView cards={cards} save={save} onImport={(file) => void handleImport(file)} onReset={handleReset} />}
 
             {selected && (

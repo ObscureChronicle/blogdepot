@@ -27,7 +27,7 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                 <div>
                     <h2>抽卡记录</h2>
                     <p>
-                        累计 {save.draws} 抽，开启 {save.stats.packsOpened} 个包裹，收藏 {progress.owned} / {progress.total} 张。
+                        累计 {save.draws} 抽，开启 {save.stats.packsOpened} 个求贤令，收藏 {progress.owned} / {progress.total} 张。
                     </p>
                 </div>
                 <p className="gacha-jade">玉璧 {save.jade}</p>
@@ -35,15 +35,15 @@ export default function StatsView({ cards, save }: StatsViewProps) {
 
             <dl className="gacha-save-stats gacha-stats-grid">
                 <div>
-                    <dt>等级</dt>
-                    <dd>Lv.{save.level.lv}</dd>
+                    <dt>霸府等级</dt>
+                    <dd>{save.level.lv}</dd>
                 </div>
                 <div>
                     <dt>累计获得玉璧</dt>
                     <dd>{save.stats.jadeEarned}</dd>
                 </div>
                 <div>
-                    <dt>十连包</dt>
+                    <dt>十连求贤令</dt>
                     <dd>{save.stats.tenPulls} 个</dd>
                 </div>
                 <div>

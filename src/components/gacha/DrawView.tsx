@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { CHEST_TABLE, EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
+import { EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
 import { collectionProgress, formatOdds, pityLeft } from '../../utils/gacha-logic';
-import { nextGoldLevel } from '../../utils/gacha-level';
 import type { DrawOutcome, GachaCard, GachaSave, PackKey } from '../../utils/gacha-types';
 import CardFace from './CardFace';
 
@@ -11,19 +10,16 @@ export interface DrawViewProps {
     outcomes: DrawOutcome[] | null;
     drawNonce: number;
     onOpenPack: (packKey: PackKey) => void;
-    onOpenChest: () => void;
-    onOpenAllChests: () => void;
     onOpenHelp: () => void;
     onRevealComplete?: () => void;
     onSelect: (card: GachaCard) => void;
 }
 
-export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenChest, onOpenAllChests, onOpenHelp, onRevealComplete, onSelect }: DrawViewProps) {
+export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenHelp, onRevealComplete, onSelect }: DrawViewProps) {
     const owned = collectionProgress(cards, save).owned;
     const pity = pityLeft(save.pity);
     const available = PACK_ORDER.filter((key) => (save.packs[key] ?? 0) > 0);
     const expGained = outcomes ? outcomes.reduce((sum, outcome) => sum + EXP_BY_RARITY[outcome.card.rarity], 0) : 0;
-    const chestOdds = CHEST_TABLE.map((row) => `${PACK_TYPES[row.pack].label} ${row.weight}%`).join(' / ');
     const [reveal, setReveal] = useState({ draw: -1, count: 0 });
     const completedDraw = useRef<number | null>(null);
     const revealed = reveal.draw === drawNonce ? reveal.count : 0;
@@ -77,7 +73,7 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
 
             <div className="gacha-level">
                 <div className="gacha-level__head">
-                    <span className="gacha-level__lv">Lv.{save.level.lv}</span>
+                    <span className="gacha-level__lv">霸府等级 {save.level.lv}</span>
                     <span className="gacha-level__exp">
                         {save.level.exp} / {LEVEL_EXP} 经验
                     </span>
@@ -85,24 +81,7 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                 <div className="gacha-level__bar" role="progressbar" aria-valuemin={0} aria-valuemax={LEVEL_EXP} aria-valuenow={save.level.exp}>
                     <span style={{ width: `${(save.level.exp / LEVEL_EXP) * 100}%` }} />
                 </div>
-                <p>
-                    每 {LEVEL_EXP} 点经验提升 1 级并获得 1 个宝箱；每 10 级额外获得 1 个黄金包（下一份 Lv.{nextGoldLevel(save.level.lv)}）。等级不影响抽卡概率。
-                </p>
-            </div>
-
-            <div className="gacha-chest">
-                <div>
-                    <h3>升级宝箱 ×{save.chests}</h3>
-                    <p>每升 1 级获得 1 个宝箱，可开出：{chestOdds}。</p>
-                </div>
-                <div className="gacha-chest__actions">
-                    <button type="button" className="gacha-button" disabled={save.chests <= 0} onClick={onOpenChest}>
-                        开启一个
-                    </button>
-                    <button type="button" className="gacha-button gacha-button--accent" disabled={save.chests <= 0} onClick={onOpenAllChests}>
-                        全部开启
-                    </button>
-                </div>
+                <p>每 {LEVEL_EXP} 点经验提升 1 级霸府等级。等级不影响抽卡概率。</p>
             </div>
 
             <div className="gacha-pity">
@@ -124,12 +103,12 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                         <dd>{pity.ur} 抽内</dd>
                     </div>
                 </dl>
-                <p>保底跨包裹累计；包裹没有对应档位时等待下一个能兑现的包裹。</p>
+                <p>保底跨求贤令累计；当前求贤令不含对应稀有度时等待下一个能兑现的求贤令。</p>
             </div>
 
-            <h3>包裹</h3>
+            <h3>求贤令</h3>
             {available.length === 0 ? (
-                <p className="gacha-empty">暂无包裹，去「补给」领取基础补给、每日十连或货架包裹。</p>
+                <p className="gacha-empty">暂无求贤令，去「宝箱」页签领取基础补给、每日十连或货架求贤令。</p>
             ) : (
                 <div className="gacha-pack-grid">
                     {available.map((key) => {

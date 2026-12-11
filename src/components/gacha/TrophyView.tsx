@@ -20,7 +20,7 @@ export default function TrophyView({ cards, save }: TrophyViewProps) {
                         已获得 {total} / {TROPHY_TOTAL_STEPS} 个奖杯。每次达成新阶梯都会获得经验。
                     </p>
                 </div>
-                <p className="gacha-jade">Lv.{save.level.lv}</p>
+                <p className="gacha-jade">霸府等级 {save.level.lv}</p>
             </div>
 
             <div className="gacha-trophy-grid">

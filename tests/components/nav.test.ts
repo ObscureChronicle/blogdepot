@@ -29,9 +29,9 @@ describe('Nav.astro', () => {
         expect(html).toMatch(/<button id="theme-toggle"[^>]*aria-label="切换深色模式"[^>]*><svg[^>]*theme-toggle-icon/);
     });
 
-    it('图标栏里有指向抽卡页的诏书图标链接', async () => {
+    it('图标栏里有指向求贤令的诏书图标链接', async () => {
         const html = await render();
-        expect(html).toMatch(/<a[^>]*href="\/gacha\/"[^>]*aria-label="抽卡小游戏"/);
+        expect(html).toMatch(/<a[^>]*href="\/gacha\/"[^>]*aria-label="求贤令"/);
         expect(html).toMatch(/<a[^>]*href="\/gacha\/"[^>]*>[\s\S]*?<svg[^>]*viewBox="0 0 24 24"/);
     });
 

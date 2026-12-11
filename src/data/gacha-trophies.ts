@@ -136,21 +136,21 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'ten',
         name: '十连',
         metric: 'tenPulls',
-        describe: (goal) => `开启 ${goal} 个十连包`,
+        describe: (goal) => `开启 ${goal} 个十连求贤令`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
         id: 'gold',
         name: '黄金',
         metric: 'goldPacks',
-        describe: (goal) => `开启 ${goal} 个黄金包`,
+        describe: (goal) => `开启 ${goal} 个黄金求贤令`,
         steps: steps([1, 0], [5, 1], [15, 2], [30, 3], [60, 4])
     },
     {
         id: 'rare',
         name: '稀有',
         metric: 'rarePacks',
-        describe: (goal) => `开启 ${goal} 个稀有或超稀有包`,
+        describe: (goal) => `开启 ${goal} 个稀有或超稀有求贤令`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
@@ -171,14 +171,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'night',
         name: '夜猫',
         metric: 'nightPacks',
-        describe: (goal) => `在凌晨 0–5 点开启 ${goal} 个包裹`,
+        describe: (goal) => `在凌晨 0–5 点开启 ${goal} 个求贤令`,
         steps: steps([1, 0], [20, 1], [60, 2], [90, 3])
     },
     {
         id: 'dawn',
         name: '早起',
         metric: 'dawnPacks',
-        describe: (goal) => `在清晨 5–8 点开启 ${goal} 个包裹`,
+        describe: (goal) => `在清晨 5–8 点开启 ${goal} 个求贤令`,
         steps: steps([1, 0], [20, 1], [60, 2], [90, 3])
     },
     {
@@ -192,7 +192,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'shelf',
         name: '货架',
         metric: 'shelfClaims',
-        describe: (goal) => `在货架领取 ${goal} 个包裹`,
+        describe: (goal) => `在货架领取 ${goal} 个求贤令`,
         steps: steps([10, 0], [40, 1], [100, 2], [250, 3], [400, 4])
     },
     {
@@ -206,7 +206,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'gift',
         name: '补给',
         metric: 'giftPacks',
-        describe: (goal) => `领取 ${goal} 个基础补给包`,
+        describe: (goal) => `领取 ${goal} 个基础求贤令`,
         steps: steps([10, 0], [50, 1], [200, 2], [500, 3], [1000, 4])
     },
     {

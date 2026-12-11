@@ -27,7 +27,7 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
             </section>
 
             <section className="gacha-help__section">
-                <h3>包裹概率</h3>
+                <h3>求贤令概率</h3>
                 <ul>
                     {PACK_ORDER.map((key) => {
                         const pack = PACK_TYPES[key];
@@ -45,7 +45,7 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                 <h3>保底</h3>
                 <p>
                     {RARITY_LABELS.SR} {PITY.sr} 抽、{RARITY_LABELS.SSR} {PITY.ssr} 抽、{RARITY_LABELS.UR} 首张 {PITY.urFirst} 抽，之后 {PITY.ur}{' '}
-                    抽。保底跨包裹累计；包裹没有对应档位时等待，不降档兑现。
+                    抽。保底跨求贤令累计；当前求贤令不含对应稀有度时等待下一个能兑现的求贤令，不降档兑现。
                 </p>
             </section>
 
@@ -53,8 +53,8 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                 <h3>经验与升级</h3>
                 <p>
                     开包按卡面稀有度获得经验：{RARITY_LABELS.N} {EXP_BY_RARITY.N} / {RARITY_LABELS.R} {EXP_BY_RARITY.R} / {RARITY_LABELS.SR} {EXP_BY_RARITY.SR}{' '}
-                    / {RARITY_LABELS.SSR} {EXP_BY_RARITY.SSR} / {RARITY_LABELS.UR} {EXP_BY_RARITY.UR}，重复卡同样计算。 每 {LEVEL_EXP} 点经验提升 1 级并获得 1
-                    个升级宝箱，每 {GOLD_PACK_MILESTONE} 级额外获得 1 个黄金包。直接兑换指定卡不给经验。
+                    / {RARITY_LABELS.SSR} {EXP_BY_RARITY.SSR} / {RARITY_LABELS.UR} {EXP_BY_RARITY.UR}，重复卡同样计算。 每 {LEVEL_EXP} 点经验提升 1
+                    级霸府等级并获得 1 个升级宝箱，每 {GOLD_PACK_MILESTONE} 级额外获得 1 个黄金求贤令。直接兑换指定卡不给经验。
                 </p>
             </section>
 
