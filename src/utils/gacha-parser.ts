@@ -1,7 +1,7 @@
 import { isOverviewPage } from './wiki-link-parser.ts';
 import { extractBaseForms } from './bio-forms-parser.ts';
 import { pinyinKey } from './sort-by-pinyin.ts';
-import { adjustFormRarities, applyRarityOverride, scoreFourStats } from './gacha-rarity.ts';
+import { adjustFormRarities, applyRarityOverride, baseRarity, normalizeTraitName, scoreFourStats, scoreSecondaryStats, traitScore } from './gacha-rarity.ts';
 import type { GachaCard, GachaEdition } from './gacha-types.ts';
 
 /** 构建期从 Astro 内容集合传给解析器的最小结构 */
@@ -69,7 +69,17 @@ function firstBodyParagraph(raw: string): string {
     return body ? stripHtml(body.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '')) : '';
 }
 
-function buildCharacterCards(entry: GachaSourceEntry, slug: string): GachaCard[] {
+/** 卡面只带本卡特性的等级，客户端据此配色，不用再打包整张等级表 */
+function traitLevelMap(traits: string[], traitLevels: Record<string, number>): Record<string, number> | undefined {
+    const levels: Record<string, number> = {};
+    for (const trait of traits) {
+        const level = traitLevels[normalizeTraitName(trait)];
+        if (level !== undefined) levels[trait] = level;
+    }
+    return Object.keys(levels).length > 0 ? levels : undefined;
+}
+
+function buildCharacterCards(entry: GachaSourceEntry, slug: string, traitLevels: Record<string, number>): GachaCard[] {
     const raw = entry.body;
     const baseForms = extractBaseForms(raw) ?? [];
     const dlcData = numberProp(raw, 'dlcData', `${slug} 的 dlcData`);
@@ -123,7 +133,10 @@ function buildCharacterCards(entry: GachaSourceEntry, slug: string): GachaCard[]
         });
     }
 
-    const rarities = adjustFormRarities(candidates.map((candidate) => scoreFourStats(candidate.data)));
+    const rarities = adjustFormRarities(
+        candidates.map((candidate) => baseRarity(scoreSecondaryStats(candidate.data2), traitScore(candidate.traits, traitLevels))),
+        candidates.map((candidate) => scoreFourStats(candidate.data))
+    );
     return candidates.map((candidate, index) => {
         const id = candidate.edition === 'base' ? `bio:${slug}:base:${candidate.index}` : `bio:${slug}:dlc`;
         return {
@@ -137,6 +150,7 @@ function buildCharacterCards(entry: GachaSourceEntry, slug: string): GachaCard[]
             data: candidate.data,
             data2: candidate.data2,
             traits: candidate.traits,
+            traitLevels: traitLevelMap(candidate.traits, traitLevels),
             classNames: candidate.classNames,
             sortKey: pinyinKey(`${entry.title} ${candidate.subtitle}`)
         };
@@ -165,16 +179,17 @@ function isConceptClass(slug: string): boolean {
 
 /**
  * 把百科词条转成抽卡卡池：
- * - bio：有属性的形态 → SR / SSR / UR；无属性人物 → R
+ * - bio：有属性的形态按胆识+冷静与特质分定档；无属性人物 → R
  * - class：兵种词条 → N（总览页不参与）
+ * traitLevels 是特性名 → 词条 level 的构建期映射（src/utils/trait-levels.ts）。
  */
-export function buildGachaCards(entries: GachaSourceEntry[]): GachaCard[] {
+export function buildGachaCards(entries: GachaSourceEntry[], traitLevels: Record<string, number>): GachaCard[] {
     const cards: GachaCard[] = [];
     for (const entry of entries) {
         const slug = entry.id.split('/').pop();
         if (!slug) continue;
         if (entry.id.startsWith('bio/')) {
-            cards.push(...buildCharacterCards(entry, slug));
+            cards.push(...buildCharacterCards(entry, slug, traitLevels));
         } else if (entry.id.startsWith('class/') && !isOverviewPage(slug) && !isConceptClass(slug)) {
             cards.push(buildClassCard(entry, slug));
         }

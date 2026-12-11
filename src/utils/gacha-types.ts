@@ -23,6 +23,8 @@ export interface GachaCard {
     /** [胆识, 冷静] */
     data2?: number[];
     traits?: string[];
+    /** 特性名 → 词条 level（1 顶级、2 专属、3 负面）；只列本卡带 level 的特性，卡面上色用 */
+    traitLevels?: Record<string, number>;
     classNames?: string[];
     /** 仅兵种卡 */
     description?: string;

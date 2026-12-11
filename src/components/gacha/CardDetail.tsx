@@ -1,6 +1,7 @@
 import { CHARACTER_LINK_LABEL, CLASS_LINK_LABEL, RARITY_LABELS, SECONDARY_STAT_LABELS, STAT_LABELS } from '../../data/gacha-config';
 import type { GachaCard } from '../../utils/gacha-types';
 import GachaModal from './GachaModal';
+import TraitChips from './TraitChips';
 
 export interface CardDetailProps {
     card: GachaCard;
@@ -73,7 +74,7 @@ export default function CardDetail({ card, favorite = false, onToggleFavorite, o
             {card.traits && card.traits.length > 0 && (
                 <section className="gacha-modal__section">
                     <h3>特性</h3>
-                    <p>{card.traits.join('、')}</p>
+                    <TraitChips traits={card.traits} levels={card.traitLevels} />
                 </section>
             )}
 

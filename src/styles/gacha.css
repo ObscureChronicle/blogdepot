@@ -823,6 +823,17 @@ html.dark .gacha-root {
     line-height: 1.4;
 }
 
+/* 带 level 的特性：文字颜色由 trait-meta 的等级配色给出（行内样式），这里只按等级加边框与底纹，
+   顶级（level 1）另有发光；普通特性没有 data-level，保持原样 */
+.gacha-trait[data-level] {
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.gacha-trait[data-level='1'] {
+    border-color: currentColor;
+}
+
 .gacha-classes {
     margin: 0;
     color: var(--chart-text-muted);

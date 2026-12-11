@@ -4,15 +4,55 @@ import type { PackKey, Rarity } from '../utils/gacha-types.ts';
  * 抽卡配置。全部是静态数据，客户端与构建期共用。
  *
  * 定档规则（用户口径）：
- * - 稀有度只看统御、武勇、智略、魅力，气运不参与；
- * - 有多形态的人物，数值最高的形态提一档（封顶 UR），其余形态降一档（下限 SR，保证 R 只留给无属性人物）。
+ * - 人物卡看胆识+冷静与特质分，见 BASE_RARITY_RULES；
+ * - 特质分按特性词条的 level 累加（TRAIT_SCORE_BY_LEVEL），带 * 的强化别名按去星后的词条计；
+ * - 有多形态的人物，各形态分别定档：四维之和最高的形态不降档，其余形态降一档（下限 R）；
+ * - 兵种固定 N，无属性人物固定 R。
  */
 
-/** 四个有效属性的下标（data 顺序为 统御、气运、武勇、智略、魅力） */
+/** 四个有效属性的下标（data 顺序为 统御、气运、武勇、智略、魅力）；只用来挑多形态人物里数值最高的形态 */
 export const SCORE_STAT_INDEXES = [0, 2, 3, 4] as const;
 
-/** 基础档位阈值：四维之和 ≥ 360 为 UR，≥ 330 为 SSR，其余为 SR */
-export const BASE_RARITY_THRESHOLDS = { ur: 360, ssr: 330 } as const;
+/** 特质分：顶级（level 1）5 分、专属（level 2）3 分、负面（level 3）0.5 分 */
+export const TRAIT_SCORE_BY_LEVEL: Record<number, number> = { 1: 5, 2: 3, 3: 0.5 };
+
+/** 没有设置 level 的普通特性 */
+export const TRAIT_SCORE_DEFAULT = 1;
+
+/** 带 * 的强化别名（豪桀*、辅弼* 等）不设 level，计分时按专属算 */
+export const TRAIT_SCORE_ENHANCED = TRAIT_SCORE_BY_LEVEL[2];
+
+export interface RarityCondition {
+    /** 胆识+冷静的下限 */
+    secondary: number;
+    /** 特质分的下限 */
+    traits: number;
+}
+
+export interface RarityRule {
+    rarity: Rarity;
+    /** 满足其中任意一条即命中该档 */
+    conditions: RarityCondition[];
+}
+
+/** 人物卡定档条件，从高到低排列；都不满足时为 R */
+export const BASE_RARITY_RULES: RarityRule[] = [
+    {
+        rarity: 'UR',
+        conditions: [
+            { secondary: 16, traits: 5 },
+            { secondary: 13, traits: 6 }
+        ]
+    },
+    {
+        rarity: 'SSR',
+        conditions: [
+            { secondary: 13, traits: 4 },
+            { secondary: 10, traits: 5 }
+        ]
+    },
+    { rarity: 'SR', conditions: [{ secondary: 10, traits: 2 }] }
+];
 
 /**
  * 人工覆盖表：卡号 → 稀有度。首版留空，只保留结构。

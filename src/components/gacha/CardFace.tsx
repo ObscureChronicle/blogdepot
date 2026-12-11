@@ -1,5 +1,6 @@
 import { RARITY_LABELS, SECONDARY_STAT_LABELS, STAT_LABELS } from '../../data/gacha-config';
 import type { GachaCard } from '../../utils/gacha-types';
+import TraitChips from './TraitChips';
 
 export interface CardFaceProps {
     card: GachaCard;
@@ -31,16 +32,6 @@ function metaLabel(card: GachaCard): string {
 function splitName(name: string): { main: string; alias?: string } {
     const match = name.match(/^(.+?)（(.+)）$/);
     return match ? { main: match[1], alias: match[2] } : { main: name };
-}
-
-function TraitChip({ name }: { name: string }) {
-    const strengthened = name.endsWith('*');
-    return (
-        <span className="gacha-trait">
-            {strengthened ? name.slice(0, -1) : name}
-            {strengthened && <sup>*</sup>}
-        </span>
-    );
 }
 
 export default function CardFace({ card, onSelect, ownedCount = 0, muted = false, compact = false, favorite = false, onToggleFavorite }: CardFaceProps) {
@@ -125,13 +116,7 @@ export default function CardFace({ card, onSelect, ownedCount = 0, muted = false
                 </dl>
             )}
 
-            {card.traits && card.traits.length > 0 && (
-                <div className="gacha-traits">
-                    {card.traits.map((trait) => (
-                        <TraitChip name={trait} key={trait} />
-                    ))}
-                </div>
-            )}
+            {card.traits && card.traits.length > 0 && <TraitChips traits={card.traits} levels={card.traitLevels} />}
 
             {card.classNames && card.classNames.length > 0 && <p className="gacha-classes">{card.classNames.join('、')}</p>}
 

@@ -1,4 +1,5 @@
 import {
+    BASE_RARITY_RULES,
     CHEST_TABLE,
     DRAW_ODDS,
     EXP_BY_RARITY,
@@ -7,7 +8,10 @@ import {
     PACK_ORDER,
     PACK_TYPES,
     PITY,
-    RARITY_LABELS
+    RARITY_LABELS,
+    TRAIT_SCORE_BY_LEVEL,
+    TRAIT_SCORE_DEFAULT,
+    TRAIT_SCORE_ENHANCED
 } from '../../data/gacha-config';
 import { TROPHY_EXP_BY_GRADE, TROPHY_GRADE_LABELS } from '../../data/gacha-trophies';
 import { expToNextLevel } from '../../utils/gacha-level';
@@ -49,6 +53,28 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                         );
                     })}
                 </ul>
+            </section>
+
+            <section className="gacha-help__section">
+                <h3>定档</h3>
+                <p>人物卡按「胆识 + 冷静」与「特质分」定档，从上往下取第一个满足的档位：</p>
+                <ul>
+                    {BASE_RARITY_RULES.map((rule) => (
+                        <li key={rule.rarity}>
+                            <strong>{RARITY_LABELS[rule.rarity]}</strong>：
+                            {rule.conditions.map((condition) => `胆识+冷静 ≥${condition.secondary} 且特质分 ≥${condition.traits}`).join('；或 ')}
+                        </li>
+                    ))}
+                    <li>其余为{RARITY_LABELS.R}</li>
+                </ul>
+                <p>
+                    特质分按特性等级累加：顶级 {TRAIT_SCORE_BY_LEVEL[1]} 分、专属 {TRAIT_SCORE_BY_LEVEL[2]} 分、负面 {TRAIT_SCORE_BY_LEVEL[3]} 分，普通特性{' '}
+                    {TRAIT_SCORE_DEFAULT} 分；带 * 的强化特性按专属记 {TRAIT_SCORE_ENHANCED} 分。卡面上的特性沿用词条等级配色：顶级发光、专属与负面染色，强化特性用专属配色。
+                </p>
+                <p>
+                    多形态人物各形态分别定档，只有四维之和（统御、武勇、智略、魅力）最高的形态可以算作{RARITY_LABELS.UR}，其余形态若算成{RARITY_LABELS.UR}
+                    则降到{RARITY_LABELS.SSR}，其他档位不变。兵种固定为{RARITY_LABELS.N}，无属性的背景人物固定为{RARITY_LABELS.R}。
+                </p>
             </section>
 
             <section className="gacha-help__section">

@@ -40,9 +40,9 @@ test('求贤令页开包、升级、清议、查看里程与记录、收藏卡�
     await expect(page.locator('.gacha-level__lv')).not.toHaveText('霸府等级 1');
 
     await page.getByRole('button', { name: '清议', exact: true }).click();
-    await expect(page.getByRole('heading', { name: '清议', exact: false })).toBeVisible();
-    await page.getByRole('button', { name: '中正品评' }).click();
-    await expect(page.getByRole('button', { name: '中正品评' })).toHaveText('已接受');
+    await expect(page.getByRole('heading', { name: '清议', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '领取品中正' }).click();
+    await expect(page.getByRole('button', { name: '领取品中正' })).toHaveText('今日已领取');
 
     await page.getByRole('button', { name: '求贤', exact: true }).click();
     await openPack('rare:3');
@@ -57,9 +57,16 @@ test('求贤令页开包、升级、清议、查看里程与记录、收藏卡�
     await page.getByRole('button', { name: '规则说明' }).click();
     await expect(page.locator('.gacha-help')).toContainText('基础概率');
     await expect(page.locator('.gacha-help')).toContainText('上品');
+    // 定档说明按新的胆识+冷静 / 特质分规则渲染
+    await expect(page.locator('.gacha-help')).toContainText('定档');
+    await expect(page.locator('.gacha-help')).toContainText('特质分');
+    await expect(page.locator('.gacha-help')).toContainText('胆识+冷静 ≥16');
     await page.locator('.gacha-help').getByRole('button', { name: '关闭' }).click();
 
     await page.getByRole('button', { name: '图鉴', exact: true }).click();
+    // 卡面特性按词条等级上色：顶级（1）与专属（2）都带等级标记
+    await expect(page.locator('.gacha-trait[data-level="1"]').first()).toBeVisible();
+    await expect(page.locator('.gacha-trait[data-level="2"]').first()).toBeVisible();
     await page.locator('.gacha-favorite').first().click();
     await expect(page.locator('.gacha-favorite[aria-pressed="true"]')).toHaveCount(1);
     await page.getByLabel('只看收藏').check();
