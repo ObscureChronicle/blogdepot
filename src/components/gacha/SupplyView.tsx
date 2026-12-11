@@ -74,10 +74,10 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                         type="button"
                         className="gacha-button gacha-button--primary"
                         disabled={base.pending <= 0}
-                        aria-label="领取举孝廉"
+                        aria-label="举孝廉"
                         onClick={onClaimBase}
                     >
-                        领取举孝廉{base.pending > 0 ? `（${base.pending}）` : ''}
+                        举孝廉{base.pending > 0 ? `（${base.pending}）` : ''}
                     </button>
                 </div>
 

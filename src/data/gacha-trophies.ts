@@ -67,7 +67,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         name: `${RARITY_LABELS.SR} 收藏`,
         metric: 'sr',
         describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.SR}卡`,
-        steps: steps([10, 0], [50, 1], [120, 2], [220, 3], [320, 4])
+        steps: steps([5, 0], [20, 1], [50, 2], [90, 3], [130, 4])
     },
     {
         id: 'ssr',

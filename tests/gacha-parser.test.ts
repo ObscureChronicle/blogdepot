@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { TRAIT_MAP } from '../src/data/trait-meta.ts';
+import { TROPHY_TRACKS } from '../src/data/gacha-trophies.ts';
 import { buildGachaCards, type GachaSourceEntry } from '../src/utils/gacha-parser.ts';
 import { extractTraitLevel } from '../src/utils/trait-level-parser.ts';
 
@@ -125,4 +126,14 @@ test('全量卡池：633 张，各档数量与定档规则一致', () => {
     }, {});
     assert.deepEqual(counts, { N: 95, R: 234, SR: 132, SSR: 132, UR: 40 });
     assert.equal(new Set(cards.map((card) => card.id)).size, cards.length);
+});
+
+test('奖杯里按稀有度收藏的轨道，最后一阶不超过卡池中的对应张数', () => {
+    const cards = buildGachaCards([...allEntries('bio'), ...allEntries('class')], TRAIT_LEVELS);
+    const counts: Record<string, number> = {};
+    for (const card of cards) counts[card.rarity] = (counts[card.rarity] ?? 0) + 1;
+    for (const track of TROPHY_TRACKS.filter((item) => ['n', 'r', 'sr', 'ssr', 'ur'].includes(item.metric))) {
+        const lastGoal = track.steps[track.steps.length - 1].goal;
+        assert.ok(lastGoal <= (counts[track.metric.toUpperCase()] ?? 0), `${track.name}：最后一阶 ${lastGoal} 超过卡池数量`);
+    }
 });
