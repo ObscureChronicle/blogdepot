@@ -82,12 +82,18 @@ test('解析无属性人物：R 卡，名称为背景人物', () => {
 });
 
 test('解析兵种：N 卡，description 去掉 HTML 并回退到正文第一段', () => {
-    const [card] = buildGachaCards([entry('class', 'changchong')], TRAIT_LEVELS);
+    const [card] = buildGachaCards([entry('class', 'changmaoqi')], TRAIT_LEVELS);
     assert.equal(card.rarity, 'N');
     assert.equal(card.kind, 'class');
-    assert.equal(card.subtitle, '轻步兵系');
-    assert.equal(card.description, '长虫是《后汉稽异录》中的一种特殊兵种。');
-    assert.equal(card.href, '/projects/class/changchong/');
+    assert.equal(card.subtitle, '轻骑兵系');
+    assert.equal(card.description, '强化了「驰突」效果和攻击力的矛骑兵。');
+    assert.equal(card.href, '/projects/class/changmaoqi/');
+});
+
+test('长虫、城门不计入卡池', () => {
+    for (const slug of ['changchong', 'chengmen']) {
+        assert.deepEqual(buildGachaCards([entry('class', slug)], TRAIT_LEVELS), [], slug);
+    }
 });
 
 test('兵种总览页不进入卡池', () => {
@@ -117,18 +123,18 @@ test('没有 Layout_Classes 组件的星命诀兵种仍然进入卡池', () => {
     assert.match(card.description ?? '', /圆阵是用以协防友军的阵型/);
 });
 
-test('全量卡池：633 张，各档数量与定档规则一致', () => {
+test('全量卡池：631 张，各档数量与定档规则一致', () => {
     const cards = buildGachaCards([...allEntries('bio'), ...allEntries('class')], TRAIT_LEVELS);
-    assert.equal(cards.length, 633);
+    assert.equal(cards.length, 631);
     const counts = cards.reduce<Record<string, number>>((result, card) => {
         result[card.rarity] = (result[card.rarity] ?? 0) + 1;
         return result;
     }, {});
-    assert.deepEqual(counts, { N: 95, R: 234, SR: 132, SSR: 132, UR: 40 });
+    assert.deepEqual(counts, { N: 93, R: 234, SR: 132, SSR: 132, UR: 40 });
     assert.equal(new Set(cards.map((card) => card.id)).size, cards.length);
 });
 
-test('奖杯里按稀有度收藏的轨道，最后一阶不超过卡池中的对应张数', () => {
+test('奖杯里按稀有度、兵种收藏的轨道，最后一阶不超过卡池中的对应张数', () => {
     const cards = buildGachaCards([...allEntries('bio'), ...allEntries('class')], TRAIT_LEVELS);
     const counts: Record<string, number> = {};
     for (const card of cards) counts[card.rarity] = (counts[card.rarity] ?? 0) + 1;
@@ -136,4 +142,9 @@ test('奖杯里按稀有度收藏的轨道，最后一阶不超过卡池中的�
         const lastGoal = track.steps[track.steps.length - 1].goal;
         assert.ok(lastGoal <= (counts[track.metric.toUpperCase()] ?? 0), `${track.name}：最后一阶 ${lastGoal} 超过卡池数量`);
     }
+    const classTrack = TROPHY_TRACKS.find((item) => item.id === 'class');
+    assert.ok(classTrack);
+    const classCount = cards.filter((card) => card.kind === 'class').length;
+    const lastGoal = classTrack.steps[classTrack.steps.length - 1].goal;
+    assert.ok(lastGoal <= classCount, `${classTrack.name}：最后一阶 ${lastGoal} 超过兵种数量 ${classCount}`);
 });

@@ -1,3 +1,4 @@
+import { EXCLUDED_CLASS_SLUGS } from '../data/gacha-config.ts';
 import { isOverviewPage } from './wiki-link-parser.ts';
 import { extractBaseForms } from './bio-forms-parser.ts';
 import { pinyinKey } from './sort-by-pinyin.ts';
@@ -180,7 +181,7 @@ function isConceptClass(slug: string): boolean {
 /**
  * 把百科词条转成抽卡卡池：
  * - bio：有属性的形态按胆识+冷静与特质分定档；无属性人物 → R
- * - class：兵种词条 → N（总览页不参与）
+ * - class：兵种词条 → N（总览页、概念页与 EXCLUDED_CLASS_SLUGS 里的兵种不参与）
  * traitLevels 是特性名 → 词条 level 的构建期映射（src/utils/trait-levels.ts）。
  */
 export function buildGachaCards(entries: GachaSourceEntry[], traitLevels: Record<string, number>): GachaCard[] {
@@ -190,7 +191,7 @@ export function buildGachaCards(entries: GachaSourceEntry[], traitLevels: Record
         if (!slug) continue;
         if (entry.id.startsWith('bio/')) {
             cards.push(...buildCharacterCards(entry, slug, traitLevels));
-        } else if (entry.id.startsWith('class/') && !isOverviewPage(slug) && !isConceptClass(slug)) {
+        } else if (entry.id.startsWith('class/') && !isOverviewPage(slug) && !isConceptClass(slug) && !EXCLUDED_CLASS_SLUGS.has(slug)) {
             cards.push(buildClassCard(entry, slug));
         }
     }

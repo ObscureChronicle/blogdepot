@@ -25,7 +25,7 @@ test('求贤令页开包、升级、清议、查看里程与记录、收藏卡�
 
     await page.goto('/gacha/');
     await expect(page.getByRole('heading', { level: 1, name: '求贤令', exact: true })).toBeVisible();
-    await expect(page.locator('.gacha-header__stats')).toContainText('卡池 633');
+    await expect(page.locator('.gacha-header__stats')).toContainText('卡池 631');
     await expect(page.locator('.gacha-header__stats')).toContainText('霸府等级 1');
     await expect(page.locator('.gacha-level__bar')).toBeVisible();
 

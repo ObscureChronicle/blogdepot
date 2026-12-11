@@ -24,7 +24,7 @@ function steps(...entries: Array<[number, TrophyGrade]>): TrophyStep[] {
 
 /**
  * 里程轨道。每条轨道的数值来自 buildTrophyStats，
- * 里程碑按当前 633 张卡池与长期游玩拟合。
+ * 里程碑按当前 631 张卡池与长期游玩拟合。
  */
 export const TROPHY_TRACKS: TrophyTrack[] = [
     {
@@ -53,7 +53,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         name: `${RARITY_LABELS.N} 收藏`,
         metric: 'n',
         describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.N}卡`,
-        steps: steps([20, 0], [40, 1], [60, 2], [80, 3], [95, 4])
+        steps: steps([20, 0], [40, 1], [60, 2], [80, 3], [93, 4])
     },
     {
         id: 'r',
@@ -109,7 +109,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         name: '兵种',
         metric: 'classCards',
         describe: (goal) => `收藏 ${goal} 个兵种`,
-        steps: steps([5, 0], [20, 1], [50, 2], [75, 3], [95, 4])
+        steps: steps([5, 0], [20, 1], [50, 2], [75, 3], [93, 4])
     },
     {
         id: 'traits',

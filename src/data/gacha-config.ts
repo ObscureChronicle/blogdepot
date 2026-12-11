@@ -60,6 +60,9 @@ export const BASE_RARITY_RULES: RarityRule[] = [
  */
 export const CARD_RARITY_OVERRIDES: Record<string, Rarity> = {};
 
+/** 不计入卡池的兵种词条 slug：长虫、城门不参与抽卡 */
+export const EXCLUDED_CLASS_SLUGS: ReadonlySet<string> = new Set(['changchong', 'chengmen']);
+
 /** 下品（全卡池包裹）的概率，合计 100；等级不改变概率 */
 export const DRAW_ODDS: Record<Rarity, number> = {
     N: 70,
