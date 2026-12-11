@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'svg'>;
+
+const { class: className, ...props } = Astro.props;
+---
+
+{/* 诏书：左右两道卷轴夹住展开的诰命，右下角是朱印。描边取 currentColor，随顶栏图标一起切换墨色与暗色 */}
+<svg
+    viewBox="0 0 24 24"
+    xmlns="http://www.w3.org/2000/svg"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class={className}
+    {...props}
+>
+    <path d="M4 4v16" stroke-width="2.5"></path>
+    <path d="M20 4v16" stroke-width="2.5"></path>
+    <path d="M6.5 7h11v10h-11z"></path>
+    <path d="M9 10h6"></path>
+    <path d="M9 12.5h6"></path>
+    <path d="M9 15h3"></path>
+    <rect x="14" y="13.5" width="3" height="3" fill="currentColor" stroke="none"></rect>
+</svg>
