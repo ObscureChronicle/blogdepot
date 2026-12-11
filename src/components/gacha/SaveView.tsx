@@ -71,7 +71,7 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                     <dd>{save.favorites.length} 张</dd>
                 </div>
                 <div>
-                    <dt>奖杯</dt>
+                    <dt>里程</dt>
                     <dd>{trophyCount(save)} 个</dd>
                 </div>
             </dl>

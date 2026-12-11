@@ -38,7 +38,7 @@ const TABS: Array<{ value: View; label: string }> = [
     { value: 'trophy', label: '里程' },
     { value: 'stats', label: '记录' },
     { value: 'exchange', label: '兑换' },
-    { value: 'supply', label: '宝箱' },
+    { value: 'supply', label: '清议' },
     { value: 'save', label: '存档' }
 ];
 
@@ -255,7 +255,7 @@ export default function GachaGame() {
     };
 
     const handleReset = () => {
-        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、求贤令、霸府等级、奖杯和记录都会重置。')) return;
+        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、求贤令、霸府等级、里程和记录都会重置。')) return;
         clearSave();
         setSave(ensureShelf(emptySave(), Date.now()));
         setOutcomes(null);
@@ -315,7 +315,7 @@ export default function GachaGame() {
                     <span>玉璧 {save.jade}</span>
                     <span>求贤令 {packTotal}</span>
                     <span>宝箱 {save.chests}</span>
-                    <span>奖杯 {trophyCount(save)}</span>
+                    <span>里程 {trophyCount(save)}</span>
                 </div>
             </header>
 

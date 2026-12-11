@@ -64,9 +64,9 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
             </section>
 
             <section className="gacha-help__section">
-                <h3>奖杯经验</h3>
+                <h3>里程经验</h3>
                 <p>{TROPHY_GRADES.map((grade) => `${TROPHY_GRADE_LABELS[grade]} ${TROPHY_EXP_BY_GRADE[grade]}`).join(' / ')}</p>
-                <p>达成奖杯阶梯时结算经验，可能继续触发升级。</p>
+                <p>达成里程碑时结算经验，可能继续触发升级。</p>
             </section>
         </GachaModal>
     );

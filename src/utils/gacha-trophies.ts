@@ -3,7 +3,7 @@ import { TROPHY_EXP_BY_GRADE, TROPHY_TRACKS } from '../data/gacha-trophies.ts';
 import { applyExp } from './gacha-level.ts';
 import { RARITY_ORDER, type GachaCard, type GachaSave, type TrophyGain, type TrophyStats, type TrophyTrack } from './gacha-types.ts';
 
-/** 统计一条奖杯轨道当前已达成的阶梯数 */
+/** 统计一条里程轨道当前已达成的里程碑数 */
 export function countReached(track: TrophyTrack, stats: TrophyStats): number {
     return track.steps.filter((step) => stats[track.metric] >= step.goal).length;
 }

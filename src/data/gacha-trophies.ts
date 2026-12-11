@@ -1,7 +1,7 @@
 import { RARITY_LABELS } from './gacha-config.ts';
 import type { TrophyGrade, TrophyStep, TrophyTrack } from '../utils/gacha-types.ts';
 
-/** 奖杯阶梯的经验奖励：白 1 / 蓝 2 / 紫 5 / 橙 10 / 彩 50 */
+/** 里程里程碑的经验奖励：白 1 / 蓝 2 / 紫 5 / 橙 10 / 彩 50 */
 export const TROPHY_EXP_BY_GRADE: Record<TrophyGrade, number> = {
     0: 1,
     1: 2,
@@ -23,8 +23,8 @@ function steps(...entries: Array<[number, TrophyGrade]>): TrophyStep[] {
 }
 
 /**
- * 奖杯轨道。每条轨道的数值来自 buildTrophyStats，
- * 阶梯按当前 633 张卡池与长期游玩拟合。
+ * 里程轨道。每条轨道的数值来自 buildTrophyStats，
+ * 里程碑按当前 633 张卡池与长期游玩拟合。
  */
 export const TROPHY_TRACKS: TrophyTrack[] = [
     {
@@ -225,9 +225,9 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
     },
     {
         id: 'chests',
-        name: '宝箱',
+        name: '清议',
         metric: 'chestsOpened',
-        describe: (goal) => `开启 ${goal} 个升级宝箱`,
+        describe: (goal) => `使用 ${goal} 次清议`,
         steps: steps([1, 0], [10, 1], [50, 2], [150, 3], [300, 4])
     },
     {
@@ -239,16 +239,16 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
     },
     {
         id: 'favorites',
-        name: '心头好',
+        name: '心腹',
         metric: 'favorites',
         describe: (goal) => `收藏 ${goal} 张最爱卡`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
         id: 'total',
-        name: '奖杯',
+        name: '里程',
         metric: 'total',
-        describe: (goal) => `获得 ${goal} 个奖杯`,
+        describe: (goal) => `获得 ${goal} 个里程`,
         steps: steps([10, 0], [30, 1], [60, 2], [100, 3], [140, 4])
     }
 ];

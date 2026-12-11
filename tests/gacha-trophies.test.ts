@@ -60,7 +60,7 @@ test('settleTrophies: 新阶梯发经验、写入已领取、不重复发放', (
     assert.deepEqual(second.save.trophies, first.save.trophies);
 });
 
-test('settleTrophies: 奖杯经验接入升级、宝箱与黄金包', () => {
+test('settleTrophies: 里程经验接入升级、宝箱与黄金包', () => {
     const cards = [card('bio:caocao:base:0', 'UR', { edition: 'base' }), card('bio:caocao:base:1', 'N', { edition: 'base' })];
     const save = saveWithCards(cards, { level: { lv: 9, exp: 9 } });
     const result = settleTrophies(cards, save);

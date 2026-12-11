@@ -145,12 +145,12 @@ function parseHistory(raw: unknown): DrawHistoryEntry[] {
 }
 
 function parseTrophies(raw: unknown): Record<string, number> {
-    if (!isRecord(raw)) throw new Error('奖杯进度不合法');
+    if (!isRecord(raw)) throw new Error('里程进度不合法');
     const seen: Record<string, number> = {};
     for (const [id, count] of Object.entries(raw)) {
         const track = TROPHY_TRACKS.find((item) => item.id === id);
-        if (!track) throw new Error(`未知奖杯轨道：${id}`);
-        if (!isNonNegativeInteger(count) || count > track.steps.length) throw new Error(`奖杯进度不合法：${id}`);
+        if (!track) throw new Error(`未知里程轨道：${id}`);
+        if (!isNonNegativeInteger(count) || count > track.steps.length) throw new Error(`里程进度不合法：${id}`);
         seen[id] = count;
     }
     return seen;
