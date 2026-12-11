@@ -56,17 +56,17 @@ test('openPack: 没有包裹时返回 null', () => {
 });
 
 test('openPack: 开包给经验并结算清议', () => {
-    const save = saveWith({ 'base:3': 1 }, { level: { lv: 1, exp: 9 } });
+    const save = saveWith({ 'base:3': 1 }, { level: { lv: 2, exp: 3 } });
     const result = openPack(pool, save, 'base:3', 0, () => 0)!;
     assert.equal(result.outcomes.length, 3);
     assert.equal(result.expGained, 3);
     assert.equal(result.levelsGained, 1);
-    assert.deepEqual(result.save.level, { lv: 2, exp: 2 });
+    assert.deepEqual(result.save.level, { lv: 3, exp: 2 });
     assert.equal(result.save.chests, 1);
 });
 
 test('openPack: 升到 10 的倍数时送黄金包', () => {
-    const save = saveWith({ 'base:3': 1 }, { level: { lv: 9, exp: 8 } });
+    const save = saveWith({ 'base:3': 1 }, { level: { lv: 9, exp: 15 } });
     const result = openPack(pool, save, 'base:3', 0, () => 0)!;
     assert.equal(result.levelAfter, 10);
     assert.equal(result.goldGained, 1);

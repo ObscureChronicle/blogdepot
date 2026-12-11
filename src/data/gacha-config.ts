@@ -38,8 +38,8 @@ export const EXP_BY_RARITY: Record<Rarity, number> = {
     UR: 50
 };
 
-/** 每级所需经验（固定 10，与原作一致） */
-export const LEVEL_EXP = 10;
+/** 升级经验系数：升到下一级所需经验 = 当前等级 × 该系数（1 级 2 点、2 级 4 点，依次递增） */
+export const LEVEL_EXP_FACTOR = 2;
 
 /** 每提升 10 级送 1 个逸群 */
 export const GOLD_PACK_MILESTONE = 10;

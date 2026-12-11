@@ -1,6 +1,7 @@
-import { GACHA_SAVE_KEY, GACHA_SAVE_VERSION, HISTORY_LIMIT, LEVEL_EXP, PACK_ORDER } from '../data/gacha-config.ts';
+import { GACHA_SAVE_KEY, GACHA_SAVE_VERSION, HISTORY_LIMIT, PACK_ORDER } from '../data/gacha-config.ts';
 import { TROPHY_TRACKS } from '../data/gacha-trophies.ts';
 import { dayKey } from './gacha-date.ts';
+import { expToNextLevel, normalizeLevel } from './gacha-level.ts';
 import { emptyStats } from './gacha-stats.ts';
 import {
     RARITY_ORDER,
@@ -86,11 +87,16 @@ function parsePacks(raw: unknown): Record<PackKey, number> {
     return packs;
 }
 
+/** 旧存档的每级经验上限（每级固定 10 点），读取时允许经验停在这个范围内 */
+const LEGACY_LEVEL_EXP = 10;
+
 function parseLevel(raw: unknown): LevelState {
     if (!isRecord(raw)) throw new Error('存档缺少等级数据');
     const { lv, exp } = raw;
     if (!Number.isInteger(lv) || (lv as number) < 1) throw new Error('等级不合法');
-    if (!isNonNegativeInteger(exp) || exp >= LEVEL_EXP) throw new Error('经验不合法');
+    if (!isNonNegativeInteger(exp)) throw new Error('经验不合法');
+    // 旧存档的经验按旧曲线可以留到 10 点以下，可能超出新曲线的上限，交给 normalizeLevel 折算
+    if (exp >= expToNextLevel(lv as number) && exp >= LEGACY_LEVEL_EXP) throw new Error('经验不合法');
     return { lv: lv as number, exp };
 }
 
@@ -229,7 +235,7 @@ export function parseSave(raw: string): GachaSave {
 
     if (!isNonNegativeInteger(data.chests)) throw new Error('清议数量不合法');
 
-    return {
+    const save: GachaSave = {
         version: GACHA_SAVE_VERSION,
         owned,
         jade,
@@ -244,6 +250,8 @@ export function parseSave(raw: string): GachaSave {
         history: parseHistory(data.history),
         trophies: parseTrophies(data.trophies)
     };
+    // 旧存档的溢满经验在新曲线下可能凑满多级，这里折算并补发清议、逸群
+    return normalizeLevel(save);
 }
 
 export function serializeSave(save: GachaSave): string {

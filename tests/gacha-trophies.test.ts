@@ -50,7 +50,8 @@ test('settleTrophies: 新阶梯发经验、写入已领取、不重复发放', (
     const first = settleTrophies(cards, save);
     assert.equal(first.gains.length, 3);
     assert.equal(first.expGained, 3);
-    assert.equal(first.levelAfter, 1);
+    // 1 级只需 2 点经验，3 点里程经验直接升到 2 级
+    assert.equal(first.levelAfter, 2);
     assert.deepEqual(first.save.trophies, { ur: 1, multiform: 1, rainbow: 1 });
     assert.equal(trophyCount(first.save), 3);
 
@@ -62,7 +63,7 @@ test('settleTrophies: 新阶梯发经验、写入已领取、不重复发放', (
 
 test('settleTrophies: 里程经验接入升级、清议与黄金包', () => {
     const cards = [card('bio:caocao:base:0', 'UR', { edition: 'base' }), card('bio:caocao:base:1', 'N', { edition: 'base' })];
-    const save = saveWithCards(cards, { level: { lv: 9, exp: 9 } });
+    const save = saveWithCards(cards, { level: { lv: 9, exp: 16 } });
     const result = settleTrophies(cards, save);
     assert.equal(result.levelBefore, 9);
     assert.equal(result.levelAfter, 10);

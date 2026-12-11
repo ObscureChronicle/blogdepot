@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { EXP_BY_RARITY, LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
+import { EXP_BY_RARITY, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
+import { expToNextLevel } from '../../utils/gacha-level';
 import { collectionProgress, formatOdds, pityLeft } from '../../utils/gacha-logic';
 import type { DrawOutcome, GachaCard, GachaSave, PackKey } from '../../utils/gacha-types';
 import CardFace from './CardFace';
@@ -18,6 +19,7 @@ export interface DrawViewProps {
 export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenHelp, onRevealComplete, onSelect }: DrawViewProps) {
     const owned = collectionProgress(cards, save).owned;
     const pity = pityLeft(save.pity);
+    const expNeeded = expToNextLevel(save.level.lv);
     const available = PACK_ORDER.filter((key) => (save.packs[key] ?? 0) > 0);
     const expGained = outcomes ? outcomes.reduce((sum, outcome) => sum + EXP_BY_RARITY[outcome.card.rarity], 0) : 0;
     const [reveal, setReveal] = useState({ draw: -1, count: 0 });
@@ -75,13 +77,13 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                 <div className="gacha-level__head">
                     <span className="gacha-level__lv">霸府等级 {save.level.lv}</span>
                     <span className="gacha-level__exp">
-                        {save.level.exp} / {LEVEL_EXP} 经验
+                        {save.level.exp} / {expNeeded} 经验
                     </span>
                 </div>
-                <div className="gacha-level__bar" role="progressbar" aria-valuemin={0} aria-valuemax={LEVEL_EXP} aria-valuenow={save.level.exp}>
-                    <span style={{ width: `${(save.level.exp / LEVEL_EXP) * 100}%` }} />
+                <div className="gacha-level__bar" role="progressbar" aria-valuemin={0} aria-valuemax={expNeeded} aria-valuenow={save.level.exp}>
+                    <span style={{ width: `${(save.level.exp / expNeeded) * 100}%` }} />
                 </div>
-                <p>每 {LEVEL_EXP} 点经验提升 1 级霸府等级。等级不影响抽卡概率。</p>
+                <p>升到下一级所需经验为当前等级 × 2（本级 {expNeeded} 点）。等级不影响抽卡概率。</p>
             </div>
 
             <div className="gacha-pity">

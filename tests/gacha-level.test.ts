@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyExp, expFromCards, nextGoldLevel, openAllChests, openChest, rollChest } from '../src/utils/gacha-level.ts';
+import { applyExp, expFromCards, expToNextLevel, nextGoldLevel, openAllChests, openChest, rollChest } from '../src/utils/gacha-level.ts';
 import { emptySave } from '../src/utils/gacha-storage.ts';
 import type { GachaCard, Rarity } from '../src/utils/gacha-types.ts';
 
@@ -13,33 +13,58 @@ test('expFromCards: N1 / R2 / SR5 / SSR10 / UR50，重复卡同样计算', () =>
     assert.equal(expFromCards(cards), 1 + 2 + 5 + 10 + 50 + 1);
 });
 
-test('applyExp: 每 10 点经验升 1 级并掉 1 个清议', () => {
-    const start = emptySave(0);
-    const nine = applyExp(start, 9);
-    assert.deepEqual(nine.save.level, { lv: 1, exp: 9 });
-    assert.equal(nine.levelsGained, 0);
-    assert.equal(nine.save.chests, 0);
+test('expToNextLevel: 升到下一级所需经验 = 当前等级 × 2', () => {
+    assert.equal(expToNextLevel(1), 2);
+    assert.equal(expToNextLevel(2), 4);
+    assert.equal(expToNextLevel(3), 6);
+    assert.equal(expToNextLevel(20), 40);
+});
 
-    const levelUp = applyExp(nine.save, 1);
+test('applyExp: 按「当前等级 × 2」升级并掉 1 个清议', () => {
+    const start = emptySave(0);
+    const one = applyExp(start, 1);
+    assert.deepEqual(one.save.level, { lv: 1, exp: 1 });
+    assert.equal(one.levelsGained, 0);
+    assert.equal(one.save.chests, 0);
+
+    const levelUp = applyExp(one.save, 1);
     assert.deepEqual(levelUp.save.level, { lv: 2, exp: 0 });
     assert.equal(levelUp.levelsGained, 1);
     assert.equal(levelUp.chestsGained, 1);
     assert.equal(levelUp.save.chests, 1);
 
-    const more = applyExp(levelUp.save, 18);
-    assert.deepEqual(more.save.level, { lv: 3, exp: 8 });
-    assert.equal(more.levelsGained, 1);
-    assert.equal(more.save.chests, 2);
+    // 2 级需要 4 点
+    const partial = applyExp(levelUp.save, 3);
+    assert.deepEqual(partial.save.level, { lv: 2, exp: 3 });
+    assert.equal(partial.levelsGained, 0);
+    assert.equal(partial.save.chests, 1);
+
+    const next = applyExp(partial.save, 1);
+    assert.deepEqual(next.save.level, { lv: 3, exp: 0 });
+    assert.equal(next.levelsGained, 1);
+    assert.equal(next.save.chests, 2);
+});
+
+test('applyExp: 一次获得大量经验时连升多级，余数留在当前等级', () => {
+    // 1 → 7 级共需 2+4+6+8+10+12 = 42 点，剩 8 点不够 7 级所需的 14 点
+    const many = applyExp(emptySave(0), 50);
+    assert.deepEqual(many.save.level, { lv: 7, exp: 8 });
+    assert.equal(many.levelsGained, 6);
+    assert.equal(many.expGained, 50);
+    assert.equal(many.save.chests, 6);
+    assert.equal(many.goldGained, 0);
 });
 
 test('applyExp: 每跨过 10 的倍数送 1 个黄金包', () => {
-    const nearTen = { ...emptySave(0), level: { lv: 9, exp: 9 } };
+    // 9 级需要 18 点
+    const nearTen = { ...emptySave(0), level: { lv: 9, exp: 17 } };
     const result = applyExp(nearTen, 1);
     assert.deepEqual(result.save.level, { lv: 10, exp: 0 });
     assert.equal(result.goldGained, 1);
     assert.equal(result.save.packs['gold:1'], 1);
 
-    const many = applyExp(emptySave(0), 200);
+    // 1 → 21 级共需 2+4+…+40 = 420 点，跨过 10 与 20 两个里程碑
+    const many = applyExp(emptySave(0), 420);
     assert.deepEqual(many.save.level, { lv: 21, exp: 0 });
     assert.equal(many.levelsGained, 20);
     assert.equal(many.save.chests, 20);

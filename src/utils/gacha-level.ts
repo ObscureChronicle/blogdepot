@@ -1,6 +1,6 @@
-import { CHEST_TABLE, EXP_BY_RARITY, GOLD_PACK_MILESTONE, LEVEL_EXP } from '../data/gacha-config.ts';
+import { CHEST_TABLE, EXP_BY_RARITY, GOLD_PACK_MILESTONE, LEVEL_EXP_FACTOR } from '../data/gacha-config.ts';
 import { recordChestOpen } from './gacha-stats.ts';
-import type { GachaCard, GachaSave, PackKey, Rarity } from './gacha-types.ts';
+import type { GachaCard, GachaSave, LevelState, PackKey, Rarity } from './gacha-types.ts';
 
 export interface ExpResult {
     save: GachaSave;
@@ -28,40 +28,75 @@ export function nextGoldLevel(level: number): number {
     return (Math.floor(level / GOLD_PACK_MILESTONE) + 1) * GOLD_PACK_MILESTONE;
 }
 
-/**
- * 结算经验：每满 LEVEL_EXP 升 1 级并掉 1 个清议；
- * 每跨过 GOLD_PACK_MILESTONE 的倍数再送 1 个黄金包。
- */
-export function applyExp(save: GachaSave, exp: number): ExpResult {
-    const expGained = Math.max(0, Math.floor(exp));
-    const levelBefore = save.level.lv;
-    let lv = levelBefore;
-    let progress = save.level.exp + expGained;
+/** 升到下一级所需经验：当前等级 × 2（1 级 2 点、2 级 4 点，依次递增） */
+export function expToNextLevel(lv: number): number {
+    return lv * LEVEL_EXP_FACTOR;
+}
+
+interface LevelSettlement {
+    level: LevelState;
+    levelsGained: number;
+    goldGained: number;
+}
+
+/** 把经验结算进等级，一次可连升多级；清议与逸群由调用方补发 */
+function settleLevel(level: LevelState, extraExp: number): LevelSettlement {
+    let lv = level.lv;
+    let progress = level.exp + extraExp;
     let levelsGained = 0;
     let goldGained = 0;
 
-    while (progress >= LEVEL_EXP) {
-        progress -= LEVEL_EXP;
+    while (progress >= expToNextLevel(lv)) {
+        progress -= expToNextLevel(lv);
         lv += 1;
         levelsGained += 1;
         if (lv % GOLD_PACK_MILESTONE === 0) goldGained += 1;
     }
 
-    const packs = goldGained > 0 ? { ...save.packs, 'gold:1': (save.packs['gold:1'] ?? 0) + goldGained } : save.packs;
+    return { level: { lv, exp: progress }, levelsGained, goldGained };
+}
+
+function addGold(packs: Record<PackKey, number>, count: number): Record<PackKey, number> {
+    return count > 0 ? { ...packs, 'gold:1': (packs['gold:1'] ?? 0) + count } : packs;
+}
+
+/**
+ * 结算经验：按「当前等级 × 2」的曲线升级并掉 1 个清议；
+ * 每跨过 GOLD_PACK_MILESTONE 的倍数再送 1 个黄金包。
+ */
+export function applyExp(save: GachaSave, exp: number): ExpResult {
+    const expGained = Math.max(0, Math.floor(exp));
+    const levelBefore = save.level.lv;
+    const settled = settleLevel(save.level, expGained);
 
     return {
         save: {
             ...save,
-            level: { lv, exp: progress },
-            chests: save.chests + levelsGained,
-            packs
+            level: settled.level,
+            chests: save.chests + settled.levelsGained,
+            packs: addGold(save.packs, settled.goldGained)
         },
         expGained,
-        levelsGained,
-        chestsGained: levelsGained,
-        goldGained,
+        levelsGained: settled.levelsGained,
+        chestsGained: settled.levelsGained,
+        goldGained: settled.goldGained,
         levelBefore,
-        levelAfter: lv
+        levelAfter: settled.level.lv
+    };
+}
+
+/**
+ * 旧存档按「每级固定 10 点」记录进度，经验可能超出新曲线（等级 × 2）的上限；
+ * 读档时折算成等级，清议与逸群照常补发，既不丢经验也不报错。
+ */
+export function normalizeLevel(save: GachaSave): GachaSave {
+    const settled = settleLevel(save.level, 0);
+    if (settled.levelsGained === 0) return save;
+    return {
+        ...save,
+        level: settled.level,
+        chests: save.chests + settled.levelsGained,
+        packs: addGold(save.packs, settled.goldGained)
     };
 }
 

@@ -94,6 +94,14 @@ test('parseSave: 里程阶梯变少时按当前阶梯数截断，不让旧档整
     assert.equal(parsed.trophies.open, 5);
 });
 
+test('parseSave: 旧「每级 10 点」的经验按新曲线折算成等级，不丢经验', () => {
+    const base = emptySave(0);
+    // 1 级需 2 点、2 级需 4 点：9 点经验折算为 3 级余 3 点，并补发 2 个清议
+    const parsed = parseSave(JSON.stringify({ ...base, level: { lv: 1, exp: 9 }, chests: 1 }));
+    assert.deepEqual(parsed.level, { lv: 3, exp: 3 });
+    assert.equal(parsed.chests, 3);
+});
+
 test('parseSave: 拒绝损坏 JSON、版本不符与非法字段', () => {
     const base = emptySave(0);
     assert.throws(() => parseSave('{'), /JSON/);

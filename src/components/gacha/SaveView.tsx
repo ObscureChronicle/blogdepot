@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { LEVEL_EXP, PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
+import { PACK_ORDER, PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
+import { expToNextLevel } from '../../utils/gacha-level';
 import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
 import { exportSave } from '../../utils/gacha-storage';
 import { trophyCount } from '../../utils/gacha-trophies';
@@ -43,7 +44,7 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                 <div>
                     <dt>霸府等级</dt>
                     <dd>
-                        {save.level.lv} 级（{save.level.exp} / {LEVEL_EXP}）
+                        {save.level.lv} 级（{save.level.exp} / {expToNextLevel(save.level.lv)}）
                     </dd>
                 </div>
                 <div>

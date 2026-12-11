@@ -54,7 +54,7 @@ export interface TimersState {
     dailyClaimed: boolean;
 }
 
-/** 等级与当前等级内的经验；每级所需经验见 LEVEL_EXP */
+/** 等级与当前等级内的经验；升到下一级所需经验见 `expToNextLevel`（当前等级 × 2） */
 export interface LevelState {
     lv: number;
     exp: number;
