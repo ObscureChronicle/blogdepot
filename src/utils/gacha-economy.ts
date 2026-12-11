@@ -157,7 +157,7 @@ export function claimDaily(save: GachaSave, now: number): GachaSave {
 
 export type BuyPackResult = { ok: true; save: GachaSave } | { ok: false; reason: 'jade'; save: GachaSave };
 
-/** 用玉璧购买一个中品求贤令（与每日领取的是同一种） */
+/** 用玉璧购买一个中品（与每日领取的是同一种） */
 export function buyPack(save: GachaSave): BuyPackResult {
     if (save.jade < SHOP_PACK_PRICE) return { ok: false, reason: 'jade', save };
     return {

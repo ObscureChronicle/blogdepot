@@ -88,7 +88,7 @@ test('dailyState / claimDaily: 每日一次，次日重置', () => {
     assert.equal(claimDaily(claimed, nextDay).packs['rare:3'], 2);
 });
 
-test('buyPack: 100 玉璧换一个中品求贤令', () => {
+test('buyPack: 100 玉璧换一个中品', () => {
     const poor = buyPack(emptySave());
     assert.equal(poor.ok, false);
     assert.equal(poor.reason, 'jade');

@@ -33,7 +33,7 @@ test('求贤令页开包、升级、开宝箱、查看里程与记录、收藏�
     await expect(page.locator('.gacha-result__item')).toHaveCount(3);
     await expect(page.locator('.gacha-header__stats')).not.toContainText('已收集 0');
 
-    // 初始送 10 个下品求贤令：再开三个，12 张卡的经验一定够升到 2 级
+    // 初始送 10 个下品：再开三个，12 张卡的经验一定够升到 2 级
     await openPack('base:3');
     await openPack('base:3');
     await openPack('base:3');
@@ -41,8 +41,8 @@ test('求贤令页开包、升级、开宝箱、查看里程与记录、收藏�
 
     await page.getByRole('button', { name: '清议', exact: true }).click();
     await expect(page.getByRole('heading', { name: '升级宝箱', exact: false })).toBeVisible();
-    await page.getByRole('button', { name: '领取每日求贤令' }).click();
-    await expect(page.getByRole('button', { name: '领取每日求贤令' })).toHaveText('今日已领取');
+    await page.getByRole('button', { name: '领取每日中品' }).click();
+    await expect(page.getByRole('button', { name: '领取每日中品' })).toHaveText('今日已领取');
 
     await page.getByRole('button', { name: '求贤', exact: true }).click();
     await openPack('rare:3');
@@ -56,7 +56,7 @@ test('求贤令页开包、升级、开宝箱、查看里程与记录、收藏�
 
     await page.getByRole('button', { name: '规则说明' }).click();
     await expect(page.locator('.gacha-help')).toContainText('基础概率');
-    await expect(page.locator('.gacha-help')).toContainText('上品求贤令');
+    await expect(page.locator('.gacha-help')).toContainText('上品');
     await page.locator('.gacha-help').getByRole('button', { name: '关闭' }).click();
 
     await page.getByRole('button', { name: '图鉴', exact: true }).click();

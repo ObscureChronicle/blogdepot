@@ -90,7 +90,7 @@ test('openPack: 单包消耗库存，重复卡返还玉璧', () => {
     assert.equal(second.save.packs['gold:1'], 0);
 });
 
-test('openPack: 三连求贤令不再有第 10 张补底', () => {
+test('openPack: 三张求贤令不再有第 10 张补底', () => {
     const result = openPack(pool, saveWith({ 'base:3': 1 }), 'base:3', 0, () => 0.8)!;
     assert.equal(result.outcomes.length, 3);
     assert.ok(result.outcomes.every((outcome) => outcome.card.rarity === 'R'));

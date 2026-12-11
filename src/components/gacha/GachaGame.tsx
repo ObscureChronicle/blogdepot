@@ -221,7 +221,7 @@ export default function GachaGame() {
             return;
         }
         commitSave(result.save, save);
-        setToast('已购买中品求贤令');
+        setToast('已购买中品');
     };
 
     const handleClaimBase = () => {
@@ -237,11 +237,11 @@ export default function GachaGame() {
     const handleClaimDaily = () => {
         const next = claimDaily(save, Date.now());
         if (next === save) {
-            setToast('今日的每日求贤令已领取');
+            setToast('今日的中品已领取');
             return;
         }
         commitSave(next, save);
-        setToast('已领取每日求贤令');
+        setToast('已领取每日中品');
     };
 
     const handleClaimShelf = (index: number) => {

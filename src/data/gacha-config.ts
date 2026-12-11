@@ -20,7 +20,7 @@ export const BASE_RARITY_THRESHOLDS = { ur: 360, ssr: 330 } as const;
  */
 export const CARD_RARITY_OVERRIDES: Record<string, Rarity> = {};
 
-/** 下品求贤令（全卡池包裹）的概率，合计 100；等级不改变概率 */
+/** 下品（全卡池包裹）的概率，合计 100；等级不改变概率 */
 export const DRAW_ODDS: Record<Rarity, number> = {
     N: 70,
     R: 15,
@@ -41,7 +41,7 @@ export const EXP_BY_RARITY: Record<Rarity, number> = {
 /** 每级所需经验（固定 10，与原作一致） */
 export const LEVEL_EXP = 10;
 
-/** 每提升 10 级送 1 个黄金包 */
+/** 每提升 10 级送 1 个逸群 */
 export const GOLD_PACK_MILESTONE = 10;
 
 /** 抽卡记录最多保留多少条 */
@@ -71,10 +71,10 @@ export interface PackType {
 }
 
 export const PACK_TYPES: Record<PackKey, PackType> = {
-    'base:3': { key: 'base:3', label: '下品求贤令', size: 3, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
-    'rare:3': { key: 'rare:3', label: '中品求贤令', size: 3, odds: { R: 50, SR: 35, SSR: 12, UR: 3 }, floor: 'R', note: '众以上' },
-    'elite:3': { key: 'elite:3', label: '上品求贤令', size: 3, odds: { SR: 70, SSR: 25, UR: 5 }, floor: 'SR', note: '才以上' },
-    'gold:1': { key: 'gold:1', label: '逸群求贤令', size: 1, odds: { SSR: 90, UR: 10 }, floor: 'SSR', note: '英以上' }
+    'base:3': { key: 'base:3', label: '下品', size: 3, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
+    'rare:3': { key: 'rare:3', label: '中品', size: 3, odds: { R: 50, SR: 35, SSR: 12, UR: 3 }, floor: 'R', note: '众以上' },
+    'elite:3': { key: 'elite:3', label: '上品', size: 3, odds: { SR: 70, SSR: 25, UR: 5 }, floor: 'SR', note: '才以上' },
+    'gold:1': { key: 'gold:1', label: '逸群', size: 1, odds: { SSR: 90, UR: 10 }, floor: 'SSR', note: '英以上' }
 };
 
 /** 包裹展示顺序 */
@@ -91,15 +91,15 @@ export const SHELF_WEIGHTS: Record<PackKey, number> = {
 export const SHELF_OFFERS = 3;
 export const SHELF_INTERVAL = 30 * 60 * 1000;
 
-/** 基础补给：每 5 分钟 1 个下品求贤令，最多存 6 个 */
+/** 基础补给：每 5 分钟 1 个下品，最多存 6 个 */
 export const BASE_GIFT_PACK: PackKey = 'base:3';
 export const BASE_GIFT_INTERVAL = 5 * 60 * 1000;
 export const BASE_GIFT_CAP = 6;
 
-/** 每日可领一个中品求贤令 */
+/** 每日可领一个中品 */
 export const DAILY_PACK: PackKey = 'rare:3';
 
-/** 玉璧购买一个中品求贤令的价格（与每日领取的是同一种） */
+/** 玉璧购买一个中品的价格（与每日领取的是同一种） */
 export const SHOP_PACK_PRICE = 100;
 
 /** 保底：SR 10 抽、SSR 50 抽、UR 首张 50 抽、之后 80 抽 */

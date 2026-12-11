@@ -19,7 +19,7 @@ export interface StorageLike {
     removeItem(key: string): void;
 }
 
-/** 新存档：送 10 个下品求贤令，其余包裹为 0；每日求贤令当天未领 */
+/** 新存档：送 10 个下品，其余包裹为 0；每日中品当天未领 */
 export function emptySave(now: number = Date.now()): GachaSave {
     return {
         version: GACHA_SAVE_VERSION,

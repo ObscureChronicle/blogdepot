@@ -16,7 +16,7 @@ function memoryStorage(initial: Record<string, string> = {}): StorageLike & { da
     };
 }
 
-test('emptySave: v4 初始结构，送 10 个下品求贤令，等级 1', () => {
+test('emptySave: v4 初始结构，送 10 个下品，等级 1', () => {
     const save = emptySave(0);
     assert.equal(save.version, 4);
     assert.equal(save.packs['base:3'], 10);

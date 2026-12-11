@@ -43,7 +43,7 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                     <dd>{save.stats.jadeEarned}</dd>
                 </div>
                 <div>
-                    <dt>三连求贤令</dt>
+                    <dt>三张求贤令</dt>
                     <dd>{save.stats.tenPulls} 个</dd>
                 </div>
                 <div>

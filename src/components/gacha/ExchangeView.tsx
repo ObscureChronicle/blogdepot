@@ -35,9 +35,9 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
 
             <div className="gacha-shop-banner">
                 <div>
-                    <h3>中品求贤令</h3>
+                    <h3>中品</h3>
                     <p>
-                        用 {SHOP_PACK_PRICE} 玉璧换 1 个中品求贤令（3 张，众以上），与每日领取的是同一种。
+                        用 {SHOP_PACK_PRICE} 玉璧换 1 个中品（3 张，众以上），与每日领取的是同一种。
                     </p>
                 </div>
                 <button

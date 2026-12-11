@@ -27,7 +27,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
             <div className="gacha-draw-head">
                 <div>
                     <h2>宝箱</h2>
-                    <p>开启升级宝箱，领取基础补给、每日求贤令与货架上的求贤令。</p>
+                    <p>开启升级宝箱，领取基础补给、每日中品与货架上的求贤令。</p>
                 </div>
                 <p className="gacha-jade">玉璧 {save.jade}</p>
             </div>
@@ -36,7 +36,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                 <div>
                     <h3>升级宝箱 ×{save.chests}</h3>
                     <p>
-                        霸府等级每提升 1 级获得 1 个宝箱，可开出：{chestOdds}；每 10 级额外获得 1 个逸群求贤令（下一份在霸府等级{' '}
+                        霸府等级每提升 1 级获得 1 个宝箱，可开出：{chestOdds}；每 10 级额外获得 1 个逸群（下一份在霸府等级{' '}
                         {nextGoldLevel(save.level.lv)}）。
                     </p>
                 </div>
@@ -54,7 +54,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                 <div className="gacha-supply__head">
                     <h3>求贤令补给</h3>
                     <p>
-                        基础补给每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟 1 个下品求贤令，最多存 {BASE_GIFT_CAP} 个；货架每{' '}
+                        基础补给每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟 1 个下品，最多存 {BASE_GIFT_CAP} 个；货架每{' '}
                         {Math.round(SHELF_INTERVAL / 60000)} 分钟刷新 3 个求贤令。
                     </p>
                 </div>
@@ -63,7 +63,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                     <div className="gacha-supply__body">
                         <h4>基础补给</h4>
                         <p>
-                            每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟累积 1 个下品求贤令，最多存 {base.cap} 个。
+                            每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟累积 1 个下品，最多存 {base.cap} 个。
                         </p>
                         <p className="gacha-supply__count">
                             库存 {base.held} / {base.cap} · 待领取 {base.pending}
@@ -83,13 +83,13 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
 
                 <div className="gacha-supply__row">
                     <div className="gacha-supply__body">
-                        <h4>每日求贤令</h4>
-                        <p>每天可领 1 个中品求贤令（3 张，众以上）。</p>
+                        <h4>每日中品</h4>
+                        <p>每天可领 1 个中品，3 张、众以上。</p>
                         <p className="gacha-supply__count">{daily.claimed ? '今日已领取' : '今日尚未领取'}</p>
                         <p className="gacha-timer">{daily.claimed ? `明日刷新 ${formatDuration(daily.nextIn)}` : '按本地日期 0 点刷新'}</p>
                     </div>
-                    <button type="button" className="gacha-button gacha-button--primary" disabled={daily.claimed} aria-label="领取每日求贤令" onClick={onClaimDaily}>
-                        {daily.claimed ? '今日已领取' : '领取每日求贤令'}
+                    <button type="button" className="gacha-button gacha-button--primary" disabled={daily.claimed} aria-label="领取每日中品" onClick={onClaimDaily}>
+                        {daily.claimed ? '今日已领取' : '领取每日中品'}
                     </button>
                 </div>
 
