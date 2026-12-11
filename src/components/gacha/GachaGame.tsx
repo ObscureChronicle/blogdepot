@@ -33,9 +33,9 @@ interface TrophyNoticeInfo {
 }
 
 const TABS: Array<{ value: View; label: string }> = [
-    { value: 'draw', label: '抽卡' },
+    { value: 'draw', label: '求贤' },
     { value: 'binder', label: '图鉴' },
-    { value: 'trophy', label: '奖杯' },
+    { value: 'trophy', label: '里程' },
     { value: 'stats', label: '记录' },
     { value: 'exchange', label: '兑换' },
     { value: 'supply', label: '宝箱' },
