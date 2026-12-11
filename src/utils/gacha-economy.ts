@@ -21,7 +21,7 @@ export function formatDuration(ms: number): string {
     return minutes > 0 ? `${minutes} 分 ${String(seconds).padStart(2, '0')} 秒` : `${seconds} 秒`;
 }
 
-/** 把基础补给计时推进到最近的整周期，保留不足一个周期的余量 */
+/** 把举孝廉计时推进到最近的整周期，保留不足一个周期的余量 */
 export function advanceBaseClock(timers: TimersState, now: number): TimersState {
     if (timers.baseAt > now) return timers;
     const elapsed = Math.floor((now - timers.baseAt) / BASE_GIFT_INTERVAL);
@@ -38,7 +38,7 @@ export interface BaseSupplyState {
     full: boolean;
 }
 
-/** 基础补给的可领取数量；达到上限后计时暂停，不会继续累积 */
+/** 举孝廉的可领取数量；达到上限后计时暂停，不会继续累积 */
 export function baseSupplyState(save: GachaSave, now: number): BaseSupplyState {
     const held = save.packs[BASE_GIFT_PACK] ?? 0;
     const cap = BASE_GIFT_CAP;

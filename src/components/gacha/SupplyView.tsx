@@ -54,14 +54,14 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                 <div className="gacha-supply__head">
                     <h3>求贤令补给</h3>
                     <p>
-                        基础补给每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟 1 个下品，最多存 {BASE_GIFT_CAP} 个；货架每{' '}
+                        举孝廉每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟 1 个下品，最多存 {BASE_GIFT_CAP} 个；货架每{' '}
                         {Math.round(SHELF_INTERVAL / 60000)} 分钟刷新 3 个求贤令。
                     </p>
                 </div>
 
                 <div className="gacha-supply__row">
                     <div className="gacha-supply__body">
-                        <h4>基础补给</h4>
+                        <h4>举孝廉</h4>
                         <p>
                             每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟累积 1 个下品，最多存 {base.cap} 个。
                         </p>
@@ -74,22 +74,22 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                         type="button"
                         className="gacha-button gacha-button--primary"
                         disabled={base.pending <= 0}
-                        aria-label="领取基础补给"
+                        aria-label="领取举孝廉"
                         onClick={onClaimBase}
                     >
-                        领取基础补给{base.pending > 0 ? `（${base.pending}）` : ''}
+                        领取举孝廉{base.pending > 0 ? `（${base.pending}）` : ''}
                     </button>
                 </div>
 
                 <div className="gacha-supply__row">
                     <div className="gacha-supply__body">
-                        <h4>每日中品</h4>
+                        <h4>品中正</h4>
                         <p>每天可领 1 个中品，3 张、众以上。</p>
                         <p className="gacha-supply__count">{daily.claimed ? '今日已领取' : '今日尚未领取'}</p>
                         <p className="gacha-timer">{daily.claimed ? `明日刷新 ${formatDuration(daily.nextIn)}` : '按本地日期 0 点刷新'}</p>
                     </div>
-                    <button type="button" className="gacha-button gacha-button--primary" disabled={daily.claimed} aria-label="领取每日中品" onClick={onClaimDaily}>
-                        {daily.claimed ? '今日已领取' : '领取每日中品'}
+                    <button type="button" className="gacha-button gacha-button--primary" disabled={daily.claimed} aria-label="领取品中正" onClick={onClaimDaily}>
+                        {daily.claimed ? '今日已领取' : '领取品中正'}
                     </button>
                 </div>
 

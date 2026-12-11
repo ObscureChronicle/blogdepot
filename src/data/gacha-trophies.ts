@@ -1,5 +1,5 @@
-import { RARITY_LABELS } from './gacha-config.ts';
 import type { TrophyGrade, TrophyStep, TrophyTrack } from '../utils/gacha-types.ts';
+import { RARITY_LABELS } from './gacha-config.ts';
 
 /** 里程里程碑的经验奖励：白 1 / 蓝 2 / 紫 5 / 橙 10 / 彩 50 */
 export const TROPHY_EXP_BY_GRADE: Record<TrophyGrade, number> = {
@@ -199,7 +199,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'daily',
         name: '每日',
         metric: 'dailyClaims',
-        describe: (goal) => `领取 ${goal} 次每日中品`,
+        describe: (goal) => `领取 ${goal} 次品中正`,
         steps: steps([1, 0], [7, 1], [30, 2], [100, 3], [200, 4])
     },
     {

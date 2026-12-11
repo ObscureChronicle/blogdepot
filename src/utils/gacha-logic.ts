@@ -153,7 +153,7 @@ function advancePity(pity: PityState, rarity: Rarity): PityState {
  * 开一个包裹并结算重复。
  * - 抽到的档位受跨包保底约束；
  * - 同一张卡在同一包里第二次出现也算重复；
- * - 开包会推进基础补给计时，避免满仓后留下过期积压。
+ * - 开包会推进举孝廉计时，避免满仓后留下过期积压。
  */
 export function openPack(pool: GachaPool, save: GachaSave, packKey: PackKey, now: number = Date.now(), rng: () => number = Math.random): OpenPackResult | null {
     const held = save.packs[packKey] ?? 0;

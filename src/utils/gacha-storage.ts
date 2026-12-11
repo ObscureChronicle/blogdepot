@@ -19,7 +19,7 @@ export interface StorageLike {
     removeItem(key: string): void;
 }
 
-/** 新存档：送 10 个下品，其余包裹为 0；每日中品当天未领 */
+/** 新存档：送 10 个下品，其余包裹为 0；品中正当天未领 */
 export function emptySave(now: number = Date.now()): GachaSave {
     return {
         version: GACHA_SAVE_VERSION,
@@ -181,7 +181,7 @@ function parseTrophies(raw: unknown): Record<string, number> {
 function parseTimers(raw: unknown): TimersState {
     if (!isRecord(raw)) throw new Error('存档缺少计时数据');
     const { baseAt, shelfSlot, shelf, shelfClaimed, daily, dailyClaimed } = raw;
-    if (typeof baseAt !== 'number' || !Number.isFinite(baseAt)) throw new Error('基础补给计时不合法');
+    if (typeof baseAt !== 'number' || !Number.isFinite(baseAt)) throw new Error('举孝廉计时不合法');
     if (!Number.isInteger(shelfSlot) || (shelfSlot as number) < -1) throw new Error('货架时间片不合法');
     if (!Array.isArray(shelf)) throw new Error('货架包裹不合法');
     const shelfKeys: PackKey[] = [];

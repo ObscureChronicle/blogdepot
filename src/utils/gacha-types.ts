@@ -43,7 +43,7 @@ export interface PityState {
 }
 
 export interface TimersState {
-    /** 基础补给下一次累积的起点 */
+    /** 举孝廉下一次累积的起点 */
     baseAt: number;
     /** 当前货架所属的时间片；-1 表示尚未生成 */
     shelfSlot: number;

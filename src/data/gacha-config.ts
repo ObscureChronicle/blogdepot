@@ -91,7 +91,7 @@ export const SHELF_WEIGHTS: Record<PackKey, number> = {
 export const SHELF_OFFERS = 3;
 export const SHELF_INTERVAL = 30 * 60 * 1000;
 
-/** 基础补给：每 5 分钟 1 个下品，最多存 6 个 */
+/** 举孝廉：每 5 分钟 1 个下品，最多存 6 个 */
 export const BASE_GIFT_PACK: PackKey = 'base:3';
 export const BASE_GIFT_INTERVAL = 5 * 60 * 1000;
 export const BASE_GIFT_CAP = 6;

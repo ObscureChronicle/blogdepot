@@ -108,7 +108,7 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
 
             <h3>求贤令</h3>
             {available.length === 0 ? (
-                <p className="gacha-empty">暂无求贤令，去「清议」页签领取基础补给、每日中品或货架求贤令。</p>
+                <p className="gacha-empty">暂无求贤令，于「清议」页签通过举孝廉、品中正或乡里传闻获取求贤令。</p>
             ) : (
                 <div className="gacha-pack-grid">
                     {available.map((key) => {

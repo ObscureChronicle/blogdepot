@@ -41,8 +41,8 @@ test('求贤令页开包、升级、清议、查看里程与记录、收藏卡�
 
     await page.getByRole('button', { name: '清议', exact: true }).click();
     await expect(page.getByRole('heading', { name: '清议', exact: false })).toBeVisible();
-    await page.getByRole('button', { name: '领取每日中品' }).click();
-    await expect(page.getByRole('button', { name: '领取每日中品' })).toHaveText('今日已领取');
+    await page.getByRole('button', { name: '中正品评' }).click();
+    await expect(page.getByRole('button', { name: '中正品评' })).toHaveText('已接受');
 
     await page.getByRole('button', { name: '求贤', exact: true }).click();
     await openPack('rare:3');

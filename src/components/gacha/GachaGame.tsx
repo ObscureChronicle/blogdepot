@@ -221,37 +221,37 @@ export default function GachaGame() {
             return;
         }
         commitSave(result.save, save);
-        setToast('已购买中品');
+        setToast('已接受中正举荐');
     };
 
     const handleClaimBase = () => {
         const next = claimBaseSupply(save, Date.now());
         if (next === save) {
-            setToast('暂无可领取的基础补给');
+            setToast('已接受孝廉察举');
             return;
         }
         commitSave(next, save);
-        setToast('已领取基础补给');
+        setToast('已接受察举');
     };
 
     const handleClaimDaily = () => {
         const next = claimDaily(save, Date.now());
         if (next === save) {
-            setToast('今日的中品已领取');
+            setToast('已接受中正举荐');
             return;
         }
         commitSave(next, save);
-        setToast('已领取每日中品');
+        setToast('已接受举荐');
     };
 
     const handleClaimShelf = (index: number) => {
         const next = claimShelfOffer(save, index, Date.now());
         if (next === save) {
-            setToast('该求贤令已领取或货架已刷新');
+            setToast('已获取乡里传闻');
             return;
         }
         commitSave(next, save);
-        setToast('已领取货架求贤令');
+        setToast('已获取传闻');
     };
 
     const handleReset = () => {

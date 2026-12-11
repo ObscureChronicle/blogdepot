@@ -96,7 +96,7 @@ export function recordDailyClaim(save: GachaSave): GachaSave {
     return { ...save, stats: { ...save.stats, dailyClaims: save.stats.dailyClaims + 1 } };
 }
 
-/** 基础补给一次可能领到多个包，按包裹数累计 */
+/** 举孝廉一次可能领到多个包，按包裹数累计 */
 export function recordBaseSupply(save: GachaSave, count: number): GachaSave {
     if (count <= 0) return save;
     return { ...save, stats: { ...save.stats, giftPacks: save.stats.giftPacks + count } };

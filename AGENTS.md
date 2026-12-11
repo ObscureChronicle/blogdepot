@@ -81,7 +81,7 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
 
 - `src/pages/gacha/index.astro` 用 `client:only="react"` 挂载 `src/components/gacha/GachaGame.tsx`；卡池由 `src/pages/gacha/cards.json.ts` 在构建时从 `bio/`、`class/` 词条生成。
 - 定档只算统御、武勇、智略、魅力：多形态人物最高形态提一档、其余降一档（下限 SR，封顶 UR），无属性人物为 R，兵种词条为 N。阈值、概率、重复返还与兑换价格在 `src/data/gacha-config.ts`，人工覆盖表 `CARD_RARITY_OVERRIDES` 首版为空。兵种概念页（`class/01_*.md`）与总览页不进入卡池。
-- 经济系统（Phase 1）是「包裹库存」：抽卡消耗对应包裹（下品 `base:3` 3 张、中品 `rare:3` 3 张、上品 `elite:3` 3 张、逸群 `gold:1` 1 张；显示名不带「求贤令」），包裹类型与概率在 `PACK_TYPES`。基础补给每 5 分钟 1 个下品、上限 6；每日可领 1 个中品；货架每 30 分钟刷新 3 个包裹（权重在 `SHELF_WEIGHTS`）；兑换页可用 100 玉璧买中品，指定卡价格为 N10 / R25 / SR80 / SSR250 / UR800。旧存档里的 `base:1` / `base:10` 在读取时按数量折算成 `base:3` / `rare:3`（`gacha-storage.ts` 的 `LEGACY_PACK_KEYS`），包裹统计、抽卡记录与货架同步折算。
+- 经济系统（Phase 1）是「包裹库存」：抽卡消耗对应包裹（下品 `base:3` 3 张、中品 `rare:3` 3 张、上品 `elite:3` 3 张、逸群 `gold:1` 1 张；显示名不带「求贤令」），包裹类型与概率在 `PACK_TYPES`。举孝廉每 5 分钟 1 个下品、上限 6；每日可领 1 个中品；货架每 30 分钟刷新 3 个包裹（权重在 `SHELF_WEIGHTS`）；兑换页可用 100 玉璧买中品，指定卡价格为 N10 / R25 / SR80 / SSR250 / UR800。旧存档里的 `base:1` / `base:10` 在读取时按数量折算成 `base:3` / `rare:3`（`gacha-storage.ts` 的 `LEGACY_PACK_KEYS`），包裹统计、抽卡记录与货架同步折算。
 - 保底跨包裹累计：SR 10 抽、SSR 50 抽、UR 首张 50 抽之后 80 抽。包裹没有对应档位时保底等待，不降档兑现。
 - 客户端只拿精简卡片 JSON 和构建时生成好的 `href`、`sortKey`；不要在 React 组件里导入 `wiki-links.ts` 或 `pinyin-pro`。站内链接照常带结尾斜杠。
 - 等级与经验（Phase 2）：开包按卡面稀有度给经验（N 1 / R 2 / SR 5 / SSR 10 / UR 50，重复卡同样计算），每 10 点经验升 1 级；等级不改变抽卡概率。每升 1 级得 1 个清议，每 10 级另送 1 个逸群；清议掉落为下品 80%、中品 10%、上品 5%、逸群 5%。直接兑换指定卡不给经验。相关纯逻辑在 `src/utils/gacha-level.ts`。
