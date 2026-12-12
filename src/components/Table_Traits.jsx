@@ -1,10 +1,12 @@
 import { TRAIT_MAP, TraitColor, traitColorFromLevel } from '../data/trait-meta';
+import { sortTraits } from '../utils/trait-sort';
 
 export default function FiveStringTable({ data = [], traitLevels = {} }) {
-    // 确保数据最多包含五个元素，并过滤掉空值
-    const tableData = [...data]
-        .filter(val => val !== undefined && val !== null && val !== '')
-        .slice(0, 5);
+    // 先按地域 → 顶级 → 专属 → 一般 → 负面排序（同档保持原顺序），再过滤空值、最多取五个
+    const tableData = sortTraits(
+        data.filter(val => val !== undefined && val !== null && val !== ''),
+        traitLevels
+    ).slice(0, 5);
 
     // 行标题（可自定义）
     const TableTitle = '特质';
@@ -37,6 +39,8 @@ export default function FiveStringTable({ data = [], traitLevels = {} }) {
                     {tableData.map((value, index) => {
                         const hasLink = getTraitLink(value);
                         const traitColor = getTraitColor(value);
+                        // 地域特性按 trait-meta 的 region 判断，不依赖排在第几行
+                        const isRegional = !!TRAIT_MAP[value]?.region;
 
                         // 顶级（level 1）带发光；强化别名不是顶级，不会触发
                         const isGlow = traitColor === TraitColor.Ordinary;
@@ -50,14 +54,14 @@ export default function FiveStringTable({ data = [], traitLevels = {} }) {
                         return (
                             <tr key={index}>
                                 <th scope="row" className="w-1/3">
-                                    {/* 为第一行的标题添加链接 */}
-                                    {index === 0 ? (
+                                    {/* 地域特性链到地域表，其余链到个人特性表 */}
+                                    {isRegional ? (
                                         <a href={regionTraitLink}>
-                                            {rowTitles[index]}
+                                            {rowTitles[0]}
                                         </a>
                                     ) : (
                                         <a href={personalTraitLink}>
-                                            {rowTitles[index]}
+                                            {rowTitles[1]}
                                         </a>
                                     )}
                                 </th>
