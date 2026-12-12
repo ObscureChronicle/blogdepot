@@ -61,4 +61,10 @@ describe('TraitChips：卡面特性按词条 level 配色', () => {
         expect(html).not.toContain('data-level');
         expect(html).not.toContain('style=');
     });
+
+    it('按地域 → 顶级 → 专属 → 一般 → 负面展示，同档保持传入顺序', async () => {
+        const html = await render(['跋扈', '明候', '国士', '豪桀*', '霸者', '中原'], { 霸者: 1, 国士: 2, 跋扈: 3 });
+        const order = [...html.matchAll(/<span[^>]*class="gacha-trait"[^>]*>([\s\S]*?)<\/span>/g)].map((match) => match[1].replace(/<[^>]+>/g, '').replace('*', ''));
+        expect(order).toEqual(['中原', '霸者', '国士', '豪桀', '明候', '跋扈']);
+    });
 });

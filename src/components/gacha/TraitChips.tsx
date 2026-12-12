@@ -1,4 +1,5 @@
 import { TRAIT_MAP, traitColorFromLevel } from '../../data/trait-meta';
+import { sortTraits } from '../../utils/trait-sort';
 
 export interface TraitChipsProps {
     traits: string[];
@@ -24,9 +25,11 @@ function TraitChip({ name, level }: { name: string; level?: number }) {
 }
 
 export default function TraitChips({ traits, levels }: TraitChipsProps) {
+    // 卡面按 地域 → 顶级 → 专属 → 一般 → 负面 排序，同档保持卡池里的原顺序
+    const sorted = sortTraits(traits, levels);
     return (
         <div className="gacha-traits">
-            {traits.map((trait) => (
+            {sorted.map((trait) => (
                 <TraitChip name={trait} level={levels?.[trait]} key={trait} />
             ))}
         </div>
