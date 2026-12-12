@@ -17,14 +17,32 @@ type Props = {
     entityCellClass?: string;
     /** base 与 dlc 均为空时，在“人物”栏输出的占位文本；不传则保持隐藏该行 */
     emptyPlaceholder?: string;
+    /** 谱系视图：在条目与「来源」之间插入档位列 */
+    showRank?: boolean;
+    baseRank?: number;
+    dlcRank?: number;
 };
 
-const { base, dlc, baseEnhanced = [], dlcEnhanced = [], groupRowspan, hasEntity = true, entityCellClass = 'cls-cell', emptyPlaceholder } = Astro.props as Props;
+const {
+    base,
+    dlc,
+    baseEnhanced = [],
+    dlcEnhanced = [],
+    groupRowspan,
+    hasEntity = true,
+    entityCellClass = 'cls-cell',
+    emptyPlaceholder,
+    showRank = false,
+    baseRank,
+    dlcRank
+} = Astro.props as Props;
 
 const hasBase = base.length > 0;
 const hasDlc = dlc.length > 0;
 const hasAny = hasBase || hasDlc;
 const isGroupStart = groupRowspan !== undefined;
+
+const rankCellClass = 'whitespace-nowrap text-xs text-(--wiki-label) tabular-nums';
 
 const srcBaseClass = 'whitespace-nowrap font-semibold text-(--side-blue)';
 const srcDlcClass = 'whitespace-nowrap font-semibold text-(--side-yellow)';
@@ -44,6 +62,7 @@ const rowClass = (...names: (string | false)[]) => names.filter(Boolean).join(' 
                     <slot name="entity" />
                 </th>
             )}
+            {showRank && <td class={rankCellClass}>{baseRank ?? '—'}</td>}
             <td class={srcBaseClass}>本体</td>
             <td>
                 <LinkedNames kind="character" names={base} enhanced={baseEnhanced} />
@@ -64,6 +83,7 @@ const rowClass = (...names: (string | false)[]) => names.filter(Boolean).join(' 
                     <slot name="entity" />
                 </th>
             )}
+            {showRank && <td class={rankCellClass}>{dlcRank ?? '—'}</td>}
             <td class={srcDlcClass}>星命诀</td>
             <td>
                 <LinkedNames kind="character" names={dlc} enhanced={dlcEnhanced} />
@@ -84,7 +104,8 @@ const rowClass = (...names: (string | false)[]) => names.filter(Boolean).join(' 
                     <slot name="entity" />
                 </th>
             )}
-            <td></td>
+            {showRank && <td class={rankCellClass} />}
+            <td />
             <td class="text-(--wiki-label)">{emptyPlaceholder}</td>
         </tr>
     )

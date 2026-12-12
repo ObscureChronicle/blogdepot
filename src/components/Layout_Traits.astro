@@ -2,6 +2,11 @@
 type TraitWikiProps = {
     introHtml?: string;
     level?: number;
+    /** 谱系只在总个人特性表使用，布局组件不渲染（见 trait-levels.ts） */
+    lineage?: string;
+    rank?: number;
+    dlcLineage?: string;
+    dlcRank?: number;
     baseDescription?: string;
     dlcDescription?: string;
     effect?: string;

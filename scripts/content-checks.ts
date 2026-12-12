@@ -7,6 +7,8 @@ import { artNames, extractGrowthRoutes, plainTraitName } from '../src/utils/art-
 import { extractBaseForms } from '../src/utils/bio-forms-parser.ts';
 import { extractItemPeople } from '../src/utils/item-relations-parser.ts';
 import { OTHER_NAME_KEYS } from '../src/utils/character-names.ts';
+import { type TraitLineageProps } from '../src/utils/trait-lineage-parser.ts';
+import type { TraitLineage } from '../src/data/trait-lineages.ts';
 
 export type Finding = { level: 'error' | 'warning'; message: string };
 
@@ -127,9 +129,7 @@ export function checkLegacyTermHeadings(raw: string): Finding[] {
  * 布局组件已不接收顶层 AttributeFigure，写了也不会显示，所以按错误拦截。
  */
 export function checkLegacyAttributeFigure(raw: string): Finding[] {
-    return /^\s*AttributeFigure\s*=/m.test(raw)
-        ? [{ level: 'error', message: '不再使用顶层 AttributeFigure，请写入 baseForms 各形态的 figure 字段' }]
-        : [];
+    return /^\s*AttributeFigure\s*=/m.test(raw) ? [{ level: 'error', message: '不再使用顶层 AttributeFigure，请写入 baseForms 各形态的 figure 字段' }] : [];
 }
 
 /**
@@ -350,7 +350,12 @@ export function checkTreasureVariants(raw: string): Finding[] {
         if (!new RegExp(`^\\s*${edition}Variants\\s*=`, 'm').test(raw)) return [];
         const legacy = new RegExp(`^\\s*${edition}(Description|Equipment)\\s*=\\s*\\{(?!\\s*(''|""|\\{\\s*\\})\\s*\\})`, 'm');
         return legacy.test(raw)
-            ? [{ level: 'error', message: `写了 ${edition}Variants 时不要再写 ${edition}Description / ${edition}Equipment，附诗和效果写进各首的 description / equipment` }]
+            ? [
+                  {
+                      level: 'error',
+                      message: `写了 ${edition}Variants 时不要再写 ${edition}Description / ${edition}Equipment，附诗和效果写进各首的 description / equipment`
+                  }
+              ]
             : [];
     });
 }
@@ -513,4 +518,137 @@ export function checkClassTree(cards: ClassTreeCardShape[], classes: Map<string,
         if (!drawnEdges.has(k)) warn(`兵种词条里有转职关系「${k}」，但兵种树（src/data/class-tree.ts）没有画出`);
     }
     return findings;
+}
+
+export type TraitLineageEntry = {
+    file: string;
+    title: string;
+    base: TraitLineageProps;
+    dlc: TraitLineageProps;
+    /** 地域特性不参与个人特性谱系 */
+    regional: boolean;
+};
+
+const LINEAGE_EDITIONS = [
+    { key: 'base', label: '本传', lineageKey: 'lineage', rankKey: 'rank' },
+    { key: 'dlc', label: '星命诀', lineageKey: 'dlcLineage', rankKey: 'dlcRank' }
+] as const;
+
+/**
+ * 特性词条的谱系（lineage / rank、dlcLineage / dlcRank）：
+ * - 两个属性要成对出现、档位从 1 起、族名在 src/data/trait-lineages.ts 登记过 → error
+ * - 地域特性写了谱系 → error
+ * - 同一版本、同一族里档位重复或缺号 → error
+ * - 族只有一个成员、登记过的族没有任何词条使用 → warning
+ */
+export function checkTraitLineages(entries: readonly TraitLineageEntry[], registered: readonly string[]): Array<Finding & { file: string }> {
+    const findings: Array<Finding & { file: string }> = [];
+    const push = (file: string, level: Finding['level'], message: string) => findings.push({ file, level, message });
+    const registeredSet = new Set(registered);
+    /** 「版本 + 族」→ 档位 → 词条标题 */
+    const familyRanks = new Map<string, Map<number, string[]>>();
+    /** 族名 → 成员词条标题（本传与星命诀合并，用于单成员提示） */
+    const familyTitles = new Map<string, Set<string>>();
+    /** 族名 → 用于报错定位的文件 */
+    const familyFile = new Map<string, string>();
+    /** 「版本 + 族」→ 用于报错定位的文件 */
+    const familyFiles = new Map<string, string>();
+
+    for (const entry of entries) {
+        for (const edition of LINEAGE_EDITIONS) {
+            const props = entry[edition.key];
+            const where = `${edition.label}谱系`;
+            if (props.hasLineage !== props.hasRank) {
+                push(entry.file, 'error', `${where}：${edition.lineageKey} 与 ${edition.rankKey} 要成对出现`);
+                continue;
+            }
+            if (props.hasLineage && !props.lineage) push(entry.file, 'error', `${where}：${edition.lineageKey} 不能为空`);
+            if (props.hasRank && (props.rank === undefined || !Number.isInteger(props.rank) || props.rank < 1))
+                push(entry.file, 'error', `${where}：${edition.rankKey} 要从 1 开始的整数`);
+            if (!props.lineage || props.rank === undefined || props.rank < 1) continue;
+
+            if (!registeredSet.has(props.lineage)) push(entry.file, 'error', `${where}：族「${props.lineage}」未登记（见 src/data/trait-lineages.ts）`);
+            if (entry.regional) push(entry.file, 'error', `地域特性「${entry.title}」不参与个人特性谱系`);
+
+            const key = `${edition.key}\u0000${props.lineage}`;
+            if (!familyFiles.has(key)) familyFiles.set(key, entry.file);
+            const ranks = familyRanks.get(key) ?? new Map<number, string[]>();
+            ranks.set(props.rank, [...(ranks.get(props.rank) ?? []), entry.title]);
+            familyRanks.set(key, ranks);
+            const titles = familyTitles.get(props.lineage) ?? new Set<string>();
+            titles.add(entry.title);
+            familyTitles.set(props.lineage, titles);
+            if (!familyFile.has(props.lineage)) familyFile.set(props.lineage, entry.file);
+        }
+    }
+
+    for (const [key, ranks] of familyRanks) {
+        const [editionKey, family] = key.split('\u0000');
+        const label = editionKey === 'base' ? '本传' : '星命诀';
+        const file = familyFiles.get(key)!;
+        for (const [rank, titles] of ranks) {
+            if (titles.length > 1) push(file, 'error', `${label}谱系「${family}」的档位 ${rank} 重复：${titles.join('、')}`);
+        }
+        const max = Math.max(...ranks.keys());
+        const missing: number[] = [];
+        for (let rank = 1; rank <= max; rank++) if (!ranks.has(rank)) missing.push(rank);
+        if (missing.length > 0) push(file, 'error', `${label}谱系「${family}」缺档位 ${missing.join('、')}`);
+    }
+
+    for (const [family, titles] of familyTitles) {
+        if (titles.size === 1) push(familyFile.get(family)!, 'warning', `谱系「${family}」只有一个成员（${[...titles][0]}），确认是否需要补全档位`);
+    }
+    for (const name of registered) {
+        if (!familyTitles.has(name)) push('src/data/trait-lineages.ts', 'warning', `谱系「${name}」已登记，但没有特性词条使用`);
+    }
+    return findings;
+}
+
+export type TraitReplaceEdge = {
+    file: string;
+    /** 人物词条标题，用于报错定位 */
+    owner: string;
+    name: string;
+    replaces: string;
+};
+
+/**
+ * 人物 growthRoutes 里的「特质习得」替代关系：同一族内、新档必须高于旧档。
+ * 任何一侧没有本传谱系时无法校验（如「名士 → 玄音」），提示为 warning。
+ */
+export function checkTraitReplaces(edges: readonly TraitReplaceEdge[], lineages: Readonly<Record<string, TraitLineage>>): Array<Finding & { file: string }> {
+    return edges.flatMap((edge): Array<Finding & { file: string }> => {
+        const before = lineages[edge.replaces];
+        const after = lineages[edge.name];
+        const where = `人物「${edge.owner}」的 growthRoutes`;
+        if (!before || !after) {
+            const missing = [!before && `「${edge.replaces}」`, !after && `「${edge.name}」`].filter(Boolean).join('、');
+            return [
+                {
+                    file: edge.file,
+                    level: 'warning',
+                    message: `${where}：「${edge.name}」替代「${edge.replaces}」，但${missing}没有本传谱系，无法校验同族与档位`
+                }
+            ];
+        }
+        if (before.lineage !== after.lineage) {
+            return [
+                {
+                    file: edge.file,
+                    level: 'error',
+                    message: `${where}：「${edge.name}」（${after.lineage}）替代「${edge.replaces}」（${before.lineage}）时跨族，替代应在同族内进行`
+                }
+            ];
+        }
+        if (after.rank <= before.rank) {
+            return [
+                {
+                    file: edge.file,
+                    level: 'error',
+                    message: `${where}：「${edge.name}」是${after.lineage}第 ${after.rank} 档，替代第 ${before.rank} 档的「${edge.replaces}」时档位没有提高`
+                }
+            ];
+        }
+        return [];
+    });
 }

@@ -120,6 +120,7 @@ npm run check:links      # 扫描 dist/ 的站内链接（需先 build）：缺�
   - `check:content` 会拦截用 `section-title` 写的版本标题，以及含本传 / 星命诀字样却缺对应变体类的标题。
 - 兵种词条的术语性说明写进对应版本的 `terms` 字段（`ClassData.terms`，字符串数组，逐段渲染在 `description` 摘要之后），不要再单开「术语（本传）」「术语（星命诀）」h2 分区；`check:content` 会拦截这类回流。
 - 个人特性的颜色与排序由特性词条的 `level` 派生（1 顶级带发光、2 专属、3 负面、不设=普通），`src/data/trait-meta.ts` 不登记普通特性的颜色；唯一例外是名字以 `*` 结尾的强化别名（登记 `Super` 配色，且其对应词条不设 `level`）。带 `*` 的名字在聚合层归一化为去星后的词条、合并成同一行，星号只标在「持有人」的人名后（上标）；人物词条仍写带 `*` 的名字，链接用去星后的干净名字。`level` 由 `src/utils/trait-levels.ts` 构建期扫描词条生成，经 `BiographyLayout` 以 props 下发给浏览器端的 `Table_Traits`，服务端总特质表复用同一映射。`tests/trait-meta.test.ts` 会检查带 `*` 的名字必为 `Super` 且对应词条不设 `level`，不带 `*` 的名字不得硬编码颜色。
+- 个人特性的谱系写在特性词条的 `lineage` + `rank`（本传）、`dlcLineage` + `dlcRank`（星命诀），两个属性必须成对出现；`rank` 从 1 起、族内唯一（1 最弱），族名统一取「最低档特质名 + 系」，登记在 `src/data/trait-lineages.ts`（总个人特性表按登记顺序排列各族）。星命诀效果与本传梯度不一致或没有对应效果的词条不写 `dlcLineage` / `dlcRank`，落入「未归类」。构建期索引在 `trait-levels.ts` 的 `TRAIT_LINEAGES` / `TRAIT_DLC_LINEAGES`（别名自动继承同一词条的族与档位），`Layout_Traits` 只补类型、不渲染；总个人特性表默认按谱系分组、可切到拼音（切换按钮按根节点 `data-*` 绑定，不用全局 id，因为同页还有地域表），谱系不进入抽卡卡池、卡面与 `trait-sort.ts`。`check:content` 校验成对出现、族未登记、地域特性写了谱系、同族档位缺号或重复、单成员族与登记未使用的族，并用人物 `growthRoutes` 的 `replaces` 校验同族且新档高于旧档。
 - Prettier：4 空格缩进、单引号、printWidth 160、无尾逗号；`md`/`mdx`/`yaml` 为 2 空格。
 
 ## 改动守则

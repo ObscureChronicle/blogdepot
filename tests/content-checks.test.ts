@@ -20,6 +20,8 @@ import {
     checkItemRelatedPeople,
     checkLegacyBioEquipments,
     checkLegacyTraitOwners,
+    checkTraitLineages,
+    checkTraitReplaces,
     checkTreasureEditionNames,
     checkTreasureVariants,
     contentRoute
@@ -250,9 +252,12 @@ test('checkLegacyBioArtsOfWar: a hand-written artsOfWar prop on a bio entry is a
 });
 
 test('checkLegacyBioArtsOfWar: a bio entry without artsOfWar is fine', () => {
-    assert.deepEqual(checkLegacyBioArtsOfWar(`<CharacterWiki
+    assert.deepEqual(
+        checkLegacyBioArtsOfWar(`<CharacterWiki
   baseclass={['刀兵']}
-/>`), []);
+/>`),
+        []
+    );
 });
 
 const growthEntry = (growth: string) => `<CharacterWiki
@@ -262,7 +267,9 @@ const growthEntry = (growth: string) => `<CharacterWiki
 const ARTS = new Set(['鼓舞', '霸道', '王道', '帝道']);
 
 test('checkBioGrowthRoutes: consistent data has no findings, starred and double-quoted traits included', () => {
-    const raw = growthEntry(`[{ arts: [{ name: '鼓舞', levels: [1] }, { name: ['霸道', '王道', '帝道'], levels: ['剧情'] }], traits: [{ name: '青徐', level: '初始' }, { name: '豪桀*', level: '初始' }] }]`);
+    const raw = growthEntry(
+        `[{ arts: [{ name: '鼓舞', levels: [1] }, { name: ['霸道', '王道', '帝道'], levels: ['剧情'] }], traits: [{ name: '青徐', level: '初始' }, { name: '豪桀*', level: '初始' }] }]`
+    );
     assert.deepEqual(checkBioGrowthRoutes(raw, ARTS), []);
     assert.deepEqual(checkBioGrowthRoutes('<CharacterWiki />', ARTS), []);
 });
@@ -308,7 +315,10 @@ test('checkBioGrowthRoutes: routes linked to forms are checked against that form
     const ok = formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', '乙形态', ['青徐', '长驱*'])}]`);
     assert.deepEqual(checkBioGrowthRoutes(ok, ARTS), []);
     // 明候在甲形态、不在乙形态：按形态校验时两个方向都报
-    const swapped = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', '乙形态', ['青徐', '明候'])}]`), ARTS);
+    const swapped = checkBioGrowthRoutes(
+        formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', '乙形态', ['青徐', '明候'])}]`),
+        ARTS
+    );
     assert.deepEqual(
         swapped.map((f) => [f.level, f.message]),
         [
@@ -321,10 +331,19 @@ test('checkBioGrowthRoutes: routes linked to forms are checked against that form
 test('checkBioGrowthRoutes: unknown or duplicated forms are errors, a missing form is a warning', () => {
     const unknown = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '丙形态', ['青徐'])}, ${formRoute('乙路线', '乙形态', ['青徐', '长驱'])}]`), ARTS);
     assert.deepEqual(unknown, [{ level: 'error', message: 'growthRoutes［甲路线］：form「丙形态」不是 baseForms 里的形态名' }]);
-    const duplicated = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '乙形态', ['青徐', '长驱'])}, ${formRoute('乙路线', '乙形态', ['青徐', '长驱'])}]`), ARTS);
+    const duplicated = checkBioGrowthRoutes(
+        formsEntry(`[${formRoute('甲路线', '乙形态', ['青徐', '长驱'])}, ${formRoute('乙路线', '乙形态', ['青徐', '长驱'])}]`),
+        ARTS
+    );
     assert.deepEqual(duplicated, [{ level: 'error', message: 'growthRoutes［乙路线］：form「乙形态」已对应另一条路线' }]);
-    const missing = checkBioGrowthRoutes(formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', null, ['青徐', '长驱'])}]`), ARTS);
-    assert.deepEqual(missing.map((f) => f.level), ['warning']);
+    const missing = checkBioGrowthRoutes(
+        formsEntry(`[${formRoute('甲路线', '甲形态', ['青徐', '明候'])}, ${formRoute('乙路线', null, ['青徐', '长驱'])}]`),
+        ARTS
+    );
+    assert.deepEqual(
+        missing.map((f) => f.level),
+        ['warning']
+    );
     assert.ok(missing[0].message.includes('应写 form'));
 });
 
@@ -394,7 +413,7 @@ test('checkItemRelatedPeople: a name without a bio entry is a warning', () => {
 });
 
 test('checkFontTags: any <font> is an error, the replacement classes are fine', () => {
-    const findings = checkFontTags("<font color='red'>小心</font>，<FONT color=\"grey\">注</FONT>");
+    const findings = checkFontTags('<font color=\'red\'>小心</font>，<FONT color="grey">注</FONT>');
     assert.equal(findings.length, 1);
     assert.equal(findings[0].level, 'error');
     assert.match(findings[0].message, /2 处 <font>/);
@@ -402,13 +421,19 @@ test('checkFontTags: any <font> is an error, the replacement classes are fine', 
 });
 
 test('checkTreasureEditionNames: 两项都写且不同不报，只写一项报错，相同提示', () => {
-    assert.deepEqual(checkTreasureEditionNames(`<EquipmentWiki
+    assert.deepEqual(
+        checkTreasureEditionNames(`<EquipmentWiki
   baseName={'丈八蛇矛'}
   dlcName={'蛇矛'}
-/>`), []);
-    assert.deepEqual(checkTreasureEditionNames(`<EquipmentWiki
+/>`),
+        []
+    );
+    assert.deepEqual(
+        checkTreasureEditionNames(`<EquipmentWiki
   baseDescription={'诗'}
-/>`), []);
+/>`),
+        []
+    );
     const missing = checkTreasureEditionNames(`<EquipmentWiki
   baseName={'丈八蛇矛'}
 />`);
@@ -423,4 +448,67 @@ test('checkTreasureEditionNames: 两项都写且不同不报，只写一项报�
   dlcName={'蛇矛'}
 />`);
     assert.ok(same.length === 1 && same[0].level === 'warning');
+});
+
+const lineageProps = (lineage?: string, rank?: number) => ({ hasLineage: lineage !== undefined, hasRank: rank !== undefined, lineage, rank });
+const lineageEntry = (title: string, base = lineageProps(), dlc = lineageProps(), regional = false) => ({ file: `${title}.mdx`, title, base, dlc, regional });
+
+test('checkTraitLineages: 成对的族与档位没有问题，登记未使用的族提示', () => {
+    const findings = checkTraitLineages(
+        [lineageEntry('当先', lineageProps('高义系', 1)), lineageEntry('侠气', lineageProps('高义系', 2))],
+        ['高义系', '回天系']
+    );
+    assert.deepEqual(
+        findings.map((f) => [f.level, f.message]),
+        [['warning', '谱系「回天系」已登记，但没有特性词条使用']]
+    );
+});
+
+test('checkTraitLineages: 只写一个参数、族未登记、地域特性写了谱系都报错', () => {
+    const findings = checkTraitLineages(
+        [lineageEntry('当先', lineageProps('高义系', undefined)), lineageEntry('巴蜀', lineageProps('未登记系', 1), lineageProps(), true)],
+        ['高义系']
+    );
+    assert.deepEqual(
+        findings.filter((f) => f.level === 'error').map((f) => f.level),
+        ['error', 'error', 'error']
+    );
+    assert.ok(findings.some((f) => f.message.includes('成对出现')));
+    assert.ok(findings.some((f) => f.message.includes('未登记')));
+    assert.ok(findings.some((f) => f.message.includes('地域特性')));
+});
+
+test('checkTraitLineages: 同族档位重复或缺号报错，单成员族提示', () => {
+    const findings = checkTraitLineages(
+        [
+            lineageEntry('甲', lineageProps('回天系', 1)),
+            lineageEntry('乙', lineageProps('回天系', 1)),
+            lineageEntry('丙', lineageProps('回天系', 3)),
+            lineageEntry('丁', lineageProps('金汤系', 1))
+        ],
+        ['回天系', '金汤系']
+    );
+    assert.ok(findings.some((f) => f.level === 'error' && f.message.includes('档位 1 重复')));
+    assert.ok(findings.some((f) => f.level === 'error' && f.message.includes('缺档位 2')));
+    assert.deepEqual(
+        findings.filter((f) => f.level === 'warning').map((f) => f.message),
+        ['谱系「金汤系」只有一个成员（丁），确认是否需要补全档位']
+    );
+});
+
+test('checkTraitReplaces: 同族且新档高于旧档通过，跨族或档位没有提高报错', () => {
+    const lineages = { 针砭: { lineage: '回天系', rank: 1 }, 悬壶: { lineage: '回天系', rank: 2 }, 铁壁: { lineage: '金汤系', rank: 1 } };
+    assert.deepEqual(checkTraitReplaces([{ file: 'a', owner: '韩来', name: '悬壶', replaces: '针砭' }], lineages), []);
+    const cross = checkTraitReplaces([{ file: 'a', owner: '甲', name: '铁壁', replaces: '针砭' }], lineages);
+    assert.equal(cross.length, 1);
+    assert.ok(cross[0].level === 'error' && cross[0].message.includes('跨族'));
+    const lower = checkTraitReplaces([{ file: 'a', owner: '甲', name: '针砭', replaces: '悬壶' }], lineages);
+    assert.equal(lower.length, 1);
+    assert.ok(lower[0].level === 'error' && lower[0].message.includes('没有提高'));
+});
+
+test('checkTraitReplaces: 任何一侧没有谱系时只提示，不算错误', () => {
+    const findings = checkTraitReplaces([{ file: 'a', owner: '夏侯玄', name: '玄音', replaces: '名士' }], {});
+    assert.equal(findings.length, 1);
+    assert.ok(findings[0].level === 'warning' && findings[0].message.includes('无法校验'));
 });

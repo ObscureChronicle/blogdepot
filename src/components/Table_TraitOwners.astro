@@ -1,7 +1,8 @@
 ---
 import { TRAIT_OWNERS as traitOwners, TRAIT_ENHANCED as traitEnhanced } from '../utils/wiki-owners';
-import { TRAIT_LEVELS } from '../utils/trait-levels';
+import { TRAIT_DLC_LINEAGES, TRAIT_LEVELS, TRAIT_LINEAGES } from '../utils/trait-levels';
 import { TRAIT_MAP, TraitColor, traitColorFromLevel } from '../data/trait-meta';
+import { TRAIT_LINEAGE_NAMES } from '../data/trait-lineages';
 import { traitTier } from '../utils/trait-sort';
 import OwnerRows from './OwnerRows.astro';
 
@@ -21,10 +22,7 @@ const isRegional = (trait: string) => !!TRAIT_MAP[trait]?.region;
 
 // 个人特性排序：与人物页、卡面共用 trait-sort 的档次（地域 → 顶级 → 专属 → 一般 → 负面），同级按拼音
 const normalizeTraitName = (trait: string) => trait.replace(/\*+$/, '');
-const allTraits = [...new Set([
-    ...Object.keys(traitOwners),
-    ...Object.keys(TRAIT_MAP).map(normalizeTraitName)
-])];
+const allTraits = [...new Set([...Object.keys(traitOwners), ...Object.keys(TRAIT_MAP).map(normalizeTraitName)])];
 const filtered = mode === 'regional' ? allTraits.filter(isRegional) : allTraits.filter((t) => !isRegional(t));
 
 // 地域特性：地区分组与显示顺序
@@ -48,18 +46,48 @@ const sortedTraits =
               return a.localeCompare(b, 'zh-Hans');
           });
 
+// 一个特质在本传 / 星命诀里各占一行时的总行数（没有持有人时也保留一行占位）
+const ownerRowCount = (trait: string) => {
+    const d = traitOwners[trait] ?? {};
+    const hasBase = (d.base?.length ?? 0) > 0;
+    const hasDlc = (d.dlc?.length ?? 0) > 0;
+    return hasBase || hasDlc ? (hasBase ? 1 : 0) + (hasDlc ? 1 : 0) : 1;
+};
+
 // 各地区合并行数（含本传/星命诀拆分）
 const regionRowspan = new Map<string, number>();
 if (mode === 'regional') {
     for (const t of sortedTraits) {
-        const d = traitOwners[t] ?? {};
-        const hasBase = (d.base?.length ?? 0) > 0;
-        const hasDlc = (d.dlc?.length ?? 0) > 0;
-        const rows = hasBase || hasDlc ? (hasBase ? 1 : 0) + (hasDlc ? 1 : 0) : 1;
         const r = getRegion(t);
-        regionRowspan.set(r, (regionRowspan.get(r) ?? 0) + rows);
+        regionRowspan.set(r, (regionRowspan.get(r) ?? 0) + ownerRowCount(t));
     }
 }
+
+// 谱系视图：按族分组，族内按档位从弱到强；没有本传谱系时用星命诀谱系归类
+const lineageOf = (trait: string) => TRAIT_LINEAGES[trait] ?? TRAIT_DLC_LINEAGES[trait];
+const rankOf = (trait: string) => TRAIT_LINEAGES[trait]?.rank ?? TRAIT_DLC_LINEAGES[trait]?.rank ?? Number.MAX_SAFE_INTEGER;
+const rankedTraits = sortedTraits.filter((trait) => lineageOf(trait));
+const familyMembers = new Map<string, string[]>();
+for (const trait of rankedTraits) {
+    const family = lineageOf(trait)!.lineage;
+    familyMembers.set(family, [...(familyMembers.get(family) ?? []), trait]);
+}
+for (const members of familyMembers.values()) members.sort((a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b, 'zh-Hans'));
+// 已登记的族按登记顺序排列，未登记的（check:content 会报错）排在后面，保证不丢行
+const registeredNames: readonly string[] = TRAIT_LINEAGE_NAMES;
+const familyNames = [
+    ...registeredNames.filter((name) => familyMembers.has(name)),
+    ...[...familyMembers.keys()].filter((name) => !registeredNames.includes(name))
+];
+const familyRowspan = new Map<string, number>();
+for (const family of familyNames) {
+    familyRowspan.set(
+        family,
+        familyMembers.get(family)!.reduce((sum, trait) => sum + ownerRowCount(trait), 0)
+    );
+}
+// 未归类的特质沿用拼音视图的顺序（档次 → 拼音）
+const unclassifiedTraits = sortedTraits.filter((trait) => !lineageOf(trait));
 
 // 特质名样式：颜色 + 顶级发光（与 Table_Traits.jsx 一致）
 const traitStyle = (trait: string) => {
@@ -69,47 +97,211 @@ const traitStyle = (trait: string) => {
 };
 ---
 
-<div class="overflow-x-auto">
-    <table class="wiki-table wiki-table--merged not-prose">
-        <thead>
-            <tr>
-                {mode === 'regional' && <th scope="col">地区</th>}
-                <th scope="col">特质</th>
-                <th scope="col">来源</th>
-                <th scope="col">人物</th>
-            </tr>
-        </thead>
-        <tbody>
-            {
-                sortedTraits.map((trait, traitIndex) => {
-                    const data = traitOwners[trait] ?? {};
-                    const enhanced = traitEnhanced[trait] ?? {};
-                    const info = getTraitInfo(trait);
-                    const region = getRegion(trait);
-                    const isFirstInRegion = mode === 'regional' && (traitIndex === 0 || getRegion(sortedTraits[traitIndex - 1]) !== region);
-                    return (
-                        <OwnerRows
-                            base={data.base ?? []}
-                            dlc={data.dlc ?? []}
-                            baseEnhanced={enhanced.base ?? []}
-                            dlcEnhanced={enhanced.dlc ?? []}
-                            groupRowspan={isFirstInRegion ? regionRowspan.get(region) : undefined}
-                            emptyPlaceholder="暂无"
-                        >
-                            <Fragment slot="group">{region}</Fragment>
-                            <Fragment slot="entity">
-                                {info?.link ? (
-                                    <a href={info.link} class="hover:underline" style={traitStyle(trait)}>
-                                        {trait}
-                                    </a>
-                                ) : (
-                                    <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
-                                )}
-                            </Fragment>
-                        </OwnerRows>
-                    );
-                })
-            }
-        </tbody>
-    </table>
-</div>
+{
+    mode === 'regional' ? (
+        <div class="overflow-x-auto">
+            <table class="wiki-table wiki-table--merged not-prose">
+                <thead>
+                    <tr>
+                        <th scope="col">地区</th>
+                        <th scope="col">特质</th>
+                        <th scope="col">来源</th>
+                        <th scope="col">人物</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {sortedTraits.map((trait, traitIndex) => {
+                        const data = traitOwners[trait] ?? {};
+                        const enhanced = traitEnhanced[trait] ?? {};
+                        const info = getTraitInfo(trait);
+                        const region = getRegion(trait);
+                        const isFirstInRegion = traitIndex === 0 || getRegion(sortedTraits[traitIndex - 1]) !== region;
+                        return (
+                            <OwnerRows
+                                base={data.base ?? []}
+                                dlc={data.dlc ?? []}
+                                baseEnhanced={enhanced.base ?? []}
+                                dlcEnhanced={enhanced.dlc ?? []}
+                                groupRowspan={isFirstInRegion ? regionRowspan.get(region) : undefined}
+                                emptyPlaceholder="暂无"
+                            >
+                                <Fragment slot="group">{region}</Fragment>
+                                <Fragment slot="entity">
+                                    {info?.link ? (
+                                        <a href={info.link} class="hover:underline" style={traitStyle(trait)}>
+                                            {trait}
+                                        </a>
+                                    ) : (
+                                        <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                    )}
+                                </Fragment>
+                            </OwnerRows>
+                        );
+                    })}
+                </tbody>
+            </table>
+        </div>
+    ) : (
+        <div data-trait-view-root>
+            <div role="group" class="flex justify-end gap-3 py-[5px]" data-trait-view-toggle>
+                <button type="button" data-trait-view="lineage" aria-pressed="true" class="corner-mark cursor-pointer px-[11px] py-1 text-sm transition-colors">
+                    谱系
+                </button>
+                <button type="button" data-trait-view="pinyin" aria-pressed="false" class="corner-mark cursor-pointer px-[11px] py-1 text-sm transition-colors">
+                    拼音
+                </button>
+            </div>
+
+            <div data-trait-view-panel="lineage">
+                <div class="overflow-x-auto">
+                    <table class="wiki-table wiki-table--merged not-prose">
+                        <thead>
+                            <tr>
+                                <th scope="col">谱系</th>
+                                <th scope="col">特质</th>
+                                <th scope="col">档位</th>
+                                <th scope="col">来源</th>
+                                <th scope="col">人物</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {familyNames.map((family) =>
+                                familyMembers.get(family)!.map((trait, traitIndex) => {
+                                    const data = traitOwners[trait] ?? {};
+                                    const enhanced = traitEnhanced[trait] ?? {};
+                                    const info = getTraitInfo(trait);
+                                    return (
+                                        <OwnerRows
+                                            base={data.base ?? []}
+                                            dlc={data.dlc ?? []}
+                                            baseEnhanced={enhanced.base ?? []}
+                                            dlcEnhanced={enhanced.dlc ?? []}
+                                            groupRowspan={traitIndex === 0 ? familyRowspan.get(family) : undefined}
+                                            showRank
+                                            baseRank={TRAIT_LINEAGES[trait]?.rank}
+                                            dlcRank={TRAIT_DLC_LINEAGES[trait]?.rank}
+                                            emptyPlaceholder="暂无"
+                                        >
+                                            <Fragment slot="group">{family}</Fragment>
+                                            <Fragment slot="entity">
+                                                {info?.link ? (
+                                                    <a href={info.link} class="hover:underline" style={traitStyle(trait)}>
+                                                        {trait}
+                                                    </a>
+                                                ) : (
+                                                    <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                                )}
+                                            </Fragment>
+                                        </OwnerRows>
+                                    );
+                                })
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+
+                {unclassifiedTraits.length > 0 && (
+                    <div class="overflow-x-auto mt-4">
+                        <table class="wiki-table wiki-table--merged not-prose">
+                            <tbody>
+                                <tr>
+                                    <th scope="rowgroup" colspan="3">
+                                        未归类
+                                    </th>
+                                </tr>
+                                {unclassifiedTraits.map((trait) => {
+                                    const data = traitOwners[trait] ?? {};
+                                    const enhanced = traitEnhanced[trait] ?? {};
+                                    const info = getTraitInfo(trait);
+                                    return (
+                                        <OwnerRows
+                                            base={data.base ?? []}
+                                            dlc={data.dlc ?? []}
+                                            baseEnhanced={enhanced.base ?? []}
+                                            dlcEnhanced={enhanced.dlc ?? []}
+                                            emptyPlaceholder="暂无"
+                                        >
+                                            <Fragment slot="entity">
+                                                {info?.link ? (
+                                                    <a href={info.link} class="hover:underline" style={traitStyle(trait)}>
+                                                        {trait}
+                                                    </a>
+                                                ) : (
+                                                    <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                                )}
+                                            </Fragment>
+                                        </OwnerRows>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+
+            <div data-trait-view-panel="pinyin" hidden>
+                <div class="overflow-x-auto">
+                    <table class="wiki-table wiki-table--merged not-prose">
+                        <thead>
+                            <tr>
+                                <th scope="col">特质</th>
+                                <th scope="col">来源</th>
+                                <th scope="col">人物</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {sortedTraits.map((trait) => {
+                                const data = traitOwners[trait] ?? {};
+                                const enhanced = traitEnhanced[trait] ?? {};
+                                const info = getTraitInfo(trait);
+                                return (
+                                    <OwnerRows
+                                        base={data.base ?? []}
+                                        dlc={data.dlc ?? []}
+                                        baseEnhanced={enhanced.base ?? []}
+                                        dlcEnhanced={enhanced.dlc ?? []}
+                                        emptyPlaceholder="暂无"
+                                    >
+                                        <Fragment slot="entity">
+                                            {info?.link ? (
+                                                <a href={info.link} class="hover:underline" style={traitStyle(trait)}>
+                                                    {trait}
+                                                </a>
+                                            ) : (
+                                                <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                            )}
+                                        </Fragment>
+                                    </OwnerRows>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+<script>
+    // 谱系 / 拼音视图切换：按根节点 data-* 绑定，同一页面的地域表不受影响，也不用全局 id
+    function initTraitViewToggles() {
+        document.querySelectorAll<HTMLElement>('[data-trait-view-root]').forEach((root) => {
+            if (root.dataset.traitViewReady) return;
+            root.dataset.traitViewReady = 'true';
+            const toggle = root.querySelector<HTMLElement>('[data-trait-view-toggle]');
+            toggle?.addEventListener('click', (event) => {
+                const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-trait-view]');
+                if (!button) return;
+                const view = button.dataset.traitView;
+                root.querySelectorAll<HTMLButtonElement>('[data-trait-view-toggle] button[data-trait-view]').forEach((b) => {
+                    b.setAttribute('aria-pressed', String(b.dataset.traitView === view));
+                });
+                root.querySelectorAll<HTMLElement>('[data-trait-view-panel]').forEach((panel) => {
+                    panel.hidden = panel.dataset.traitViewPanel !== view;
+                });
+            });
+        });
+    }
+
+    document.addEventListener('astro:page-load', initTraitViewToggles);
+</script>
