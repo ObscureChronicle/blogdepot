@@ -77,6 +77,8 @@ test('求贤页招纳人才、升级、清议、查看里程与记录、标记�
     await page.getByRole('button', { name: '里程', exact: true }).click();
     await expect(page.getByRole('heading', { name: '里程', level: 2 })).toBeVisible();
     await expect(page.locator('.gacha-trophy-grid')).toBeVisible();
+    // 稀有度轨道的等级字按稀有度上色
+    await expect(page.locator('.gacha-trophy__rarity[data-rarity="UR"]')).toHaveText('奇');
 
     await page.getByRole('button', { name: '记录', exact: true }).click();
     await expect(page.getByRole('heading', { name: '记录', exact: true })).toBeVisible();

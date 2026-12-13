@@ -1,10 +1,27 @@
+import { RARITY_LABELS } from '../../data/gacha-config';
 import { TROPHY_EXP_BY_GRADE, TROPHY_GRADE_LABELS, TROPHY_TOTAL_STEPS, TROPHY_TRACKS } from '../../data/gacha-trophies';
 import { buildTrophyStats, countReached } from '../../utils/gacha-trophies';
-import type { GachaCard, GachaSave } from '../../utils/gacha-types';
+import type { GachaCard, GachaSave, TrophyTrack } from '../../utils/gacha-types';
 
 export interface TrophyViewProps {
     cards: GachaCard[];
     save: GachaSave;
+}
+
+/** 稀有度轨道把描述拆成三段，中间那段按稀有度上色；其余轨道走纯文本 describe */
+function trackText(track: TrophyTrack, goal: number) {
+    if (!track.rarity) return track.describe(goal);
+    return (
+        <>
+            {'收集 '}
+            {goal}
+            {' 位'}
+            <span className="gacha-trophy__rarity" data-rarity={track.rarity}>
+                {RARITY_LABELS[track.rarity]}
+            </span>
+            {'级人才'}
+        </>
+    );
 }
 
 export default function TrophyView({ cards, save }: TrophyViewProps) {
@@ -38,7 +55,7 @@ export default function TrophyView({ cards, save }: TrophyViewProps) {
                                     {reached} / {track.steps.length}
                                 </span>
                             </div>
-                            <p>{next ? track.describe(next.goal) : '全部达成'}</p>
+                            <p>{next ? trackText(track, next.goal) : '全部达成'}</p>
                             <div
                                 className="gacha-trophy__bar"
                                 role="progressbar"

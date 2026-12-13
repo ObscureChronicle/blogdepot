@@ -38,7 +38,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'cards',
         name: '收集',
         metric: 'cards',
-        describe: (goal) => `收集 ${goal} 张卡`,
+        describe: (goal) => `收集 ${goal} 位人才`,
         steps: steps([50, 0], [150, 1], [300, 2], [450, 3], [600, 4])
     },
     {
@@ -52,35 +52,40 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'n',
         name: `${RARITY_LABELS.N} 收集`,
         metric: 'n',
-        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.N}卡`,
+        describe: (goal) => `收集 ${goal} 位${RARITY_LABELS.N}级人才`,
+        rarity: 'N',
         steps: steps([20, 0], [40, 1], [60, 2], [80, 3], [93, 4])
     },
     {
         id: 'r',
         name: `${RARITY_LABELS.R} 收集`,
         metric: 'r',
-        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.R}卡`,
+        describe: (goal) => `收集 ${goal} 位${RARITY_LABELS.R}级人才`,
+        rarity: 'R',
         steps: steps([5, 0], [20, 1], [50, 2], [80, 3], [100, 4])
     },
     {
         id: 'sr',
         name: `${RARITY_LABELS.SR} 收集`,
         metric: 'sr',
-        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.SR}卡`,
+        describe: (goal) => `收集 ${goal} 位${RARITY_LABELS.SR}级人才`,
+        rarity: 'SR',
         steps: steps([5, 0], [20, 1], [50, 2], [90, 3], [130, 4])
     },
     {
         id: 'ssr',
         name: `${RARITY_LABELS.SSR} 收集`,
         metric: 'ssr',
-        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.SSR}卡`,
+        describe: (goal) => `收集 ${goal} 位${RARITY_LABELS.SSR}级人才`,
+        rarity: 'SSR',
         steps: steps([1, 0], [5, 1], [15, 2], [30, 3], [60, 4])
     },
     {
         id: 'ur',
         name: `${RARITY_LABELS.UR} 收集`,
         metric: 'ur',
-        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.UR}卡`,
+        describe: (goal) => `收集 ${goal} 位${RARITY_LABELS.UR}级人才`,
+        rarity: 'UR',
         steps: steps([1, 0], [3, 1], [6, 2], [12, 3], [20, 4])
     },
     {
@@ -94,14 +99,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'base',
         name: '本传',
         metric: 'baseChars',
-        describe: (goal) => `收集 ${goal} 张本传人物卡`,
+        describe: (goal) => `收集 ${goal} 位本传人才`,
         steps: steps([20, 0], [80, 1], [160, 2], [250, 3], [330, 4])
     },
     {
         id: 'dlc',
         name: '星命诀',
         metric: 'dlcChars',
-        describe: (goal) => `收集 ${goal} 张星命诀人物卡`,
+        describe: (goal) => `收集 ${goal} 位星命诀人才`,
         steps: steps([5, 0], [20, 1], [50, 2], [80, 3], [100, 4])
     },
     {
@@ -213,7 +218,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'exchange',
         name: '兑换',
         metric: 'exchanges',
-        describe: (goal) => `兑换 ${goal} 张指定卡`,
+        describe: (goal) => `兑换 ${goal} 位指定人才`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
@@ -241,7 +246,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'favorites',
         name: '心腹',
         metric: 'favorites',
-        describe: (goal) => `标为心腹 ${goal} 张卡`,
+        describe: (goal) => `标为心腹 ${goal} 位人才`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {

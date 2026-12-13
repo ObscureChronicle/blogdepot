@@ -144,6 +144,8 @@ export interface TrophyTrack {
     name: string;
     metric: keyof TrophyStats;
     describe: (goal: number) => string;
+    /** 稀有度轨道：里程视图把描述拆成「收集 N 位」+ 等级字 + 「级人才」，等级字按此上色 */
+    rarity?: Rarity;
     steps: TrophyStep[];
 }
 

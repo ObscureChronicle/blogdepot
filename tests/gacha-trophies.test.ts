@@ -82,3 +82,29 @@ test('里程轨道文案统一为求贤口径：收集、心腹、乡里传闻�
         }
     }
 });
+
+test('收集类轨道写「位人才」，稀有度轨道匹配「位 X 级人才」并带 rarity 字段', () => {
+    const collection = ['cards', 'n', 'r', 'sr', 'ssr', 'ur', 'base', 'dlc', 'favorites', 'exchange'];
+    for (const id of collection) {
+        const text = track(id).describe(1);
+        assert.doesNotMatch(text, /张卡/, `${id}: ${text}`);
+    }
+    assert.equal(track('cards').describe(600), '收集 600 位人才');
+    assert.equal(track('base').describe(20), '收集 20 位本传人才');
+    assert.equal(track('dlc').describe(5), '收集 5 位星命诀人才');
+    assert.equal(track('favorites').describe(1), '标为心腹 1 位人才');
+    assert.equal(track('exchange').describe(1), '兑换 1 位指定人才');
+
+    const rarityTracks: Array<[string, string]> = [
+        ['n', '庸'],
+        ['r', '众'],
+        ['sr', '才'],
+        ['ssr', '英'],
+        ['ur', '奇']
+    ];
+    for (const [id, label] of rarityTracks) {
+        const item = track(id);
+        assert.equal(item.rarity, id.toUpperCase(), id);
+        assert.match(item.describe(7), new RegExp(`位${label}级人才`), id);
+    }
+});

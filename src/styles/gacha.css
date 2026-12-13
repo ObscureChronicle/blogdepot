@@ -1392,6 +1392,22 @@ html.dark .gacha-root {
     font-variant-numeric: tabular-nums;
 }
 
+.gacha-trophy__rarity[data-rarity='N'] {
+    color: var(--gacha-n);
+}
+.gacha-trophy__rarity[data-rarity='R'] {
+    color: var(--gacha-r);
+}
+.gacha-trophy__rarity[data-rarity='SR'] {
+    color: var(--gacha-sr);
+}
+.gacha-trophy__rarity[data-rarity='SSR'] {
+    color: var(--gacha-ssr);
+}
+.gacha-trophy__rarity[data-rarity='UR'] {
+    color: var(--gacha-ur);
+}
+
 .gacha-trophy__bar {
     height: 6px;
     margin: 0.4rem 0;
