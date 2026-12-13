@@ -1,5 +1,6 @@
 ---
 import { TRAIT_OWNERS as traitOwners, TRAIT_ENHANCED as traitEnhanced } from '../utils/wiki-owners';
+import { ownerRowCount } from '../utils/wiki-owners-parser';
 import { TRAIT_DLC_LINEAGES, TRAIT_LEVELS, TRAIT_LINEAGES } from '../utils/trait-levels';
 import { TRAIT_MAP } from '../data/trait-meta';
 import { TRAIT_LINEAGE_NAMES } from '../data/trait-lineages';
@@ -48,20 +49,12 @@ const sortedTraits =
               return a.localeCompare(b, 'zh-Hans');
           });
 
-// 一个特质在本传 / 星命诀里各占一行时的总行数（没有持有人时也保留一行占位）
-const ownerRowCount = (trait: string) => {
-    const d = traitOwners[trait] ?? {};
-    const hasBase = (d.base?.length ?? 0) > 0;
-    const hasDlc = (d.dlc?.length ?? 0) > 0;
-    return hasBase || hasDlc ? (hasBase ? 1 : 0) + (hasDlc ? 1 : 0) : 1;
-};
-
 // 各地区合并行数（含本传/星命诀拆分）
 const regionRowspan = new Map<string, number>();
 if (mode === 'regional') {
     for (const t of sortedTraits) {
         const r = getRegion(t);
-        regionRowspan.set(r, (regionRowspan.get(r) ?? 0) + ownerRowCount(t));
+        regionRowspan.set(r, (regionRowspan.get(r) ?? 0) + ownerRowCount(traitOwners[t]));
     }
 }
 
@@ -86,7 +79,7 @@ const familyRowspan = new Map<string, number>();
 for (const family of familyNames) {
     familyRowspan.set(
         family,
-        familyMembers.get(family)!.reduce((sum, trait) => sum + ownerRowCount(trait), 0)
+        familyMembers.get(family)!.reduce((sum, trait) => sum + ownerRowCount(traitOwners[trait]), 0)
     );
 }
 // 未归类的特质沿用拼音视图的顺序（档次 → 拼音）

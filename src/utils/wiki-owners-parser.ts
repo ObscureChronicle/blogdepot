@@ -11,6 +11,12 @@ import { comparePaths, extractTitle } from './wiki-link-parser.ts';
 export type OwnerLists = { base: string[]; dlc: string[] };
 export type OwnersByName = Record<string, OwnerLists>;
 
+/** 持有人名单在本传 / 星命诀各占一行时的总行数；两个版本都没有持有人时也保留一行占位 */
+export function ownerRowCount(lists?: Partial<OwnerLists>): number {
+    const rows = Number((lists?.base?.length ?? 0) > 0) + Number((lists?.dlc?.length ?? 0) > 0);
+    return Math.max(1, rows);
+}
+
 /**
  * 标题为「本名（别名）」的人物在本传 / 星命诀里使用的名字不同（如韩荀在本传中叫韩猛），
  * 词条数据里推不出来，所以在这里登记。没有登记的版本显示完整标题。

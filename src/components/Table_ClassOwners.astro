@@ -1,6 +1,7 @@
 ---
 import { getWikiLink } from '../utils/wiki-links';
 import { CLASS_OWNERS as owners } from '../utils/wiki-owners';
+import { ownerRowCount } from '../utils/wiki-owners-parser';
 import { comparePinyin, pinyinKey } from '../utils/sort-by-pinyin';
 import OwnerRows from './OwnerRows.astro';
 
@@ -147,7 +148,7 @@ for (const cls of sortedClasses) {
         cls,
         base: data.base,
         dlc: data.dlc,
-        rowCount: Math.max(1, (data.base.length > 0 ? 1 : 0) + (data.dlc.length > 0 ? 1 : 0))
+        rowCount: ownerRowCount(data)
     };
 
     const category = categoryMap.get(cls) ?? '未分类';

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildOwners, extractStringArray, OWNER_DISPLAY_NAMES, ownersOfClassEntry, ownersOfTraitEntry } from '../src/utils/wiki-owners-parser.ts';
+import { buildOwners, extractStringArray, OWNER_DISPLAY_NAMES, ownerRowCount, ownersOfClassEntry, ownersOfTraitEntry } from '../src/utils/wiki-owners-parser.ts';
 import { buildWikiLinkMaps } from '../src/utils/wiki-link-parser.ts';
 
 const bio = (title: string, props: string) => `---\ntitle: ${title}\n---\n\n<CharacterWiki\n${props}\n/>\n`;
@@ -30,6 +30,14 @@ test('buildOwners: enhanced aliases are merged into the base name and recorded s
     });
     assert.deepEqual(traits['豪桀'], { base: ['蔡瑁', '廖豪'], dlc: ['廖豪'] });
     assert.deepEqual(enhancedTraits['豪桀'], { base: ['廖豪'], dlc: ['廖豪'] });
+});
+
+test('ownerRowCount: 本传 / 星命诀各占一行，都没有持有人时仍占一行占位', () => {
+    assert.equal(ownerRowCount({ base: ['甲'], dlc: ['乙'] }), 2);
+    assert.equal(ownerRowCount({ base: ['甲'], dlc: [] }), 1);
+    assert.equal(ownerRowCount({ base: [], dlc: ['乙'] }), 1);
+    assert.equal(ownerRowCount({ base: [], dlc: [] }), 1);
+    assert.equal(ownerRowCount(undefined), 1);
 });
 
 test('buildOwners: collects class owners from baseclass / dlcclass', () => {
