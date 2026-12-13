@@ -967,13 +967,31 @@ html.dark .gacha-root {
     color: var(--stat-neg);
 }
 
-/* 兑换 */
+/* 兑换：宽屏按界格排成多列（规范见 docs/design-system.md §6.5.2）。
+   单元格只画右、下两道线，外框由容器的上、左边框和 ::after 的右、下边框补齐，
+   这样外沿也正好 1px，不会与单元格边线叠成 2px */
 .gacha-exchange-list {
+    /* 与纸色相混的不透明墨线：外框与单元格边线重合处不会叠成更深的 1px */
+    --gacha-grid-line: color-mix(in srgb, var(--text-main) 25%, var(--bg-main));
+    position: relative;
     display: grid;
-    gap: 0.35rem;
+    /* 可用宽不足 20rem 时回落单列 */
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 0;
     margin: 0;
     padding: 0;
+    border-top: 1px solid var(--gacha-grid-line);
+    border-left: 1px solid var(--gacha-grid-line);
     list-style: none;
+}
+
+.gacha-exchange-list::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-right: 1px solid var(--gacha-grid-line);
+    border-bottom: 1px solid var(--gacha-grid-line);
+    pointer-events: none;
 }
 
 .gacha-exchange-row {
@@ -982,8 +1000,19 @@ html.dark .gacha-root {
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.6rem;
-    border: 1px solid var(--gacha-line);
+    border-right: 1px solid var(--gacha-grid-line);
+    border-bottom: 1px solid var(--gacha-grid-line);
     border-left: 3px solid var(--rarity-color);
+}
+
+/* 「加载更多」跨整行，四周留出纸边，按钮自身的框线不与界格外框相叠 */
+.gacha-exchange-more {
+    grid-column: 1 / -1;
+    padding: 0.75rem;
+}
+
+.gacha-exchange-more .gacha-button {
+    margin-top: 0;
 }
 
 .gacha-exchange-row[data-rarity='N'] {
@@ -1018,6 +1047,12 @@ html.dark .gacha-root {
 .gacha-exchange-row__name span {
     color: var(--chart-text-muted);
     font-size: 0.78rem;
+}
+
+/* 「详情」的点击区域撑到 28px 高，负外边距抵消内边距，视觉位置不变 */
+.gacha-exchange-row .gacha-text-button {
+    padding: 0.25rem 0.5rem;
+    margin: -0.25rem -0.5rem;
 }
 
 /* 存档 */

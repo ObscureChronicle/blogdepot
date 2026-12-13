@@ -114,13 +114,14 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                             </li>
                         );
                     })}
+                    {visible.length < unowned.length && (
+                        <li className="gacha-exchange-more">
+                            <button type="button" className="gacha-button gacha-button--wide" onClick={() => setLimit((value) => value + PAGE_SIZE)}>
+                                加载更多
+                            </button>
+                        </li>
+                    )}
                 </ul>
-            )}
-
-            {visible.length < unowned.length && (
-                <button type="button" className="gacha-button gacha-button--wide" onClick={() => setLimit((value) => value + PAGE_SIZE)}>
-                    加载更多
-                </button>
             )}
         </section>
     );

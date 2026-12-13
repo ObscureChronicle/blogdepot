@@ -1,5 +1,31 @@
 import { expect, test } from '@playwright/test';
 
+test('兑换列表宽屏按界格排成三列，窄屏回落单列', async ({ page }) => {
+    await page.goto('/gacha/');
+    await page.getByRole('button', { name: '兑换', exact: true }).click();
+    const rows = page.locator('.gacha-exchange-row');
+    await expect(rows.first()).toBeVisible();
+
+    // 前三个条目落在同一行（top 相同）且横向分成三列，才算真的排成了三列
+    const layout = async () => {
+        const boxes = await rows.evaluateAll((items) =>
+            items.slice(0, 3).map((item) => {
+                const rect = item.getBoundingClientRect();
+                return { top: Math.round(rect.top), left: Math.round(rect.left) };
+            })
+        );
+        return { rows: new Set(boxes.map((box) => box.top)).size, columns: new Set(boxes.map((box) => box.left)).size };
+    };
+
+    for (const width of [1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await layout()).toEqual({ rows: 1, columns: 3 });
+    }
+
+    await page.setViewportSize({ width: 375, height: 800 });
+    expect(await layout()).toEqual({ rows: 3, columns: 1 });
+});
+
 test('求贤页招纳人才、升级、清议、查看里程与记录、标记心腹，并在刷新后保留存档', async ({ page }) => {
     // 招纳、清议、标记心腹都可能因经验或里程经验升级，弹窗出现与否取决于随机结果；
     // 由 Playwright 在弹窗挡住后续操作时自动点「继续」，不在固定步骤后检查
@@ -24,7 +50,7 @@ test('求贤页招纳人才、升级、清议、查看里程与记录、标记�
     };
 
     await page.goto('/gacha/');
-    await expect(page.getByRole('heading', { level: 1, name: '求贤', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: '求贤令', exact: true })).toBeVisible();
     await expect(page.locator('.gacha-header__stats')).toContainText('卡池 631');
     await expect(page.locator('.gacha-header__stats')).toContainText('霸府等级 1');
     await expect(page.locator('.gacha-level__bar')).toBeVisible();

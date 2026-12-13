@@ -305,7 +305,7 @@ export default function GachaGame() {
             <header className="gacha-header">
                 <div>
                     <p className="gacha-kicker">后汉稽异录</p>
-                    <h1>求贤</h1>
+                    <h1>求贤令</h1>
                     <p>以站内人物与兵种词条为卡池，收集五维、特性与形态。</p>
                 </div>
                 <div className="gacha-header__stats">
