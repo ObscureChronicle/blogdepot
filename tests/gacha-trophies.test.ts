@@ -89,11 +89,16 @@ test('收集类轨道写「位人才」，稀有度轨道匹配「位 X 级人�
         const text = track(id).describe(1);
         assert.doesNotMatch(text, /张卡/, `${id}: ${text}`);
     }
+    // 里程文案统一用「人才」口径，描述里不再出现「卡」（卡号、卡池、卡面等界面物件名除外）
+    for (const item of TROPHY_TRACKS) {
+        assert.doesNotMatch(item.describe(1), /卡/, `${item.id}: ${item.describe(1)}`);
+    }
     assert.equal(track('cards').describe(600), '收集 600 位人才');
     assert.equal(track('base').describe(20), '收集 20 位本传人才');
     assert.equal(track('dlc').describe(5), '收集 5 位星命诀人才');
     assert.equal(track('favorites').describe(1), '标为心腹 1 位人才');
     assert.equal(track('exchange').describe(1), '兑换 1 位指定人才');
+    assert.equal(track('peak').describe(1), '收集 1 位至少一项五维 ≥ 90 的人才');
 
     const rarityTracks: Array<[string, string]> = [
         ['n', '庸'],

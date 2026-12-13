@@ -57,7 +57,7 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
 
             <section className="gacha-help__section">
                 <h3>定档规则</h3>
-                <p>人物卡按「胆识 + 冷静」与「特质分」定档，从上往下取第一个满足的档位：</p>
+                <p>人物按「胆识 + 冷静」与「特质分」定档，从上往下取第一个满足的档位：</p>
                 <ul>
                     {BASE_RARITY_RULES.map((rule) => (
                         <li key={rule.rarity}>
@@ -89,9 +89,9 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                 <h3>经验与升级</h3>
                 <p>
                     招纳按卡面稀有度获得经验：{RARITY_LABELS.N} {EXP_BY_RARITY.N} / {RARITY_LABELS.R} {EXP_BY_RARITY.R} / {RARITY_LABELS.SR} {EXP_BY_RARITY.SR}{' '}
-                    / {RARITY_LABELS.SSR} {EXP_BY_RARITY.SSR} / {RARITY_LABELS.UR} {EXP_BY_RARITY.UR}，重复卡同样计算。升到下一级所需经验为「当前等级 ×{' '}
+                    / {RARITY_LABELS.SSR} {EXP_BY_RARITY.SSR} / {RARITY_LABELS.UR} {EXP_BY_RARITY.UR}，重复招纳同样计算。升到下一级所需经验为「当前等级 ×{' '}
                     {LEVEL_EXP_FACTOR}」（1 级 {expToNextLevel(1)} 点、2 级 {expToNextLevel(2)} 点，依次递增），升级使清议次数 +1，每 {GOLD_PACK_MILESTONE}{' '}
-                    级额外获得 1 个逸群。直接兑换指定卡不给经验。
+                    级额外获得 1 个逸群。直接兑换指定人才不给经验。
                 </p>
             </section>
 

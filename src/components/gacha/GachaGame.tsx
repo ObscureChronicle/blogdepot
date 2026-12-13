@@ -201,7 +201,7 @@ export default function GachaGame() {
     const handleExchange = (card: GachaCard) => {
         const result = exchangeCard(save, card);
         if (!result.ok) {
-            setToast(result.reason === 'owned' ? '已经收集这张卡' : '玉璧不足');
+            setToast(result.reason === 'owned' ? '已经收集过' : '玉璧不足');
             return;
         }
         commitSave(result.save, save);

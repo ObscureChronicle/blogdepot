@@ -134,7 +134,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'peak',
         name: '极致',
         metric: 'peak',
-        describe: (goal) => `收集 ${goal} 张至少一项五维 ≥ 90 的卡`,
+        describe: (goal) => `收集 ${goal} 位至少一项五维 ≥ 90 的人才`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {

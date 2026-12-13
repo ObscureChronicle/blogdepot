@@ -140,7 +140,7 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                         <div>
                             <h3>本次结果</h3>
                             <p>
-                                {outcomes.filter((outcome) => outcome.duplicate).length > 0 ? '重复卡已自动换成玉璧。' : '全部为新卡。'}本次经验 +{expGained}。
+                                {outcomes.filter((outcome) => outcome.duplicate).length > 0 ? '重复招纳已自动换成玉璧。' : '全部为首次获得。'}本次经验 +{expGained}。
                             </p>
                         </div>
                         {revealed < outcomes.length && (

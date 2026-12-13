@@ -156,7 +156,7 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
             <p className="gacha-result-count">共 {visible.length} 张</p>
 
             {visible.length === 0 ? (
-                <p className="gacha-empty">没有符合条件的卡。</p>
+                <p className="gacha-empty">没有符合条件的人才。</p>
             ) : (
                 <div className="gacha-binder-grid">
                     {visible.map((card) => {
