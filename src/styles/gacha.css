@@ -33,6 +33,23 @@ html.dark .gacha-root {
     --gacha-ur: #e0807a;
 }
 
+/* 稀有度配色：映射只写这一处，卡面、印章、标签、保底行等各处只消费 --rarity-color */
+[data-rarity='N'] {
+    --rarity-color: var(--gacha-n);
+}
+[data-rarity='R'] {
+    --rarity-color: var(--gacha-r);
+}
+[data-rarity='SR'] {
+    --rarity-color: var(--gacha-sr);
+}
+[data-rarity='SSR'] {
+    --rarity-color: var(--gacha-ssr);
+}
+[data-rarity='UR'] {
+    --rarity-color: var(--gacha-ur);
+}
+
 .gacha-header {
     display: flex;
     flex-wrap: wrap;
@@ -311,23 +328,13 @@ html.dark .gacha-root {
 }
 
 .gacha-pity__row dt {
-    color: var(--gacha-color);
+    color: var(--rarity-color);
     font-weight: 600;
 }
 
 .gacha-pity__row dd {
     margin: 0;
     font-size: 0.85rem;
-}
-
-.gacha-pity__row[data-rarity='SR'] {
-    --gacha-color: var(--gacha-sr);
-}
-.gacha-pity__row[data-rarity='SSR'] {
-    --gacha-color: var(--gacha-ssr);
-}
-.gacha-pity__row[data-rarity='UR'] {
-    --gacha-color: var(--gacha-ur);
 }
 
 .gacha-view .gacha-pity-line {
@@ -532,7 +539,6 @@ html.dark .gacha-root {
 
 /* 卡面：稀有度用古籍版框区分——庸 / 众 四周单边，才 左右双边，英 四周双边，奇 文武线（外粗内细） */
 .gacha-card {
-    --rarity-color: var(--gacha-n);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -546,24 +552,15 @@ html.dark .gacha-root {
     overflow: clip;
 }
 
-.gacha-card[data-rarity='N'] {
-    --rarity-color: var(--gacha-n);
-}
-.gacha-card[data-rarity='R'] {
-    --rarity-color: var(--gacha-r);
-}
 .gacha-card[data-rarity='SR'] {
-    --rarity-color: var(--gacha-sr);
     border-inline-width: 3px;
     border-inline-style: double;
 }
 .gacha-card[data-rarity='SSR'] {
-    --rarity-color: var(--gacha-ssr);
     border: 3px double var(--rarity-color);
     background: color-mix(in srgb, var(--rarity-color) 4%, var(--bg-main));
 }
 .gacha-card[data-rarity='UR'] {
-    --rarity-color: var(--gacha-ur);
     border: 2px solid var(--rarity-color);
     background: color-mix(in srgb, var(--rarity-color) 6%, var(--bg-main));
 }
@@ -594,7 +591,6 @@ html.dark .gacha-root {
 
 /* 稀有度印章：庸 / 众 朱文单框，才 朱文双框，英 白文，奇 白文外加一道边框 */
 .gacha-seal {
-    --rarity-color: var(--gacha-n);
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -611,11 +607,7 @@ html.dark .gacha-root {
     rotate: -3deg;
 }
 
-.gacha-seal[data-rarity='R'] {
-    --rarity-color: var(--gacha-r);
-}
 .gacha-seal[data-rarity='SR'] {
-    --rarity-color: var(--gacha-sr);
     border: 3px double var(--rarity-color);
 }
 .gacha-seal[data-rarity='SSR'],
@@ -624,11 +616,7 @@ html.dark .gacha-root {
     background: var(--rarity-color);
     color: var(--bg-main);
 }
-.gacha-seal[data-rarity='SSR'] {
-    --rarity-color: var(--gacha-ssr);
-}
 .gacha-seal[data-rarity='UR'] {
-    --rarity-color: var(--gacha-ur);
     outline: 1px solid var(--rarity-color);
     outline-offset: 2px;
 }
@@ -641,22 +629,6 @@ html.dark .gacha-root {
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.06em;
-}
-
-.gacha-rarity[data-rarity='N'] {
-    --rarity-color: var(--gacha-n);
-}
-.gacha-rarity[data-rarity='R'] {
-    --rarity-color: var(--gacha-r);
-}
-.gacha-rarity[data-rarity='SR'] {
-    --rarity-color: var(--gacha-sr);
-}
-.gacha-rarity[data-rarity='SSR'] {
-    --rarity-color: var(--gacha-ssr);
-}
-.gacha-rarity[data-rarity='UR'] {
-    --rarity-color: var(--gacha-ur);
 }
 
 .gacha-owned {
@@ -960,7 +932,6 @@ html.dark .gacha-root {
 }
 
 .gacha-exchange-row {
-    --rarity-color: var(--gacha-n);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -978,22 +949,6 @@ html.dark .gacha-root {
 
 .gacha-exchange-more .gacha-button {
     margin-top: 0;
-}
-
-.gacha-exchange-row[data-rarity='N'] {
-    --rarity-color: var(--gacha-n);
-}
-.gacha-exchange-row[data-rarity='R'] {
-    --rarity-color: var(--gacha-r);
-}
-.gacha-exchange-row[data-rarity='SR'] {
-    --rarity-color: var(--gacha-sr);
-}
-.gacha-exchange-row[data-rarity='SSR'] {
-    --rarity-color: var(--gacha-ssr);
-}
-.gacha-exchange-row[data-rarity='UR'] {
-    --rarity-color: var(--gacha-ur);
 }
 
 .gacha-exchange-row__name {
@@ -1395,20 +1350,8 @@ html.dark .gacha-root {
     font-variant-numeric: tabular-nums;
 }
 
-.gacha-trophy__rarity[data-rarity='N'] {
-    color: var(--gacha-n);
-}
-.gacha-trophy__rarity[data-rarity='R'] {
-    color: var(--gacha-r);
-}
-.gacha-trophy__rarity[data-rarity='SR'] {
-    color: var(--gacha-sr);
-}
-.gacha-trophy__rarity[data-rarity='SSR'] {
-    color: var(--gacha-ssr);
-}
-.gacha-trophy__rarity[data-rarity='UR'] {
-    color: var(--gacha-ur);
+.gacha-trophy__rarity {
+    color: var(--rarity-color, inherit);
 }
 
 .gacha-trophy__bar {
@@ -1490,22 +1433,6 @@ html.dark .gacha-root {
     border-top: 3px solid var(--rarity-color, var(--gacha-line));
 }
 
-.gacha-rarity-stat[data-rarity='N'] {
-    --rarity-color: var(--gacha-n);
-}
-.gacha-rarity-stat[data-rarity='R'] {
-    --rarity-color: var(--gacha-r);
-}
-.gacha-rarity-stat[data-rarity='SR'] {
-    --rarity-color: var(--gacha-sr);
-}
-.gacha-rarity-stat[data-rarity='SSR'] {
-    --rarity-color: var(--gacha-ssr);
-}
-.gacha-rarity-stat[data-rarity='UR'] {
-    --rarity-color: var(--gacha-ur);
-}
-
 .gacha-rarity-stat strong {
     font-size: 1.05rem;
 }
@@ -1553,22 +1480,6 @@ html.dark .gacha-root {
 .gacha-history__rarity {
     color: var(--rarity-color, var(--text-main));
     font-weight: 600;
-}
-
-.gacha-history li[data-rarity='N'] {
-    --rarity-color: var(--gacha-n);
-}
-.gacha-history li[data-rarity='R'] {
-    --rarity-color: var(--gacha-r);
-}
-.gacha-history li[data-rarity='SR'] {
-    --rarity-color: var(--gacha-sr);
-}
-.gacha-history li[data-rarity='SSR'] {
-    --rarity-color: var(--gacha-ssr);
-}
-.gacha-history li[data-rarity='UR'] {
-    --rarity-color: var(--gacha-ur);
 }
 
 .gacha-history__name {
