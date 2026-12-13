@@ -1,4 +1,4 @@
-import { TRAIT_MAP, traitColorFromLevel } from '../../data/trait-meta';
+import { traitPresentation, traitStyleObject } from '../../utils/trait-style';
 import { sortTraits } from '../../utils/trait-sort';
 
 export interface TraitChipsProps {
@@ -13,13 +13,12 @@ export interface TraitChipsProps {
  * 其余按词条 level 派生（traitColorFromLevel），顶级另加发光；
  * 强化别名用小字上标标注。
  */
-function TraitChip({ name, level }: { name: string; level?: number }) {
-    const color = TRAIT_MAP[name]?.color ?? traitColorFromLevel(level);
-    const strengthened = name.endsWith('*');
+function TraitChip({ name, levels }: { name: string; levels?: Record<string, number> }) {
+    const presentation = traitPresentation(name, levels);
     return (
-        <span className="gacha-trait" data-level={level} style={color ? { color, textShadow: level === 1 ? `0 0 8px ${color}, 0 0 12px ${color}` : undefined } : undefined}>
-            {strengthened ? name.slice(0, -1) : name}
-            {strengthened && <sup>*</sup>}
+        <span className="gacha-trait" data-level={levels?.[name]} style={traitStyleObject(presentation)}>
+            {presentation.bareName}
+            {presentation.strengthened && <sup>*</sup>}
         </span>
     );
 }
@@ -30,7 +29,7 @@ export default function TraitChips({ traits, levels }: TraitChipsProps) {
     return (
         <div className="gacha-traits">
             {sorted.map((trait) => (
-                <TraitChip name={trait} level={levels?.[trait]} key={trait} />
+                <TraitChip name={trait} levels={levels} key={trait} />
             ))}
         </div>
     );

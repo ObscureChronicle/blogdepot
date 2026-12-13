@@ -1,9 +1,10 @@
 ---
 import { TRAIT_OWNERS as traitOwners, TRAIT_ENHANCED as traitEnhanced } from '../utils/wiki-owners';
 import { TRAIT_DLC_LINEAGES, TRAIT_LEVELS, TRAIT_LINEAGES } from '../utils/trait-levels';
-import { TRAIT_MAP, TraitColor, traitColorFromLevel } from '../data/trait-meta';
+import { TRAIT_MAP } from '../data/trait-meta';
 import { TRAIT_LINEAGE_NAMES } from '../data/trait-lineages';
 import { traitTier } from '../utils/trait-sort';
+import { traitPresentation, traitStyleAttr } from '../utils/trait-style';
 import OwnerRows from './OwnerRows.astro';
 
 type Props = {
@@ -14,8 +15,9 @@ const { mode } = Astro.props as Props;
 
 const getTraitInfo = (trait: string) => TRAIT_MAP[trait] ?? null;
 
-// 特质颜色：强化别名（带 *）用 TRAIT_MAP 登记的配色，其余按词条 level 派生；普通特质不染色
-const getTraitColor = (trait: string) => getTraitInfo(trait)?.color ?? traitColorFromLevel(TRAIT_LEVELS[trait]);
+// 特质名样式：颜色与顶级发光由 trait-style 统一判定，与 Table_Traits.jsx、TraitChips.tsx 共用
+const presentation = (trait: string) => traitPresentation(trait, TRAIT_LEVELS);
+const traitStyle = (trait: string) => traitStyleAttr(presentation(trait));
 
 // 地域特性：TRAIT_MAP 中带 region（所属地区）的条目
 const isRegional = (trait: string) => !!TRAIT_MAP[trait]?.region;
@@ -90,12 +92,6 @@ for (const family of familyNames) {
 // 未归类的特质沿用拼音视图的顺序（档次 → 拼音）
 const unclassifiedTraits = sortedTraits.filter((trait) => !lineageOf(trait));
 
-// 特质名样式：颜色 + 顶级发光（与 Table_Traits.jsx 一致）
-const traitStyle = (trait: string) => {
-    const color = getTraitColor(trait);
-    const glow = color === TraitColor.Ordinary ? `; text-shadow: 0 0 8px ${color}, 0 0 12px ${color}` : '';
-    return color ? `color: ${color}${glow}` : 'color: inherit';
-};
 ---
 
 {
@@ -133,7 +129,7 @@ const traitStyle = (trait: string) => {
                                             {trait}
                                         </a>
                                     ) : (
-                                        <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                        <span style={traitStyle(trait)}>{trait}</span>
                                     )}
                                 </Fragment>
                             </OwnerRows>
@@ -190,7 +186,7 @@ const traitStyle = (trait: string) => {
                                                         {trait}
                                                     </a>
                                                 ) : (
-                                                    <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                                    <span style={traitStyle(trait)}>{trait}</span>
                                                 )}
                                             </Fragment>
                                         </OwnerRows>
@@ -228,7 +224,7 @@ const traitStyle = (trait: string) => {
                                                         {trait}
                                                     </a>
                                                 ) : (
-                                                    <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                                    <span style={traitStyle(trait)}>{trait}</span>
                                                 )}
                                             </Fragment>
                                         </OwnerRows>
@@ -269,7 +265,7 @@ const traitStyle = (trait: string) => {
                                                     {trait}
                                                 </a>
                                             ) : (
-                                                <span style={getTraitColor(trait) ? traitStyle(trait) : undefined}>{trait}</span>
+                                                <span style={traitStyle(trait)}>{trait}</span>
                                             )}
                                         </Fragment>
                                     </OwnerRows>

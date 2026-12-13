@@ -1,4 +1,4 @@
-import { TRAIT_MAP, TraitColor, traitColorFromLevel } from '../data/trait-meta';
+import { traitPresentation, traitStyleObject } from '../utils/trait-style';
 import { sortTraits } from '../utils/trait-sort';
 
 export default function FiveStringTable({ data = [], traitLevels = {} }) {
@@ -16,17 +16,7 @@ export default function FiveStringTable({ data = [], traitLevels = {} }) {
     const regionTraitLink = '/projects/trait/00_trait/#regional';
     const personalTraitLink = '/projects/trait/00_trait/#personal';
 
-    // 获取特质颜色：强化别名（带 *）用 TRAIT_MAP 登记的配色，其余按词条 level 派生；普通特质沿用正文颜色
-    const getTraitColor = (trait) => {
-        return TRAIT_MAP[trait]?.color ?? traitColorFromLevel(traitLevels[trait]) ?? 'inherit';
-    };
-
-    // 获取特质链接（如果存在）
-    const getTraitLink = (trait) => {
-        return TRAIT_MAP[trait]?.link || null;
-    };
-
-    // 样式见 global.css 的 .wiki-table；悬停高亮由 CSS 实现，不需要 React 状态
+    // 特质颜色、发光与词条链接的判定统一在 trait-style（与服务端表格共用）；表格样式见 global.css 的 .wiki-table
     return (
         <div className="mt-2 w-full min-w-[280px] max-w-md">
             <table className="wiki-table wiki-table--hover not-prose">
@@ -37,25 +27,15 @@ export default function FiveStringTable({ data = [], traitLevels = {} }) {
                         </th>
                     </tr>
                     {tableData.map((value, index) => {
-                        const hasLink = getTraitLink(value);
-                        const traitColor = getTraitColor(value);
+                        const presentation = traitPresentation(value, traitLevels);
                         // 地域特性按 trait-meta 的 region 判断，不依赖排在第几行
-                        const isRegional = !!TRAIT_MAP[value]?.region;
-
-                        // 顶级（level 1）带发光；强化别名不是顶级，不会触发
-                        const isGlow = traitColor === TraitColor.Ordinary;
-                        const glowStyle = isGlow
-                            ? { textShadow: `0 0 8px ${traitColor}, 0 0 12px ${traitColor}` }
-                            : {};
-
-                        // 合并文字颜色与发光样式
-                        const textStyle = { color: traitColor, ...glowStyle };
+                        const textStyle = traitStyleObject(presentation);
 
                         return (
                             <tr key={index}>
                                 <th scope="row" className="w-1/3">
                                     {/* 地域特性链到地域表，其余链到个人特性表 */}
-                                    {isRegional ? (
+                                    {presentation.regional ? (
                                         <a href={regionTraitLink}>
                                             {rowTitles[0]}
                                         </a>
@@ -66,8 +46,8 @@ export default function FiveStringTable({ data = [], traitLevels = {} }) {
                                     )}
                                 </th>
                                 <td className="font-medium">
-                                    {hasLink ? (
-                                        <a href={hasLink} className="hover:underline" style={textStyle}>
+                                    {presentation.href ? (
+                                        <a href={presentation.href} className="hover:underline" style={textStyle}>
                                             {value}
                                         </a>
                                     ) : (
