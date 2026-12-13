@@ -60,9 +60,9 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
         <section className="gacha-view">
             <div className="gacha-draw-head">
                 <div>
-                    <h2>抽卡</h2>
+                    <h2>求贤</h2>
                     <p>
-                        已收集 {owned} / {cards.length} 张，累计抽卡 {save.draws} 次。
+                        已收集 {owned} / {cards.length} 张，累计招纳 {save.draws} 次人才。
                     </p>
                 </div>
                 <div className="gacha-draw-head__actions">
@@ -83,7 +83,7 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                 <div className="gacha-level__bar" role="progressbar" aria-valuemin={0} aria-valuemax={expNeeded} aria-valuenow={save.level.exp}>
                     <span style={{ width: `${(save.level.exp / expNeeded) * 100}%` }} />
                 </div>
-                <p>升到下一级所需经验为当前等级 × 2（本级 {expNeeded} 点）。等级不影响抽卡概率。</p>
+                <p>升到下一级所需经验为当前等级 × 2（本级 {expNeeded} 点）。等级不影响招纳概率。</p>
             </div>
 
             <div className="gacha-pity">
@@ -126,7 +126,7 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                                 </p>
                                 <p className="gacha-pack__odds">{formatOdds(pack.odds)}</p>
                                 <button type="button" className="gacha-button gacha-button--primary" onClick={() => onOpenPack(key)}>
-                                    开启
+                                    招纳人才
                                 </button>
                             </article>
                         );

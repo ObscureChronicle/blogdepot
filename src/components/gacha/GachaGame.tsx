@@ -201,7 +201,7 @@ export default function GachaGame() {
     const handleExchange = (card: GachaCard) => {
         const result = exchangeCard(save, card);
         if (!result.ok) {
-            setToast(result.reason === 'owned' ? '已经拥有这张卡' : '玉璧不足');
+            setToast(result.reason === 'owned' ? '已经收集这张卡' : '玉璧不足');
             return;
         }
         commitSave(result.save, save);
@@ -221,41 +221,41 @@ export default function GachaGame() {
             return;
         }
         commitSave(result.save, save);
-        setToast('已接受中正举荐');
+        setToast('已购得中品');
     };
 
     const handleClaimBase = () => {
         const next = claimBaseSupply(save, Date.now());
         if (next === save) {
-            setToast('已接受孝廉察举');
+            setToast('暂无可举孝廉');
             return;
         }
         commitSave(next, save);
-        setToast('已接受察举');
+        setToast('已举孝廉');
     };
 
     const handleClaimDaily = () => {
         const next = claimDaily(save, Date.now());
         if (next === save) {
-            setToast('已接受中正举荐');
+            setToast('今日已领取品中正');
             return;
         }
         commitSave(next, save);
-        setToast('已接受举荐');
+        setToast('已领取品中正');
     };
 
     const handleClaimShelf = (index: number) => {
         const next = claimShelfOffer(save, index, Date.now());
         if (next === save) {
-            setToast('已获取乡里传闻');
+            setToast('乡里传闻已领取');
             return;
         }
         commitSave(next, save);
-        setToast('已获取传闻');
+        setToast('已领取乡里传闻');
     };
 
     const handleReset = () => {
-        if (!window.confirm('确定要清空抽卡存档吗？收藏、玉璧、求贤令、霸府等级、里程和记录都会重置。')) return;
+        if (!window.confirm('确定要清空求贤存档吗？收集、玉璧、求贤令、霸府等级、里程和记录都会重置。')) return;
         clearSave();
         setSave(ensureShelf(emptySave(), Date.now()));
         setOutcomes(null);
@@ -291,7 +291,7 @@ export default function GachaGame() {
         return (
             <div className="gacha-root">
                 <div className="gacha-view">
-                    <p className="gacha-empty">正在载入卡池…</p>
+                    <p className="gacha-empty">正在草拟求贤令……</p>
                 </div>
             </div>
         );
@@ -305,7 +305,7 @@ export default function GachaGame() {
             <header className="gacha-header">
                 <div>
                     <p className="gacha-kicker">后汉稽异录</p>
-                    <h1>求贤令</h1>
+                    <h1>求贤</h1>
                     <p>以站内人物与兵种词条为卡池，收集五维、特性与形态。</p>
                 </div>
                 <div className="gacha-header__stats">
@@ -319,7 +319,7 @@ export default function GachaGame() {
                 </div>
             </header>
 
-            <nav className="gacha-tabs" aria-label="求贤令页面导航">
+            <nav className="gacha-tabs" aria-label="求贤页面导航">
                 {TABS.map((tab) => (
                     <button
                         type="button"

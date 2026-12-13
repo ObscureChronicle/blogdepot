@@ -39,7 +39,7 @@ export default function CardFace({ card, onSelect, ownedCount = 0, muted = false
     // 兵种卡与背景人物没有五维，改用竖排题签占住卡面中部
     const sparse = !card.data;
     const seal = (
-        <span className="gacha-seal" data-rarity={card.rarity} role="img" aria-label={`稀有度：${RARITY_LABELS[card.rarity]}（${card.rarity}）`}>
+        <span className="gacha-seal" data-rarity={card.rarity} role="img" aria-label={`稀有度：${RARITY_LABELS[card.rarity]}`}>
             {RARITY_LABELS[card.rarity]}
         </span>
     );
@@ -127,7 +127,7 @@ export default function CardFace({ card, onSelect, ownedCount = 0, muted = false
                         <button
                             type="button"
                             className="gacha-favorite"
-                            aria-label={favorite ? '取消收藏' : '收藏'}
+                            aria-label={favorite ? '取消心腹' : '标为心腹'}
                             aria-pressed={favorite}
                             onClick={() => onToggleFavorite(card)}
                         >

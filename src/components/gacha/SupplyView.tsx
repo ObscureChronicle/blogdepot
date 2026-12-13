@@ -54,7 +54,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                 <div className="gacha-supply__head">
                     <h3>求贤令补给</h3>
                     <p>
-                        举孝廉每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟 1 个下品，最多存 {BASE_GIFT_CAP} 个；货架每{' '}
+                        举孝廉每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟 1 个下品，最多存 {BASE_GIFT_CAP} 个；乡里传闻每{' '}
                         {Math.round(SHELF_INTERVAL / 60000)} 分钟刷新 3 个求贤令。
                     </p>
                 </div>
@@ -84,7 +84,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                 <div className="gacha-supply__row">
                     <div className="gacha-supply__body">
                         <h4>品中正</h4>
-                        <p>每天可领 1 个中品，3 张、众以上。</p>
+                        <p>每天可领 1 个中品，3 张，众以上。</p>
                         <p className="gacha-supply__count">{daily.claimed ? '今日已领取' : '今日尚未领取'}</p>
                         <p className="gacha-timer">{daily.claimed ? `明日刷新 ${formatDuration(daily.nextIn)}` : '按本地日期 0 点刷新'}</p>
                     </div>
@@ -95,12 +95,12 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
 
                 <div className="gacha-supply__shelf">
                     <div className="gacha-shelf-head">
-                        <h4>货架</h4>
+                        <h4>乡里传闻</h4>
                         <p className="gacha-timer">下次刷新 {formatDuration(shelf.refreshIn)}</p>
                     </div>
 
                     {shelf.offers.length === 0 ? (
-                        <p className="gacha-empty">正在生成货架…</p>
+                        <p className="gacha-empty">正在打听乡里传闻…</p>
                     ) : (
                         <ul className="gacha-shelf">
                             {shelf.offers.map((key, index) => {

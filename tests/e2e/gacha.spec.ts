@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('求贤令页开包、升级、清议、查看里程与记录、收藏卡片，并在刷新后保留存档', async ({ page }) => {
-    // 开包、清议、收藏都可能因经验或里程经验升级，弹窗出现与否取决于随机抽卡结果；
+test('求贤页招纳人才、升级、清议、查看里程与记录、标记心腹，并在刷新后保留存档', async ({ page }) => {
+    // 招纳、清议、标记心腹都可能因经验或里程经验升级，弹窗出现与否取决于随机结果；
     // 由 Playwright 在弹窗挡住后续操作时自动点「继续」，不在固定步骤后检查
     await page.addLocatorHandler(page.locator('.gacha-levelup'), async (dialog) => {
         await dialog.getByRole('button', { name: '继续' }).click();
@@ -18,16 +18,17 @@ test('求贤令页开包、升级、清议、查看里程与记录、收藏卡�
     };
 
     const openPack = async (key: string) => {
-        await page.locator(`[data-pack="${key}"]`).getByRole('button', { name: '开启' }).click();
+        await page.locator(`[data-pack="${key}"]`).getByRole('button', { name: '招纳人才' }).click();
         await expect(page.getByRole('heading', { name: '本次结果' })).toBeVisible();
         await skipReveal();
     };
 
     await page.goto('/gacha/');
-    await expect(page.getByRole('heading', { level: 1, name: '求贤令', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: '求贤', exact: true })).toBeVisible();
     await expect(page.locator('.gacha-header__stats')).toContainText('卡池 631');
     await expect(page.locator('.gacha-header__stats')).toContainText('霸府等级 1');
     await expect(page.locator('.gacha-level__bar')).toBeVisible();
+    await expect(page.locator('.gacha-draw-head')).toContainText('累计招纳');
 
     await openPack('base:3');
     await expect(page.locator('.gacha-result__item')).toHaveCount(3);
@@ -69,15 +70,16 @@ test('求贤令页开包、升级、清议、查看里程与记录、收藏卡�
     await expect(page.locator('.gacha-trait[data-level="2"]').first()).toBeVisible();
     await page.locator('.gacha-favorite').first().click();
     await expect(page.locator('.gacha-favorite[aria-pressed="true"]')).toHaveCount(1);
-    await page.getByLabel('只看收藏').check();
+    await page.getByLabel('只看心腹').check();
     await expect(page.locator('.gacha-binder-item')).toHaveCount(1);
+    await expect(page.locator('.gacha-binder-head')).toContainText('心腹');
 
     await page.getByRole('button', { name: '里程', exact: true }).click();
     await expect(page.getByRole('heading', { name: '里程', level: 2 })).toBeVisible();
     await expect(page.locator('.gacha-trophy-grid')).toBeVisible();
 
     await page.getByRole('button', { name: '记录', exact: true }).click();
-    await expect(page.getByRole('heading', { name: '抽卡记录' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '招纳记录' })).toBeVisible();
     await expect(page.locator('.gacha-history li').first()).toBeVisible();
 
     await page.reload();

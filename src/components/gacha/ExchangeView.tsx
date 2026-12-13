@@ -28,7 +28,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
             <div className="gacha-draw-head">
                 <div>
                     <h2>兑换</h2>
-                    <p>重复卡自动换成玉璧，可在这里兑换尚未拥有的卡。</p>
+                    <p>重复卡自动换成玉璧，可在这里兑换尚未收集的卡。</p>
                 </div>
                 <p className="gacha-jade">玉璧 {save.jade}</p>
             </div>
@@ -82,7 +82,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                 </label>
             </div>
 
-            <p className="gacha-result-count">未拥有 {unowned.length} 张</p>
+            <p className="gacha-result-count">未收集 {unowned.length} 张</p>
 
             {visible.length === 0 ? (
                 <p className="gacha-empty">没有可兑换的卡。</p>

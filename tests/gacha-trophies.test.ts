@@ -73,3 +73,12 @@ test('settleTrophies: 里程经验接入升级、清议与黄金包', () => {
     assert.equal(result.levelsGained, 1);
     assert.ok(result.gains.some((gain) => gain.trackId === 'level'));
 });
+
+test('里程轨道文案统一为求贤口径：收集、心腹、乡里传闻，不出现旧称', () => {
+    for (const item of TROPHY_TRACKS) {
+        const texts = [item.name, item.describe(1)];
+        for (const text of texts) {
+            assert.doesNotMatch(text, /奖杯|包裹|货架|收藏|拥有|开包/, `${item.id}: ${text}`);
+        }
+    }
+});

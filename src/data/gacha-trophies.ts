@@ -29,16 +29,16 @@ function steps(...entries: Array<[number, TrophyGrade]>): TrophyStep[] {
 export const TROPHY_TRACKS: TrophyTrack[] = [
     {
         id: 'open',
-        name: '开包',
+        name: '招纳',
         metric: 'packsOpened',
-        describe: (goal) => `开启 ${goal} 个包裹`,
+        describe: (goal) => `招纳 ${goal} 次人才`,
         steps: steps([10, 0], [50, 1], [150, 2], [300, 3], [600, 4])
     },
     {
         id: 'cards',
-        name: '收藏',
+        name: '收集',
         metric: 'cards',
-        describe: (goal) => `收藏 ${goal} 张卡`,
+        describe: (goal) => `收集 ${goal} 张卡`,
         steps: steps([50, 0], [150, 1], [300, 2], [450, 3], [600, 4])
     },
     {
@@ -50,37 +50,37 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
     },
     {
         id: 'n',
-        name: `${RARITY_LABELS.N} 收藏`,
+        name: `${RARITY_LABELS.N} 收集`,
         metric: 'n',
-        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.N}卡`,
+        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.N}卡`,
         steps: steps([20, 0], [40, 1], [60, 2], [80, 3], [93, 4])
     },
     {
         id: 'r',
-        name: `${RARITY_LABELS.R} 收藏`,
+        name: `${RARITY_LABELS.R} 收集`,
         metric: 'r',
-        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.R}卡`,
+        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.R}卡`,
         steps: steps([5, 0], [20, 1], [50, 2], [80, 3], [100, 4])
     },
     {
         id: 'sr',
-        name: `${RARITY_LABELS.SR} 收藏`,
+        name: `${RARITY_LABELS.SR} 收集`,
         metric: 'sr',
-        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.SR}卡`,
+        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.SR}卡`,
         steps: steps([5, 0], [20, 1], [50, 2], [90, 3], [130, 4])
     },
     {
         id: 'ssr',
-        name: `${RARITY_LABELS.SSR} 收藏`,
+        name: `${RARITY_LABELS.SSR} 收集`,
         metric: 'ssr',
-        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.SSR}卡`,
+        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.SSR}卡`,
         steps: steps([1, 0], [5, 1], [15, 2], [30, 3], [60, 4])
     },
     {
         id: 'ur',
-        name: `${RARITY_LABELS.UR} 收藏`,
+        name: `${RARITY_LABELS.UR} 收集`,
         metric: 'ur',
-        describe: (goal) => `收藏 ${goal} 张${RARITY_LABELS.UR}卡`,
+        describe: (goal) => `收集 ${goal} 张${RARITY_LABELS.UR}卡`,
         steps: steps([1, 0], [3, 1], [6, 2], [12, 3], [20, 4])
     },
     {
@@ -94,28 +94,28 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'base',
         name: '本传',
         metric: 'baseChars',
-        describe: (goal) => `收藏 ${goal} 张本传人物卡`,
+        describe: (goal) => `收集 ${goal} 张本传人物卡`,
         steps: steps([20, 0], [80, 1], [160, 2], [250, 3], [330, 4])
     },
     {
         id: 'dlc',
         name: '星命诀',
         metric: 'dlcChars',
-        describe: (goal) => `收藏 ${goal} 张星命诀人物卡`,
+        describe: (goal) => `收集 ${goal} 张星命诀人物卡`,
         steps: steps([5, 0], [20, 1], [50, 2], [80, 3], [100, 4])
     },
     {
         id: 'class',
         name: '兵种',
         metric: 'classCards',
-        describe: (goal) => `收藏 ${goal} 个兵种`,
+        describe: (goal) => `收集 ${goal} 个兵种`,
         steps: steps([5, 0], [20, 1], [50, 2], [75, 3], [93, 4])
     },
     {
         id: 'traits',
         name: '特性',
         metric: 'traits',
-        describe: (goal) => `收藏 ${goal} 种特性`,
+        describe: (goal) => `收集 ${goal} 种特性`,
         steps: steps([10, 0], [30, 1], [60, 2], [100, 3], [150, 4])
     },
     {
@@ -129,14 +129,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'peak',
         name: '极致',
         metric: 'peak',
-        describe: (goal) => `拥有 ${goal} 张至少一项五维 ≥90 的卡`,
+        describe: (goal) => `收集 ${goal} 张至少一项五维 ≥90 的卡`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
         id: 'ten',
         name: '三张',
         metric: 'tenPulls',
-        describe: (goal) => `开启 ${goal} 个三张求贤令`,
+        describe: (goal) => `开启 ${goal} 个三张的求贤令`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
@@ -157,14 +157,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'twin',
         name: '双黄',
         metric: 'twin',
-        describe: (goal) => `${goal} 次单包开出 2 张以上${RARITY_LABELS.SR}+`,
+        describe: (goal) => `${goal} 次单次招纳开出 2 张${RARITY_LABELS.SR}或以上`,
         steps: steps([1, 0], [5, 1], [15, 2], [30, 3], [60, 4])
     },
     {
         id: 'hot',
         name: '连红',
         metric: 'hotMax',
-        describe: (goal) => `连续 ${goal} 包开出${RARITY_LABELS.R}+`,
+        describe: (goal) => `连续 ${goal} 次招纳开出${RARITY_LABELS.R}或以上`,
         steps: steps([2, 0], [4, 1], [7, 2], [14, 3], [20, 4])
     },
     {
@@ -185,14 +185,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'streak',
         name: '坚持',
         metric: 'streak',
-        describe: (goal) => `连续 ${goal} 天开包`,
+        describe: (goal) => `连续 ${goal} 天招纳`,
         steps: steps([2, 0], [4, 1], [7, 2], [14, 3], [30, 4])
     },
     {
         id: 'shelf',
-        name: '货架',
+        name: '乡里传闻',
         metric: 'shelfClaims',
-        describe: (goal) => `在货架领取 ${goal} 个求贤令`,
+        describe: (goal) => `在乡里传闻领取 ${goal} 个求贤令`,
         steps: steps([10, 0], [40, 1], [100, 2], [250, 3], [400, 4])
     },
     {
@@ -241,7 +241,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'favorites',
         name: '心腹',
         metric: 'favorites',
-        describe: (goal) => `收藏 ${goal} 张最爱卡`,
+        describe: (goal) => `标为心腹 ${goal} 张卡`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {

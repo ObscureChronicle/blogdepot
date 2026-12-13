@@ -25,9 +25,9 @@ export default function StatsView({ cards, save }: StatsViewProps) {
         <section className="gacha-view">
             <div className="gacha-draw-head">
                 <div>
-                    <h2>抽卡记录</h2>
+                    <h2>招纳记录</h2>
                     <p>
-                        累计 {save.draws} 抽，开启 {save.stats.packsOpened} 个求贤令，收藏 {progress.owned} / {progress.total} 张。
+                        累计招纳 {save.draws} 次人才，开启 {save.stats.packsOpened} 个求贤令，已收集 {progress.owned} / {progress.total} 张。
                     </p>
                 </div>
                 <p className="gacha-jade">玉璧 {save.jade}</p>
@@ -43,7 +43,7 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                     <dd>{save.stats.jadeEarned}</dd>
                 </div>
                 <div>
-                    <dt>三张求贤令</dt>
+                    <dt>求贤令（3 张）</dt>
                     <dd>{save.stats.tenPulls} 个</dd>
                 </div>
                 <div>
@@ -52,10 +52,10 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                 </div>
                 <div>
                     <dt>最高连红</dt>
-                    <dd>{save.stats.hotMax} 包</dd>
+                    <dd>{save.stats.hotMax} 次</dd>
                 </div>
                 <div>
-                    <dt>连续开包</dt>
+                    <dt>连续招纳</dt>
                     <dd>{save.stats.streak} 天</dd>
                 </div>
                 <div>
@@ -104,9 +104,9 @@ export default function StatsView({ cards, save }: StatsViewProps) {
             </div>
 
             <div className="gacha-stats-section">
-                <h3>最近抽卡</h3>
+                <h3>最近招纳</h3>
                 {recent.length === 0 ? (
-                    <p className="gacha-empty">还没有抽卡记录。</p>
+                    <p className="gacha-empty">还没有招纳记录。</p>
                 ) : (
                     <ol className="gacha-history">
                         {recent.map((entry, index) => {

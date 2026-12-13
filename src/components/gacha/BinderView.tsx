@@ -67,7 +67,7 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                 <div>
                     <h2>图鉴</h2>
                     <p>
-                        已收集 {owned} / {cards.length} 张，收藏 {save.favorites.length} 张。
+                        已收集 {owned} / {cards.length} 张，心腹 {save.favorites.length} 张。
                     </p>
                 </div>
                 <div className="gacha-progress" aria-hidden="true">
@@ -149,7 +149,7 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                 </label>
                 <label className="gacha-checkbox">
                     <input type="checkbox" checked={favoriteOnly} onChange={(event) => setFavoriteOnly(event.target.checked)} />
-                    <span>只看收藏</span>
+                    <span>只看心腹</span>
                 </label>
             </div>
 

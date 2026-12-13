@@ -22,11 +22,11 @@ export default function CardDetail({ card, favorite = false, onToggleFavorite, o
                         <button
                             type="button"
                             className="gacha-favorite gacha-favorite--text"
-                            aria-label={favorite ? '取消收藏' : '收藏'}
+                            aria-label={favorite ? '取消心腹' : '标为心腹'}
                             aria-pressed={favorite}
                             onClick={() => onToggleFavorite(card)}
                         >
-                            {favorite ? '★ 已收藏' : '☆ 收藏'}
+                            {favorite ? '★ 已标心腹' : '☆ 标为心腹'}
                         </button>
                     )}
                     <button type="button" className="gacha-icon-button" onClick={onClose} aria-label="关闭" autoFocus>
