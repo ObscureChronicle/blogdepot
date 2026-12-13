@@ -127,7 +127,7 @@ export default function CardFace({ card, onSelect, ownedCount = 0, muted = false
                         <button
                             type="button"
                             className="gacha-favorite"
-                            aria-label={favorite ? '取消心腹' : '标为心腹'}
+                            aria-label={favorite ? '不视为心腹' : '标为心腹'}
                             aria-pressed={favorite}
                             onClick={() => onToggleFavorite(card)}
                         >

@@ -42,15 +42,15 @@ test('求贤页招纳人才、升级、清议、查看里程与记录、标记�
 
     await page.getByRole('button', { name: '清议', exact: true }).click();
     await expect(page.getByRole('heading', { name: '清议', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '领取品中正' }).click();
-    await expect(page.getByRole('button', { name: '领取品中正' })).toHaveText('今日已领取');
+    await page.getByRole('button', { name: '品中正', exact: true }).click();
+    await expect(page.getByRole('button', { name: '中正已品评' })).toHaveText('中正已品评');
 
     await page.getByRole('button', { name: '求贤', exact: true }).click();
     await openPack('rare:3');
     await expect(page.locator('.gacha-result__item')).toHaveCount(3);
 
     await page.getByRole('button', { name: '清议', exact: true }).click();
-    await page.getByRole('button', { name: '开启一个' }).click();
+    await page.getByRole('button', { name: '清议一次' }).click();
     await expect(page.locator('.gacha-toast')).toContainText('清议开出');
 
     await page.getByRole('button', { name: '求贤', exact: true }).click();

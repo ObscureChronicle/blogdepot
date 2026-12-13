@@ -42,10 +42,10 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                 </div>
                 <div className="gacha-chest__actions">
                     <button type="button" className="gacha-button" disabled={save.chests <= 0} onClick={onOpenChest}>
-                        开启一个
+                        清议一次
                     </button>
                     <button type="button" className="gacha-button gacha-button--accent" disabled={save.chests <= 0} onClick={onOpenAllChests}>
-                        全部开启
+                        锐评天下
                     </button>
                 </div>
             </div>
@@ -88,8 +88,14 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                         <p className="gacha-supply__count">{daily.claimed ? '今日已领取' : '今日尚未领取'}</p>
                         <p className="gacha-timer">{daily.claimed ? `明日刷新 ${formatDuration(daily.nextIn)}` : '按本地日期 0 点刷新'}</p>
                     </div>
-                    <button type="button" className="gacha-button gacha-button--primary" disabled={daily.claimed} aria-label="领取品中正" onClick={onClaimDaily}>
-                        {daily.claimed ? '今日已领取' : '领取品中正'}
+                    <button
+                        type="button"
+                        className="gacha-button gacha-button--primary"
+                        disabled={daily.claimed}
+                        aria-label={daily.claimed ? '中正已品评' : '品中正'}
+                        onClick={onClaimDaily}
+                    >
+                        {daily.claimed ? '中正已品评' : '品中正'}
                     </button>
                 </div>
 

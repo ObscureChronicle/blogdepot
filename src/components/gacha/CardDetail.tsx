@@ -22,7 +22,7 @@ export default function CardDetail({ card, favorite = false, onToggleFavorite, o
                         <button
                             type="button"
                             className="gacha-favorite gacha-favorite--text"
-                            aria-label={favorite ? '取消心腹' : '标为心腹'}
+                            aria-label={favorite ? '不视为心腹' : '标为心腹'}
                             aria-pressed={favorite}
                             onClick={() => onToggleFavorite(card)}
                         >
