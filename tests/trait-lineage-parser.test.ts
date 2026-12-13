@@ -42,7 +42,7 @@ test('buildTraitLineageMaps: 没写谱系或只写一个参数时不进入映射
     assert.deepEqual(maps, { base: {}, dlc: {} });
 });
 
-test('真实词条：谱系校验没有错误，只有单成员族与无法校验的替代关系提示', () => {
+test('真实词条：谱系校验没有错误，单成员族与未使用族的提示与词条、登记表一致', () => {
     const dir = path.join(import.meta.dirname, '../src/content/projects/trait');
     const entries = fs
         .readdirSync(dir)
@@ -63,7 +63,24 @@ test('真实词条：谱系校验没有错误，只有单成员族与无法校�
         findings.filter((f) => f.level === 'error'),
         []
     );
-    const singles = findings.filter((f) => f.message.includes('只有一个成员')).map((f) => f.message);
-    assert.equal(singles.length, 1);
-    assert.ok(singles.every((message) => /裂缯系/.test(message)));
+
+    // 期望值由词条本身推导，避免词条增删谱系时测试跟着漂移
+    const familyTitles = new Map<string, Set<string>>();
+    for (const entry of entries) {
+        for (const props of [entry.base, entry.dlc]) {
+            if (!props.lineage || props.rank === undefined) continue;
+            const titles = familyTitles.get(props.lineage) ?? new Set<string>();
+            titles.add(entry.title);
+            familyTitles.set(props.lineage, titles);
+        }
+    }
+    const familiesOf = (keyword: string) => findings.filter((f) => f.message.includes(keyword)).map((f) => f.message.match(/谱系「(.+?)」/)?.[1]);
+    assert.deepEqual(
+        familiesOf('只有一个成员').sort(),
+        [...familyTitles]
+            .filter(([, titles]) => titles.size === 1)
+            .map(([family]) => family)
+            .sort()
+    );
+    assert.deepEqual(familiesOf('没有特性词条使用').sort(), TRAIT_LINEAGE_NAMES.filter((name) => !familyTitles.has(name)).sort());
 });
