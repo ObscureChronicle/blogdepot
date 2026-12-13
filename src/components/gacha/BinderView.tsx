@@ -1,5 +1,11 @@
 import { useMemo } from 'react';
-import { RARITY_LABELS } from '../../data/gacha-config';
+import {
+    EDITION_FILTER_OPTIONS,
+    KIND_FILTER_OPTIONS,
+    OWNERSHIP_FILTER_OPTIONS,
+    RARITY_FILTER_OPTIONS,
+    SORT_FILTER_OPTIONS
+} from '../../data/gacha-config';
 import { collectionProgress, filterCards, sortCards, sortCardsByRarity } from '../../utils/gacha-logic';
 import type { GachaCard, GachaCardKind, GachaEdition, GachaSave, Rarity } from '../../utils/gacha-types';
 import CardFace from './CardFace';
@@ -12,9 +18,6 @@ export interface BinderViewProps {
     onToggleFavorite: (card: GachaCard) => void;
 }
 
-const RARITIES: Array<Rarity | 'all'> = ['all', 'N', 'R', 'SR', 'SSR', 'UR'];
-const EDITIONS: Array<GachaEdition | 'all'> = ['all', 'base', 'dlc'];
-const KINDS: Array<GachaCardKind | 'all'> = ['all', 'character', 'class'];
 type Ownership = 'all' | 'owned' | 'unowned';
 type SortMode = 'name' | 'rarity';
 
@@ -103,9 +106,9 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                 <label>
                     <span>稀有度</span>
                     <select value={filters.rarity} onChange={(event) => patch({ rarity: event.target.value as Rarity | 'all' })}>
-                        {RARITIES.map((item) => (
-                            <option value={item} key={item}>
-                                {item === 'all' ? '全部' : RARITY_LABELS[item]}
+                        {RARITY_FILTER_OPTIONS.map((option) => (
+                            <option value={option.value} key={option.value}>
+                                {option.label}
                             </option>
                         ))}
                     </select>
@@ -113,9 +116,9 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                 <label>
                     <span>版本</span>
                     <select value={filters.edition} onChange={(event) => patch({ edition: event.target.value as GachaEdition | 'all' })}>
-                        {EDITIONS.map((item) => (
-                            <option value={item} key={item}>
-                                {item === 'all' ? '全部' : item === 'base' ? '本传' : '星命诀'}
+                        {EDITION_FILTER_OPTIONS.map((option) => (
+                            <option value={option.value} key={option.value}>
+                                {option.label}
                             </option>
                         ))}
                     </select>
@@ -123,9 +126,9 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                 <label>
                     <span>类别</span>
                     <select value={filters.kind} onChange={(event) => patch({ kind: event.target.value as GachaCardKind | 'all' })}>
-                        {KINDS.map((item) => (
-                            <option value={item} key={item}>
-                                {item === 'all' ? '全部' : item === 'character' ? '人物' : '兵种'}
+                        {KIND_FILTER_OPTIONS.map((option) => (
+                            <option value={option.value} key={option.value}>
+                                {option.label}
                             </option>
                         ))}
                     </select>
@@ -155,16 +158,21 @@ export default function BinderView({ cards, save, onSelect, onToggleFavorite }: 
                 <label>
                     <span>收集</span>
                     <select value={filters.ownership} onChange={(event) => patch({ ownership: event.target.value as Ownership })}>
-                        <option value="all">全部</option>
-                        <option value="owned">已收集</option>
-                        <option value="unowned">未收集</option>
+                        {OWNERSHIP_FILTER_OPTIONS.map((option) => (
+                            <option value={option.value} key={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
                     </select>
                 </label>
                 <label>
                     <span>排序</span>
                     <select value={filters.sort} onChange={(event) => patch({ sort: event.target.value as SortMode })}>
-                        <option value="name">名称</option>
-                        <option value="rarity">稀有度</option>
+                        {SORT_FILTER_OPTIONS.map((option) => (
+                            <option value={option.value} key={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
                     </select>
                 </label>
                 <label className="gacha-checkbox">

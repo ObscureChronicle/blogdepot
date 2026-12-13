@@ -1,4 +1,5 @@
-import type { PackKey, Rarity } from '../utils/gacha-types.ts';
+import type { GachaCardKind, GachaEdition, PackKey, Rarity } from '../utils/gacha-types.ts';
+import { RARITY_ORDER } from '../utils/gacha-types.ts';
 
 /**
  * 抽卡配置。全部是静态数据，客户端与构建期共用。
@@ -174,6 +175,44 @@ export const RARITY_LABELS: Record<Rarity, string> = {
 
 export const STAT_LABELS = ['统御', '气运', '武勇', '智略', '魅力'] as const;
 export const SECONDARY_STAT_LABELS = ['胆识', '冷静'] as const;
+
+/** 图鉴 / 兑换页筛选下拉的选项；各页面只负责选中值，选项与文案集中在这里 */
+export type FilterOption<T extends string> = { value: T; label: string };
+
+/** 稀有度筛选项：图鉴按 N → UR 升序 */
+export const RARITY_FILTER_OPTIONS: FilterOption<Rarity | 'all'>[] = [
+    { value: 'all', label: '全部' },
+    ...RARITY_ORDER.map((rarity) => ({ value: rarity, label: RARITY_LABELS[rarity] }))
+];
+
+/** 兑换页按高稀有度优先排列 */
+export const RARITY_FILTER_OPTIONS_DESC: FilterOption<Rarity | 'all'>[] = [
+    { value: 'all', label: '全部' },
+    ...[...RARITY_ORDER].reverse().map((rarity) => ({ value: rarity, label: RARITY_LABELS[rarity] }))
+];
+
+export const EDITION_FILTER_OPTIONS: FilterOption<GachaEdition | 'all'>[] = [
+    { value: 'all', label: '全部' },
+    { value: 'base', label: '本传' },
+    { value: 'dlc', label: '星命诀' }
+];
+
+export const KIND_FILTER_OPTIONS: FilterOption<GachaCardKind | 'all'>[] = [
+    { value: 'all', label: '全部' },
+    { value: 'character', label: '人物' },
+    { value: 'class', label: '兵种' }
+];
+
+export const OWNERSHIP_FILTER_OPTIONS: FilterOption<'all' | 'owned' | 'unowned'>[] = [
+    { value: 'all', label: '全部' },
+    { value: 'owned', label: '已收集' },
+    { value: 'unowned', label: '未收集' }
+];
+
+export const SORT_FILTER_OPTIONS: FilterOption<'name' | 'rarity'>[] = [
+    { value: 'name', label: '名称' },
+    { value: 'rarity', label: '稀有度' }
+];
 
 export const CHARACTER_LINK_LABEL = '查看人物列传';
 export const CLASS_LINK_LABEL = '查看兵种词条';

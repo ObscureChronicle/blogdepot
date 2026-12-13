@@ -9,6 +9,14 @@ import {
     scoreSecondaryStats,
     traitScore
 } from '../src/utils/gacha-rarity.ts';
+import {
+    EDITION_FILTER_OPTIONS,
+    KIND_FILTER_OPTIONS,
+    OWNERSHIP_FILTER_OPTIONS,
+    RARITY_FILTER_OPTIONS,
+    RARITY_FILTER_OPTIONS_DESC,
+    SORT_FILTER_OPTIONS
+} from '../src/data/gacha-config.ts';
 
 /** 与 trait-meta 一致的等级表：霸者顶级、国士专属、跋扈负面，其余普通 */
 const LEVELS: Record<string, number> = { 霸者: 1, 国士: 2, 跋扈: 3 };
@@ -85,4 +93,32 @@ test('adjustFormRarities: 最高形态是 R 时其余形态也不变', () => {
 test('applyRarityOverride: 覆盖表为空时原样返回，有配置时生效', () => {
     assert.equal(applyRarityOverride('bio:caocao:base:0', 'SSR', {}), 'SSR');
     assert.equal(applyRarityOverride('bio:caocao:base:0', 'SSR', { 'bio:caocao:base:0': 'UR' }), 'UR');
+});
+
+test('筛选选项：稀有度升序 / 降序都以「全部」开头，文案取自 RARITY_LABELS', () => {
+    assert.deepEqual(
+        RARITY_FILTER_OPTIONS.map((option) => option.value),
+        ['all', 'N', 'R', 'SR', 'SSR', 'UR']
+    );
+    assert.deepEqual(
+        RARITY_FILTER_OPTIONS_DESC.map((option) => option.value),
+        ['all', 'UR', 'SSR', 'SR', 'R', 'N']
+    );
+    assert.deepEqual(
+        RARITY_FILTER_OPTIONS.map((option) => option.label),
+        ['全部', '庸', '众', '才', '英', '奇']
+    );
+    assert.equal(EDITION_FILTER_OPTIONS.length, 3);
+    assert.deepEqual(
+        KIND_FILTER_OPTIONS.map((option) => option.label),
+        ['全部', '人物', '兵种']
+    );
+    assert.deepEqual(
+        OWNERSHIP_FILTER_OPTIONS.map((option) => option.label),
+        ['全部', '已收集', '未收集']
+    );
+    assert.deepEqual(
+        SORT_FILTER_OPTIONS.map((option) => option.value),
+        ['name', 'rarity']
+    );
 });

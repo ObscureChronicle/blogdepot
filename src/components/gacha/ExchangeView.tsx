@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { EXCHANGE_PRICE, RARITY_LABELS, SHOP_PACK_PRICE } from '../../data/gacha-config';
+import { EXCHANGE_PRICE, RARITY_FILTER_OPTIONS_DESC, RARITY_LABELS, SHOP_PACK_PRICE } from '../../data/gacha-config';
 import { filterCards, sortCardsByRarity } from '../../utils/gacha-logic';
 import type { GachaCard, GachaSave, Rarity } from '../../utils/gacha-types';
 import { useStickyState } from './useStickyState';
@@ -12,7 +12,6 @@ export interface ExchangeViewProps {
     onSelect: (card: GachaCard) => void;
 }
 
-const RARITIES: Array<Rarity | 'all'> = ['all', 'UR', 'SSR', 'SR', 'R', 'N'];
 const PAGE_SIZE = 120;
 
 interface ExchangeFilters {
@@ -83,9 +82,9 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                             setLimit(PAGE_SIZE);
                         }}
                     >
-                        {RARITIES.map((item) => (
-                            <option value={item} key={item}>
-                                {item === 'all' ? '全部' : RARITY_LABELS[item]}
+                        {RARITY_FILTER_OPTIONS_DESC.map((option) => (
+                            <option value={option.value} key={option.value}>
+                                {option.label}
                             </option>
                         ))}
                     </select>
