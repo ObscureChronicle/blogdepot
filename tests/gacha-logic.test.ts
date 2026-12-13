@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BASE_GIFT_CAP, BASE_GIFT_INTERVAL } from '../src/data/gacha-config.ts';
+import { baseSupplyState } from '../src/utils/gacha-economy.ts';
 import {
     buildPool,
     collectionProgress,
@@ -88,6 +90,31 @@ test('openPack: 单包消耗库存，重复卡返还玉璧', () => {
     assert.equal(second.outcomes[0].jadeGained, 20);
     assert.equal(second.save.jade, 20);
     assert.equal(second.save.packs['gold:1'], 0);
+});
+
+test('openPack: 不推进举孝廉计时，已累积的待领取不减', () => {
+    const save = saveWith({ 'base:3': 0, 'rare:3': 1 });
+    const now = BASE_GIFT_INTERVAL * 2;
+    assert.equal(baseSupplyState(save, now).pending, 2);
+
+    const result = openPack(pool, save, 'rare:3', now, () => 0)!;
+    assert.equal(result.save.timers.baseAt, 0);
+    assert.equal(baseSupplyState(result.save, now).pending, 2);
+});
+
+test('openPack: 满仓后开包把计时基准钳到当前时间，不冒出待领取', () => {
+    // 满仓 50 分钟零 1 分钟：满仓期间不累积，腾出空位也不该补出积压，也不留余量
+    const save = saveWith({ 'base:3': BASE_GIFT_CAP, 'rare:3': 0 });
+    const now = BASE_GIFT_INTERVAL * 10 + 60_000;
+    assert.equal(baseSupplyState(save, now).pending, 0);
+
+    const result = openPack(pool, save, 'base:3', now, () => 0)!;
+    assert.equal(result.save.packs['base:3'], BASE_GIFT_CAP - 1);
+    assert.equal(result.save.timers.baseAt, now);
+    assert.equal(baseSupplyState(result.save, now).pending, 0);
+    // 基准钳到 now（而不是对齐到整周期），余量不会提前兑现
+    assert.equal(baseSupplyState(result.save, now + BASE_GIFT_INTERVAL - 60_000).pending, 0);
+    assert.equal(baseSupplyState(result.save, now + BASE_GIFT_INTERVAL).pending, 1);
 });
 
 test('openPack: 三张求贤令不再有第 10 张补底', () => {

@@ -1,5 +1,5 @@
 import { DRAW_ODDS, DUPLICATE_JADE, EXCHANGE_PRICE, PACK_TYPES, PITY, RARITY_LABELS } from '../data/gacha-config.ts';
-import { advanceBaseClock } from './gacha-economy.ts';
+import { settleBaseSupply } from './gacha-economy.ts';
 import { applyExp, expFromCards } from './gacha-level.ts';
 import { recordExchange, recordPack } from './gacha-stats.ts';
 import {
@@ -153,11 +153,13 @@ function advancePity(pity: PityState, rarity: Rarity): PityState {
  * 开一个包裹并结算重复。
  * - 抽到的档位受跨包保底约束；
  * - 同一张卡在同一包里第二次出现也算重复；
- * - 开包会推进举孝廉计时，避免满仓后留下过期积压。
+ * - 开包不动举孝廉计时，只有满仓时把计时基准钳到当前时间（见 settleBaseSupply），
+ *   避免腾出空位后补出满仓期间的一堆积压。
  */
 export function openPack(pool: GachaPool, save: GachaSave, packKey: PackKey, now: number = Date.now(), rng: () => number = Math.random): OpenPackResult | null {
     const held = save.packs[packKey] ?? 0;
     if (held <= 0) return null;
+    const baseSettled = settleBaseSupply(save, now);
 
     const pack = PACK_TYPES[packKey];
     const owned = { ...save.owned };
@@ -179,13 +181,12 @@ export function openPack(pool: GachaPool, save: GachaSave, packKey: PackKey, now
 
     const packed = recordPack(
         {
-            ...save,
+            ...baseSettled,
             owned,
             jade,
-            draws: save.draws + pack.size,
-            packs: { ...save.packs, [packKey]: held - 1 },
-            pity,
-            timers: advanceBaseClock(save.timers, now)
+            draws: baseSettled.draws + pack.size,
+            packs: { ...baseSettled.packs, [packKey]: held - 1 },
+            pity
         },
         packKey,
         outcomes,

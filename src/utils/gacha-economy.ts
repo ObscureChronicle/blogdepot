@@ -52,6 +52,19 @@ export function baseSupplyState(save: GachaSave, now: number): BaseSupplyState {
     return { held, cap, pending, nextIn: Math.max(0, BASE_GIFT_INTERVAL - remainder), full };
 }
 
+/**
+ * 举孝廉计时基准只由本函数与 claimBaseSupply 改动：
+ * 满仓时把基准钳到当前时间，满仓期间不累积、也不留下不足一周期的余量，腾出空位后从这一刻重新计时；
+ * 未满仓时基准保持不动，已累积的待领取照常保留。
+ */
+export function settleBaseSupply(save: GachaSave, now: number): GachaSave {
+    const held = save.packs[BASE_GIFT_PACK] ?? 0;
+    if (held < BASE_GIFT_CAP) return save;
+    // 基准晚于当前时间说明本地时钟被回拨，不跟着往回钳
+    if (save.timers.baseAt >= now) return save;
+    return { ...save, timers: { ...save.timers, baseAt: now } };
+}
+
 export function claimBaseSupply(save: GachaSave, now: number): GachaSave {
     const state = baseSupplyState(save, now);
     if (state.pending <= 0) return save;
