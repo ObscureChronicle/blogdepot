@@ -1,6 +1,6 @@
 import { RARITY_LABELS } from '../../data/gacha-config';
 import { TROPHY_EXP_BY_GRADE, TROPHY_GRADE_LABELS, TROPHY_TOTAL_STEPS, TROPHY_TRACKS } from '../../data/gacha-trophies';
-import { buildTrophyStats, countReached } from '../../utils/gacha-trophies';
+import { buildTrophyStats, countReached, trophyCount } from '../../utils/gacha-trophies';
 import type { GachaCard, GachaSave, TrophyTrack } from '../../utils/gacha-types';
 
 export interface TrophyViewProps {
@@ -26,7 +26,7 @@ function trackText(track: TrophyTrack, goal: number) {
 
 export default function TrophyView({ cards, save }: TrophyViewProps) {
     const stats = buildTrophyStats(cards, save);
-    const total = Object.values(save.trophies).reduce((sum, count) => sum + count, 0);
+    const total = trophyCount(save);
 
     return (
         <section className="gacha-view">
@@ -59,6 +59,7 @@ export default function TrophyView({ cards, save }: TrophyViewProps) {
                             <div
                                 className="gacha-trophy__bar"
                                 role="progressbar"
+                                aria-label={`${track.name}进度`}
                                 aria-valuemin={0}
                                 aria-valuemax={next?.goal ?? 1}
                                 aria-valuenow={Math.min(value, next?.goal ?? 1)}

@@ -17,7 +17,6 @@ import {
 export interface GachaPool {
     all: GachaCard[];
     byRarity: Record<Rarity, GachaCard[]>;
-    byId: Map<string, GachaCard>;
 }
 
 export interface CardFilter {
@@ -48,12 +47,10 @@ export interface OpenPackResult {
 
 export function buildPool(cards: GachaCard[]): GachaPool {
     const byRarity: Record<Rarity, GachaCard[]> = { N: [], R: [], SR: [], SSR: [], UR: [] };
-    const byId = new Map<string, GachaCard>();
     for (const card of cards) {
         byRarity[card.rarity].push(card);
-        byId.set(card.id, card);
     }
-    return { all: cards, byRarity, byId };
+    return { all: cards, byRarity };
 }
 
 /** 按权重掷出一个稀有度；rng 返回 [0, 1) */
@@ -237,7 +234,8 @@ export function filterCards(cards: GachaCard[], save: GachaSave, filter: CardFil
         if (filter.className && !(card.classNames ?? []).includes(filter.className)) return false;
         if (filter.ownedOnly && (save.owned[card.id] ?? 0) === 0) return false;
         if (filter.unownedOnly && (save.owned[card.id] ?? 0) > 0) return false;
-        if (filter.favoriteOnly && !save.favorites.includes(card.id)) return false;
+        // 只看心腹时同样要求持有，旧存档里已失效或未持有的卡号不参与筛选
+        if (filter.favoriteOnly && ((save.owned[card.id] ?? 0) === 0 || !save.favorites.includes(card.id))) return false;
         if (!query) return true;
         const haystack = [card.name, card.subtitle, card.description, card.sortKey, ...(card.traits ?? []), ...(card.classNames ?? [])].join(' ').toLowerCase();
         return haystack.includes(query);

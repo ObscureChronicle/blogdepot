@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GACHA_SAVE_KEY, PACK_ORDER, PACK_TYPES, SHELF_INTERVAL } from '../../data/gacha-config';
-import { buyPack, claimBaseSupply, claimDaily, claimShelfOffer, ensureShelf } from '../../utils/gacha-economy';
+import { buyPack, claimBaseSupply, claimDaily, claimShelfOffer, ensureShelf, shelfState } from '../../utils/gacha-economy';
 import { openAllChests, openChest } from '../../utils/gacha-level';
 import { buildPool, collectionProgress, exchangeCard, openPack, toggleFavorite } from '../../utils/gacha-logic';
 import { clearSave, emptySave, importSave, loadSave, saveSave } from '../../utils/gacha-storage';
@@ -42,14 +42,22 @@ const TABS: Array<{ value: View; label: string }> = [
     { value: 'save', label: '存档' }
 ];
 
+/** 从地址栏 hash 还原页签，方便直接分享与刷新后停在同一页 */
+function initialView(): View {
+    if (typeof window === 'undefined') return 'draw';
+    const hash = window.location.hash.slice(1);
+    return TABS.some((tab) => tab.value === hash) ? (hash as View) : 'draw';
+}
+
 export default function GachaGame() {
     const [cards, setCards] = useState<GachaCard[] | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [save, setSave] = useState<GachaSave>(emptySave);
     const [saveReady, setSaveReady] = useState(false);
-    const [view, setView] = useState<View>('draw');
+    const [view, setView] = useState<View>(initialView);
     const [outcomes, setOutcomes] = useState<DrawOutcome[] | null>(null);
     const [drawNonce, setDrawNonce] = useState(0);
+    const [revealing, setRevealing] = useState(false);
     const [selected, setSelected] = useState<GachaCard | null>(null);
     const [levelUp, setLevelUp] = useState<LevelUpInfo | null>(null);
     const [pendingLevelUp, setPendingLevelUp] = useState<LevelUpInfo | null>(null);
@@ -109,11 +117,21 @@ export default function GachaGame() {
         return () => window.clearTimeout(timer);
     }, [toast]);
 
+    // 离开求贤页时翻牌动画随组件卸载而中断，这里兜底复位；
+    // 若还有没弹的升级结算，先补上弹窗，避免一直挂着
     useEffect(() => {
-        if (!trophyNotice) return;
-        const timer = window.setTimeout(() => setTrophyNotice(null), 4800);
-        return () => window.clearTimeout(timer);
-    }, [trophyNotice]);
+        if (view === 'draw') return;
+        setRevealing(false);
+        if (!pendingLevelUp) return;
+        setLevelUp(pendingLevelUp);
+        setPendingLevelUp(null);
+    }, [view, pendingLevelUp]);
+
+    const changeView = (next: View) => {
+        setView(next);
+        window.history.replaceState(null, '', `#${next}`);
+        window.scrollTo({ top: 0 });
+    };
 
     // 货架只在时段边界刷新：定时到下一个边界，而不是靠每秒时钟比对时段；
     // 后台标签页的定时器会被节流，切回页面时再补一次
@@ -163,13 +181,14 @@ export default function GachaGame() {
     };
 
     const handleOpenPack = (packKey: PackKey) => {
-        if (!pool) return;
+        if (!pool || revealing) return;
         const result = openPack(pool, save, packKey, Date.now());
         if (!result) {
             setToast('求贤令不足');
             return;
         }
         commitSave(result.save, save, { deferLevelUp: result.outcomes.length > 1 });
+        setRevealing(true);
         setOutcomes(result.outcomes);
         setDrawNonce((value) => value + 1);
         setView('draw');
@@ -245,9 +264,14 @@ export default function GachaGame() {
     };
 
     const handleClaimShelf = (index: number) => {
-        const next = claimShelfOffer(save, index, Date.now());
+        const now = Date.now();
+        if (shelfState(save, now).claimed[index]) {
+            setToast('这个乡里传闻已经领过了');
+            return;
+        }
+        const next = claimShelfOffer(save, index, now);
         if (next === save) {
-            setToast('乡里传闻已领取');
+            setToast('乡里传闻已刷新，请重新领取');
             return;
         }
         commitSave(next, save);
@@ -259,6 +283,7 @@ export default function GachaGame() {
         clearSave();
         setSave(ensureShelf(emptySave(), Date.now()));
         setOutcomes(null);
+        setRevealing(false);
         setLevelUp(null);
         setPendingLevelUp(null);
         setTrophyNotice(null);
@@ -269,8 +294,19 @@ export default function GachaGame() {
     const handleImport = async (file: File) => {
         try {
             const imported = ensureShelf(importSave(await file.text()), Date.now());
+            // 导入会整份覆盖当前进度，先把存档摘要摆出来让玩家确认
+            const summary = [
+                `霸府等级 ${imported.level.lv}`,
+                `收集 ${cards ? collectionProgress(cards, imported).owned : Object.keys(imported.owned).length} 张`,
+                `玉璧 ${imported.jade}`,
+                `求贤令 ${PACK_ORDER.reduce((sum, key) => sum + (imported.packs[key] ?? 0), 0)} 个`,
+                `招纳 ${imported.draws} 次`,
+                `里程碑 ${trophyCount(imported)} 个`
+            ].join('、');
+            if (!window.confirm(`导入存档将覆盖当前进度（${summary}）。确定导入吗？`)) return;
             commitSave(imported, imported);
             setOutcomes(null);
+            setRevealing(false);
             setToast('存档已导入');
         } catch {
             setToast('存档格式不正确');
@@ -325,7 +361,7 @@ export default function GachaGame() {
                         type="button"
                         className="gacha-tab"
                         aria-current={view === tab.value ? 'page' : undefined}
-                        onClick={() => setView(tab.value)}
+                        onClick={() => changeView(tab.value)}
                         key={tab.value}
                     >
                         {tab.label}
@@ -339,9 +375,11 @@ export default function GachaGame() {
                     save={save}
                     outcomes={outcomes}
                     drawNonce={drawNonce}
+                    busy={revealing}
                     onOpenPack={handleOpenPack}
                     onOpenHelp={() => setHelpOpen(true)}
                     onRevealComplete={() => {
+                        setRevealing(false);
                         if (!pendingLevelUp) return;
                         setLevelUp(pendingLevelUp);
                         setPendingLevelUp(null);

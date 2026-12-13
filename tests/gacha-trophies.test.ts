@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TROPHY_TRACKS } from '../src/data/gacha-trophies.ts';
+import { TROPHY_TOTAL_STEPS, TROPHY_TRACKS } from '../src/data/gacha-trophies.ts';
 import { emptySave } from '../src/utils/gacha-storage.ts';
 import { buildTrophyStats, countReached, settleTrophies, trophyCount } from '../src/utils/gacha-trophies.ts';
 import type { GachaCard, GachaSave } from '../src/utils/gacha-types.ts';
@@ -112,4 +112,24 @@ test('收集类轨道写「位人才」，稀有度轨道匹配「位 X 级人�
         assert.equal(item.rarity, id.toUpperCase(), id);
         assert.match(item.describe(7), new RegExp(`位${label}级人才`), id);
     }
+});
+
+test('trophyCount: 汇总用的「里程」轨道不计入里程碑总数，分子不会超过总阶梯数', () => {
+    const save = { ...emptySave(0), trophies: { ur: 1, rainbow: 2, total: 3 } };
+    assert.equal(trophyCount(save), 3);
+    assert.ok(trophyCount(save) <= TROPHY_TOTAL_STEPS);
+});
+
+test('buildTrophyStats: 心腹只统计持有且仍在卡池的卡', () => {
+    const cards = [card('bio:a:base:0', 'SR', { edition: 'base' }), card('bio:b:base:0', 'R', { edition: 'base' })];
+    const save = { ...saveWithCards([cards[0]!]), favorites: ['bio:a:base:0', 'bio:b:base:0', 'bio:gone:base:0'] };
+    assert.equal(buildTrophyStats(cards, save).favorites, 1);
+});
+
+test('buildTrophyStats: 连续招纳天数只认今天或昨天，隔天即视为中断', () => {
+    const now = new Date(2026, 0, 10, 12, 0, 0).getTime();
+    const withDay = (lastPackDay: string) => ({ ...emptySave(now), stats: { ...emptySave(now).stats, streak: 5, lastPackDay } });
+    assert.equal(buildTrophyStats([], withDay('2026-01-10'), now).streak, 5);
+    assert.equal(buildTrophyStats([], withDay('2026-01-09'), now).streak, 5);
+    assert.equal(buildTrophyStats([], withDay('2026-01-08'), now).streak, 0);
 });

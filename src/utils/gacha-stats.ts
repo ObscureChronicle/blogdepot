@@ -36,6 +36,19 @@ function isAtLeastSr(rarity: Rarity): boolean {
     return RARITY_ORDER.indexOf(rarity) >= RARITY_ORDER.indexOf('SR');
 }
 
+/**
+ * 有效连续天数：streak 只在开包时更新，隔了整天没开包也不会自动归零，
+ * 所以展示与里程统计前要先按最后开包日期判断是否中断（只认今天或昨天）。
+ */
+export function effectiveStreak(stats: GachaStats, now: number = Date.now()): number {
+    if (stats.streak <= 0) return 0;
+    const today = dayKey(now);
+    if (stats.lastPackDay === today) return stats.streak;
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    return stats.lastPackDay === dayKey(yesterday.getTime()) ? stats.streak : 0;
+}
+
 /** 记录一次开包：包裹计数、稀有度出货、双黄、连续 R+、时段、连续天数与抽卡记录 */
 export function recordPack(save: GachaSave, packKey: PackKey, outcomes: DrawOutcome[], now: number): GachaSave {
     const stats: GachaStats = {

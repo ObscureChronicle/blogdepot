@@ -43,10 +43,6 @@ export default function CardDetail({ card, favorite = false, onToggleFavorite, o
                     <dt>类别</dt>
                     <dd>{card.kind === 'class' ? '兵种' : card.edition === 'base' ? '本传人物' : card.edition === 'dlc' ? '星命诀人物' : '背景人物'}</dd>
                 </div>
-                <div>
-                    <dt>卡号</dt>
-                    <dd>{card.id}</dd>
-                </div>
             </dl>
 
             {card.data && (

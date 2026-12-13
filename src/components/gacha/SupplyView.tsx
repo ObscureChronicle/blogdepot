@@ -66,8 +66,9 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                             每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟累积 1 个下品，最多存 {base.cap} 个。
                         </p>
                         <p className="gacha-supply__count">
-                            库存 {base.held} / {base.cap} · 待领取 {base.pending}
+                            库存 {base.held} 个 · 上限 {base.cap} 个 · 待领取 {base.pending}
                         </p>
+                        {base.held > base.cap && <p className="gacha-timer">开局赠送的下品可超出上限，用掉后才会重新累积。</p>}
                         <p className="gacha-timer">{base.full ? '已达上限' : `下次补给 ${formatDuration(base.nextIn)}`}</p>
                     </div>
                     <button

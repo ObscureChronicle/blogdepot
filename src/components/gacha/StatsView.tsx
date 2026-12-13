@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { PACK_TYPES, RARITY_LABELS } from '../../data/gacha-config';
 import { collectionProgress, pityLeft } from '../../utils/gacha-logic';
+import { effectiveStreak } from '../../utils/gacha-stats';
 import { RARITY_ORDER, type GachaCard, type GachaSave } from '../../utils/gacha-types';
 
 export interface StatsViewProps {
@@ -56,7 +57,7 @@ export default function StatsView({ cards, save }: StatsViewProps) {
                 </div>
                 <div>
                     <dt>连续招纳</dt>
-                    <dd>{save.stats.streak} 天</dd>
+                    <dd>{effectiveStreak(save.stats)} 天</dd>
                 </div>
                 <div>
                     <dt>开启清议</dt>

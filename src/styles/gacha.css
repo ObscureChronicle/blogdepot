@@ -80,6 +80,9 @@ html.dark .gacha-root {
 }
 
 .gacha-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     padding: 0.4rem 0.9rem;
     border: 1px solid transparent;
     background: transparent;
@@ -136,52 +139,6 @@ html.dark .gacha-root {
     font-size: 1rem !important;
 }
 
-.gacha-odds {
-    margin-bottom: 1rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--gacha-line);
-    background: var(--bg-muted);
-}
-
-.gacha-odds dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin: 0.5rem 0;
-}
-
-.gacha-odds__row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.35rem;
-}
-
-.gacha-odds__row dt {
-    color: var(--gacha-color);
-    font-weight: 600;
-}
-
-.gacha-odds__row dd {
-    margin: 0;
-    font-size: 0.85rem;
-}
-
-.gacha-odds__row[data-rarity='N'] {
-    --gacha-color: var(--gacha-n);
-}
-.gacha-odds__row[data-rarity='R'] {
-    --gacha-color: var(--gacha-r);
-}
-.gacha-odds__row[data-rarity='SR'] {
-    --gacha-color: var(--gacha-sr);
-}
-.gacha-odds__row[data-rarity='SSR'] {
-    --gacha-color: var(--gacha-ssr);
-}
-.gacha-odds__row[data-rarity='UR'] {
-    --gacha-color: var(--gacha-ur);
-}
-
 .gacha-draw-actions {
     display: flex;
     flex-wrap: wrap;
@@ -232,7 +189,10 @@ html.dark .gacha-root {
 }
 
 .gacha-button--small {
-    padding: 0.25rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.7rem;
     font-size: 0.82rem;
 }
 
@@ -242,7 +202,10 @@ html.dark .gacha-root {
 }
 
 .gacha-text-button {
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.3rem;
     border: 0;
     background: transparent;
     color: var(--wiki-link);
@@ -258,6 +221,8 @@ html.dark .gacha-root {
 
 .gacha-result {
     margin-top: 1.25rem;
+    /* 开包后滚到结果区时给固定的站点头部留出空间 */
+    scroll-margin-top: 5rem;
 }
 
 .gacha-result__head {
@@ -613,7 +578,7 @@ html.dark .gacha-root {
 }
 
 .gacha-card.is-muted {
-    opacity: 0.55;
+    opacity: 0.4;
 }
 
 .gacha-card.is-compact {
@@ -1108,8 +1073,8 @@ html.dark .gacha-root {
 }
 
 .gacha-icon-button {
-    width: 1.8rem;
-    height: 1.8rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border: 1px solid var(--gacha-line);
     background: transparent;
     color: var(--text-main);
@@ -1324,6 +1289,9 @@ html.dark .gacha-root {
 }
 
 .gacha-favorite--text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--gacha-line);
     font-size: 0.8rem;
@@ -1621,7 +1589,8 @@ html.dark .gacha-root {
     position: fixed;
     top: 4.5rem;
     right: 1rem;
-    z-index: 95;
+    /* 要低于 .gacha-modal（80），否则会盖住弹窗拦截点击 */
+    z-index: 60;
     width: min(20rem, calc(100vw - 2rem));
     padding: 0.7rem 0.85rem;
     border: 1px solid var(--seal-ink);
@@ -1719,7 +1688,8 @@ html.dark .gacha-root {
     position: fixed;
     right: 1rem;
     bottom: 1rem;
-    z-index: 90;
+    /* 要低于 .gacha-modal（80）；提示本身不接收点击，避免挡住弹窗按钮 */
+    z-index: 70;
     margin: 0;
     padding: 0.55rem 0.9rem;
     border: 1px solid var(--gacha-line);
@@ -1727,6 +1697,7 @@ html.dark .gacha-root {
     color: var(--text-main);
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
     font-size: 0.86rem;
+    pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

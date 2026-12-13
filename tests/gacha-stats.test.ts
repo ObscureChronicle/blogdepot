@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { recordBaseSupply, recordChestOpen, recordDailyClaim, recordExchange, recordPack, recordShelfClaim } from '../src/utils/gacha-stats.ts';
+import {
+    effectiveStreak,
+    recordBaseSupply,
+    recordChestOpen,
+    recordDailyClaim,
+    recordExchange,
+    recordPack,
+    recordShelfClaim
+} from '../src/utils/gacha-stats.ts';
 import { emptySave } from '../src/utils/gacha-storage.ts';
 import type { DrawOutcome, GachaCard, Rarity } from '../src/utils/gacha-types.ts';
 
@@ -64,6 +72,15 @@ test('recordPack: 稀有包、时段与连续开包天数', () => {
 
     const gap = recordPack(nextDay, 'base:3', [outcome('N')], at(4, 12));
     assert.equal(gap.stats.streak, 1);
+});
+
+test('effectiveStreak: 最后开包不是今天或昨天时视为中断', () => {
+    const now = new Date(2026, 0, 10, 12, 0, 0).getTime();
+    const stats = (lastPackDay: string, streak: number) => ({ ...emptySave(now).stats, lastPackDay, streak });
+    assert.equal(effectiveStreak(stats('2026-01-10', 3), now), 3);
+    assert.equal(effectiveStreak(stats('2026-01-09', 3), now), 3);
+    assert.equal(effectiveStreak(stats('2026-01-08', 3), now), 0);
+    assert.equal(effectiveStreak(stats('', 0), now), 0);
 });
 
 test('recordPack: 抽卡记录只保留最近 100 条', () => {

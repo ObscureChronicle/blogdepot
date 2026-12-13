@@ -6,7 +6,7 @@ import type { PackKey, Rarity } from '../utils/gacha-types.ts';
  * 定档规则（用户口径）：
  * - 人物卡看胆识+冷静与特质分，见 BASE_RARITY_RULES；
  * - 特质分按特性词条的 level 累加（TRAIT_SCORE_BY_LEVEL），带 * 的强化别名按去星后的词条计；
- * - 有多形态的人物，各形态分别定档：四维之和最高的形态不降档，其余形态降一档（下限 R）；
+ * - 有多形态的人物，各形态分别定档：四维之和最高的形态保留原档，其余形态只有算成奇时降到英，其他档位不变；
  * - 兵种固定 N，无属性人物固定 R。
  */
 
@@ -108,16 +108,14 @@ export interface PackType {
     size: number;
     /** 各稀有度权重；未列出的档位不会出现 */
     odds: Partial<Record<Rarity, number>>;
-    /** 最低可得稀有度，用于展示 */
-    floor: Rarity;
     note?: string;
 }
 
 export const PACK_TYPES: Record<PackKey, PackType> = {
-    'base:3': { key: 'base:3', label: '下品', size: 3, odds: DRAW_ODDS, floor: 'N', note: '全卡池' },
-    'rare:3': { key: 'rare:3', label: '中品', size: 3, odds: { R: 50, SR: 35, SSR: 12, UR: 3 }, floor: 'R', note: '众以上' },
-    'elite:3': { key: 'elite:3', label: '上品', size: 3, odds: { SR: 70, SSR: 25, UR: 5 }, floor: 'SR', note: '才以上' },
-    'gold:1': { key: 'gold:1', label: '逸群', size: 1, odds: { SSR: 90, UR: 10 }, floor: 'SSR', note: '英以上' }
+    'base:3': { key: 'base:3', label: '下品', size: 3, odds: DRAW_ODDS, note: '全卡池' },
+    'rare:3': { key: 'rare:3', label: '中品', size: 3, odds: { R: 50, SR: 35, SSR: 12, UR: 3 }, note: '众以上' },
+    'elite:3': { key: 'elite:3', label: '上品', size: 3, odds: { SR: 70, SSR: 25, UR: 5 }, note: '才以上' },
+    'gold:1': { key: 'gold:1', label: '逸群', size: 1, odds: { SSR: 90, UR: 10 }, note: '英以上' }
 };
 
 /** 包裹展示顺序 */

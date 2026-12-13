@@ -10,13 +10,15 @@ export interface DrawViewProps {
     save: GachaSave;
     outcomes: DrawOutcome[] | null;
     drawNonce: number;
+    /** 上一次开包的结果还在翻牌：此时禁用其它求贤令，避免覆盖本次结果与升级结算 */
+    busy?: boolean;
     onOpenPack: (packKey: PackKey) => void;
     onOpenHelp: () => void;
     onRevealComplete?: () => void;
     onSelect: (card: GachaCard) => void;
 }
 
-export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack, onOpenHelp, onRevealComplete, onSelect }: DrawViewProps) {
+export default function DrawView({ cards, save, outcomes, drawNonce, busy = false, onOpenPack, onOpenHelp, onRevealComplete, onSelect }: DrawViewProps) {
     const owned = collectionProgress(cards, save).owned;
     const pity = pityLeft(save.pity);
     const expNeeded = expToNextLevel(save.level.lv);
@@ -24,7 +26,18 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
     const expGained = outcomes ? outcomes.reduce((sum, outcome) => sum + EXP_BY_RARITY[outcome.card.rarity], 0) : 0;
     const [reveal, setReveal] = useState({ draw: -1, count: 0 });
     const completedDraw = useRef<number | null>(null);
+    const resultRef = useRef<HTMLDivElement>(null);
+    const scrolledDraw = useRef(drawNonce);
     const revealed = reveal.draw === drawNonce ? reveal.count : 0;
+
+    // 结果区在求贤令列表下方，窄屏开包后可能整个落在视口外：新结果出现时滚过去。
+    // 切回页签时组件重新挂载也会带着旧结果，那次不滚（页签切换本身会回到页首）
+    useEffect(() => {
+        if (!outcomes || outcomes.length === 0) return;
+        if (scrolledDraw.current === drawNonce) return;
+        scrolledDraw.current = drawNonce;
+        resultRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, [drawNonce, outcomes]);
 
     useEffect(() => {
         if (!outcomes || outcomes.length === 0) return;
@@ -80,7 +93,14 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                         {save.level.exp} / {expNeeded} 经验
                     </span>
                 </div>
-                <div className="gacha-level__bar" role="progressbar" aria-valuemin={0} aria-valuemax={expNeeded} aria-valuenow={save.level.exp}>
+                <div
+                    className="gacha-level__bar"
+                    role="progressbar"
+                    aria-label="霸府等级经验"
+                    aria-valuemin={0}
+                    aria-valuemax={expNeeded}
+                    aria-valuenow={save.level.exp}
+                >
                     <span style={{ width: `${(save.level.exp / expNeeded) * 100}%` }} />
                 </div>
                 <p>升到下一级所需经验为当前等级 × 2（本级 {expNeeded} 点）。等级不影响招纳概率。</p>
@@ -125,7 +145,12 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                                     {pack.size} 张 · {pack.note}
                                 </p>
                                 <p className="gacha-pack__odds">{formatOdds(pack.odds)}</p>
-                                <button type="button" className="gacha-button gacha-button--primary" onClick={() => onOpenPack(key)}>
+                                <button
+                                    type="button"
+                                    className="gacha-button gacha-button--primary"
+                                    disabled={busy}
+                                    onClick={() => onOpenPack(key)}
+                                >
                                     招纳人才
                                 </button>
                             </article>
@@ -135,9 +160,9 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
             )}
 
             {outcomes && outcomes.length > 0 && (
-                <div className="gacha-result" key={drawNonce}>
+                <div className="gacha-result" key={drawNonce} ref={resultRef}>
                     <div className="gacha-result__head">
-                        <div>
+                        <div aria-live="polite">
                             <h3>本次结果</h3>
                             <p>
                                 {outcomes.filter((outcome) => outcome.duplicate).length > 0 ? '重复招纳已自动换成玉璧。' : '全部为首次获得。'}本次经验 +{expGained}。

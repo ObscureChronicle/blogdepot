@@ -31,7 +31,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'open',
         name: '招纳',
         metric: 'packsOpened',
-        describe: (goal) => `招纳 ${goal} 次人才`,
+        describe: (goal) => `开启 ${goal} 个求贤令`,
         steps: steps([10, 0], [50, 1], [150, 2], [300, 3], [600, 4])
     },
     {
@@ -169,7 +169,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'hot',
         name: '连红',
         metric: 'hotMax',
-        describe: (goal) => `连续 ${goal} 次招纳开出${RARITY_LABELS.R}或以上`,
+        describe: (goal) => `连续 ${goal} 个求贤令开出${RARITY_LABELS.R}或以上`,
         steps: steps([2, 0], [4, 1], [7, 2], [14, 3], [20, 4])
     },
     {

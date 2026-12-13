@@ -29,6 +29,8 @@ function downloadSave(save: GachaSave) {
 export default function SaveView({ cards, save, onImport, onReset }: SaveViewProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const ownedCount = collectionProgress(cards, save).owned;
+    // 心腹只统计卡池里仍持有的人，旧存档遗留的卡号不计入
+    const favoriteCount = cards.filter((card) => (save.owned[card.id] ?? 0) > 0 && save.favorites.includes(card.id)).length;
     const packTotal = PACK_ORDER.reduce((sum, key) => sum + (save.packs[key] ?? 0), 0);
     const pity = pityLeft(save.pity);
 
@@ -69,7 +71,7 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                 </div>
                 <div>
                     <dt>心腹</dt>
-                    <dd>{save.favorites.length} 张</dd>
+                    <dd>{favoriteCount} 张</dd>
                 </div>
                 <div>
                     <dt>里程碑</dt>

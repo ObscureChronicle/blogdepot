@@ -1,7 +1,11 @@
 import {
+    BASE_GIFT_CAP,
+    BASE_GIFT_INTERVAL,
     BASE_RARITY_RULES,
     CHEST_TABLE,
     DRAW_ODDS,
+    DUPLICATE_JADE,
+    EXCHANGE_PRICE,
     EXP_BY_RARITY,
     GOLD_PACK_MILESTONE,
     LEVEL_EXP_FACTOR,
@@ -9,6 +13,9 @@ import {
     PACK_TYPES,
     PITY,
     RARITY_LABELS,
+    SHELF_INTERVAL,
+    SHELF_OFFERS,
+    SHOP_PACK_PRICE,
     TRAIT_SCORE_BY_LEVEL,
     TRAIT_SCORE_DEFAULT,
     TRAIT_SCORE_ENHANCED
@@ -16,7 +23,7 @@ import {
 import { TROPHY_EXP_BY_GRADE, TROPHY_GRADE_LABELS } from '../../data/gacha-trophies';
 import { expToNextLevel } from '../../utils/gacha-level';
 import { formatOdds } from '../../utils/gacha-logic';
-import type { TrophyGrade } from '../../utils/gacha-types';
+import { RARITY_ORDER, type TrophyGrade } from '../../utils/gacha-types';
 import GachaModal from './GachaModal';
 
 export interface HelpDialogProps {
@@ -98,6 +105,34 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
             <section className="gacha-help__section">
                 <h3>清议掉落</h3>
                 <p>{CHEST_TABLE.map((row) => `${PACK_TYPES[row.pack].label} ${row.weight}%`).join(' / ')}</p>
+            </section>
+
+            <section className="gacha-help__section">
+                <h3>求贤令来源</h3>
+                <ul>
+                    <li>
+                        举孝廉：每 {Math.round(BASE_GIFT_INTERVAL / 60000)} 分钟 1 个下品，最多存 {BASE_GIFT_CAP} 个；新存档额外赠送 10 个下品。
+                    </li>
+                    <li>品中正：每天 1 个中品。</li>
+                    <li>
+                        乡里传闻：每 {Math.round(SHELF_INTERVAL / 60000)} 分钟刷新 {SHELF_OFFERS} 个求贤令，可逐个领取。
+                    </li>
+                    <li>升级：每升 1 级获得 1 个清议，在「清议」页开启可开出求贤令。</li>
+                </ul>
+            </section>
+
+            <section className="gacha-help__section">
+                <h3>玉璧来源与兑换</h3>
+                <ul>
+                    <li>重复招纳自动返还玉璧：{RARITY_ORDER.map((rarity) => `${RARITY_LABELS[rarity]} ${DUPLICATE_JADE[rarity]}`).join(' / ')}。</li>
+                    <li>{SHOP_PACK_PRICE} 玉璧可在「兑换」页购买 1 个中品。</li>
+                    <li>指定兑换：{RARITY_ORDER.map((rarity) => `${RARITY_LABELS[rarity]} ${EXCHANGE_PRICE[rarity]}`).join(' / ')}。</li>
+                </ul>
+            </section>
+
+            <section className="gacha-help__section">
+                <h3>心腹用途</h3>
+                <p>标为心腹只用于图鉴筛选与「心腹」里程，不影响招纳概率、卡面数值或其它玩法。</p>
             </section>
 
             <section className="gacha-help__section">

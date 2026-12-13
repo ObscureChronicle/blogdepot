@@ -1,6 +1,7 @@
 import { PEAK_STAT_THRESHOLD } from '../data/gacha-config.ts';
 import { TROPHY_EXP_BY_GRADE, TROPHY_TRACKS } from '../data/gacha-trophies.ts';
 import { applyExp } from './gacha-level.ts';
+import { effectiveStreak } from './gacha-stats.ts';
 import { RARITY_ORDER, type GachaCard, type GachaSave, type TrophyGain, type TrophyStats, type TrophyTrack } from './gacha-types.ts';
 
 /** 统计一条里程轨道当前已达成的里程碑数 */
@@ -9,7 +10,7 @@ export function countReached(track: TrophyTrack, stats: TrophyStats): number {
 }
 
 /** 把存档与卡池汇总成奖杯统计 */
-export function buildTrophyStats(cards: GachaCard[], save: GachaSave): TrophyStats {
+export function buildTrophyStats(cards: GachaCard[], save: GachaSave, now: number = Date.now()): TrophyStats {
     const ownedCards = cards.filter((card) => (save.owned[card.id] ?? 0) > 0);
     const rarity = { N: 0, R: 0, SR: 0, SSR: 0, UR: 0 };
     const traits = new Set<string>();
@@ -57,7 +58,7 @@ export function buildTrophyStats(cards: GachaCard[], save: GachaSave): TrophySta
         hotMax: save.stats.hotMax,
         nightPacks: save.stats.nightPacks,
         dawnPacks: save.stats.dawnPacks,
-        streak: save.stats.streak,
+        streak: effectiveStreak(save.stats, now),
         shelfClaims: save.stats.shelfClaims,
         dailyClaims: save.stats.dailyClaims,
         giftPacks: save.stats.giftPacks,
@@ -65,7 +66,7 @@ export function buildTrophyStats(cards: GachaCard[], save: GachaSave): TrophySta
         jadeEarned: save.stats.jadeEarned,
         chestsOpened: save.stats.chestsOpened,
         kinds: Object.values(save.stats.packCounts).filter((count) => count > 0).length,
-        favorites: save.favorites.filter((id) => (save.owned[id] ?? 0) > 0).length,
+        favorites: ownedCards.filter((card) => save.favorites.includes(card.id)).length,
         total: 0
     };
 
@@ -73,9 +74,9 @@ export function buildTrophyStats(cards: GachaCard[], save: GachaSave): TrophySta
     return stats;
 }
 
-/** 已领取的奖杯总数 */
+/** 已领取的奖杯总数；「里程」轨道汇总的正是其它轨道，本身不计入总数 */
 export function trophyCount(save: GachaSave): number {
-    return Object.values(save.trophies).reduce((sum, count) => sum + count, 0);
+    return Object.entries(save.trophies).reduce((sum, [trackId, count]) => (trackId === 'total' ? sum : sum + count), 0);
 }
 
 export interface TrophySettlement {

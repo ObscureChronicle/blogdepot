@@ -47,6 +47,14 @@ test('claimBaseSupply: 没有可领取或已满时返回原存档', () => {
     assert.equal(baseSupplyState(full, BASE_GIFT_INTERVAL * 20).pending, 0);
 });
 
+test('baseSupplyState: 本地时钟回拨时按当前时间起算，倒计时不会被拉长', () => {
+    const now = BASE_GIFT_INTERVAL * 10;
+    const rollback = { ...saveWithoutGift(), timers: { ...saveWithoutGift().timers, baseAt: now + 24 * 60 * 60 * 1000 } };
+    const state = baseSupplyState(rollback, now);
+    assert.equal(state.pending, 0);
+    assert.ok(state.nextIn <= BASE_GIFT_INTERVAL);
+});
+
 test('rollShelf: 按权重抽 3 个且不重复', () => {
     assert.deepEqual(rollShelf(() => 0), ['base:3', 'rare:3', 'elite:3']);
     const shelf = rollShelf(() => 0.999);

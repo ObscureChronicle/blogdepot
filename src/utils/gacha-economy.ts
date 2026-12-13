@@ -45,11 +45,12 @@ export function baseSupplyState(save: GachaSave, now: number): BaseSupplyState {
     const full = held >= cap;
     if (full) return { held, cap, pending: 0, nextIn: 0, full };
 
-    const advanced = advanceBaseClock(save.timers, now);
-    const elapsed = Math.floor((now - save.timers.baseAt) / BASE_GIFT_INTERVAL);
+    // 基准晚于当前时间说明本地时钟被回拨：按当前时间起算，避免倒计时被拉成一天以上
+    const anchor = Math.min(save.timers.baseAt, now);
+    const elapsed = Math.floor((now - anchor) / BASE_GIFT_INTERVAL);
     const pending = Math.min(cap - held, Math.max(0, elapsed));
-    const remainder = now - advanced.baseAt;
-    return { held, cap, pending, nextIn: Math.max(0, BASE_GIFT_INTERVAL - remainder), full };
+    const remainder = (now - anchor) % BASE_GIFT_INTERVAL;
+    return { held, cap, pending, nextIn: BASE_GIFT_INTERVAL - remainder, full };
 }
 
 /**

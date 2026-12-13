@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { EXCHANGE_PRICE, RARITY_LABELS, SHOP_PACK_PRICE } from '../../data/gacha-config';
 import { filterCards, sortCardsByRarity } from '../../utils/gacha-logic';
 import type { GachaCard, GachaSave, Rarity } from '../../utils/gacha-types';
+import { useStickyState } from './useStickyState';
 
 export interface ExchangeViewProps {
     cards: GachaCard[];
@@ -14,14 +15,24 @@ export interface ExchangeViewProps {
 const RARITIES: Array<Rarity | 'all'> = ['all', 'UR', 'SSR', 'SR', 'R', 'N'];
 const PAGE_SIZE = 120;
 
+interface ExchangeFilters {
+    query: string;
+    rarity: Rarity | 'all';
+}
+
+const DEFAULT_FILTERS: ExchangeFilters = { query: '', rarity: 'all' };
+
 export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSelect }: ExchangeViewProps) {
-    const [query, setQuery] = useState('');
-    const [rarity, setRarity] = useState<Rarity | 'all'>('all');
+    const [filters, setFilters] = useStickyState<ExchangeFilters>('gacha:exchange-filters', DEFAULT_FILTERS);
     const [limit, setLimit] = useState(PAGE_SIZE);
 
-    const unowned = useMemo(() => sortCardsByRarity(filterCards(cards, save, { query, rarity, unownedOnly: true })), [cards, save, query, rarity]);
+    const unowned = useMemo(
+        () => sortCardsByRarity(filterCards(cards, save, { query: filters.query, rarity: filters.rarity, unownedOnly: true })),
+        [cards, save, filters]
+    );
 
     const visible = unowned.slice(0, limit);
+    const buyShortfall = SHOP_PACK_PRICE - save.jade;
 
     return (
         <section className="gacha-view">
@@ -44,10 +55,9 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                     type="button"
                     className="gacha-button gacha-button--accent"
                     disabled={save.jade < SHOP_PACK_PRICE}
-                    title={save.jade < SHOP_PACK_PRICE ? '玉璧不足' : `花费 ${SHOP_PACK_PRICE} 玉璧`}
                     onClick={onBuyPack}
                 >
-                    {SHOP_PACK_PRICE} 玉璧购买
+                    {buyShortfall > 0 ? `还差 ${buyShortfall} 玉璧` : `${SHOP_PACK_PRICE} 玉璧购买`}
                 </button>
             </div>
 
@@ -56,9 +66,9 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                     <span>搜索</span>
                     <input
                         type="search"
-                        value={query}
+                        value={filters.query}
                         onChange={(event) => {
-                            setQuery(event.target.value);
+                            setFilters({ ...filters, query: event.target.value });
                             setLimit(PAGE_SIZE);
                         }}
                         placeholder="姓名、拼音、特性、兵种"
@@ -67,9 +77,9 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                 <label>
                     <span>稀有度</span>
                     <select
-                        value={rarity}
+                        value={filters.rarity}
                         onChange={(event) => {
-                            setRarity(event.target.value as Rarity | 'all');
+                            setFilters({ ...filters, rarity: event.target.value as Rarity | 'all' });
                             setLimit(PAGE_SIZE);
                         }}
                     >
@@ -90,6 +100,7 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                 <ul className="gacha-exchange-list">
                     {visible.map((card) => {
                         const price = EXCHANGE_PRICE[card.rarity];
+                        const shortfall = price - save.jade;
                         return (
                             <li className="gacha-exchange-row" data-rarity={card.rarity} key={card.id}>
                                 <span className="gacha-rarity" data-rarity={card.rarity}>
@@ -105,11 +116,10 @@ export default function ExchangeView({ cards, save, onExchange, onBuyPack, onSel
                                 <button
                                     type="button"
                                     className="gacha-button gacha-button--small"
-                                    disabled={save.jade < price}
+                                    disabled={shortfall > 0}
                                     onClick={() => onExchange(card)}
-                                    title={save.jade < price ? '玉璧不足' : `花费 ${price} 玉璧`}
                                 >
-                                    {price} 玉璧
+                                    {shortfall > 0 ? `还差 ${shortfall} 玉璧` : `${price} 玉璧`}
                                 </button>
                             </li>
                         );

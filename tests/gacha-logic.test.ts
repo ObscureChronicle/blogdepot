@@ -148,7 +148,7 @@ test('openPack: UR 保底到期时强制 UR，并记录首张', () => {
 });
 
 test('exchangeCard: 玉璧足够时兑换，已拥有或不足时拒绝', () => {
-    const sr = pool.byId.get('sr')!;
+    const sr = pool.all.find((item) => item.id === 'sr')!;
     const enough = exchangeCard({ ...emptySave(), jade: 80 }, sr);
     assert.equal(enough.ok, true);
     assert.equal(enough.save.jade, 0);
@@ -207,6 +207,12 @@ test('filterCards / collectionProgress: 按名称、稀有度、版本与已收�
     );
     assert.deepEqual(
         filterCards(cards, save, { favoriteOnly: true }).map((item) => item.id),
+        ['a']
+    );
+    // 旧存档里未持有或已不存在的收藏卡号不参与「只看心腹」
+    const stale = { ...save, favorites: ['a', 'b', 'gone'] };
+    assert.deepEqual(
+        filterCards(cards, stale, { favoriteOnly: true }).map((item) => item.id),
         ['a']
     );
     assert.deepEqual(collectionProgress(cards, save), { owned: 1, total: 3 });
