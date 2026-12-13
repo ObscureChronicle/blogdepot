@@ -214,9 +214,11 @@ html.dark .gacha-root {
     color: var(--bg-main);
 }
 
-.gacha-button--primary:hover {
-    background: var(--text-main);
-    opacity: 0.88;
+/* 反色主按钮：悬停沿用「底色变浅」的反馈，文字同步换成墨色；
+   否则纸色字落在 bg-muted 浅底上几乎不可见。须带 :not(:disabled) 才盖得住上面的通用悬停规则 */
+.gacha-button--primary:hover:not(:disabled) {
+    background: var(--bg-muted);
+    color: var(--text-main);
 }
 
 .gacha-button--accent {
