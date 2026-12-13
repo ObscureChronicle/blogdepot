@@ -13,7 +13,7 @@ export default function TrophyNotice({ gains, exp, onClose }: TrophyNoticeProps)
     return (
         <div className="gacha-trophy-notice" role="status" aria-live="polite">
             <div className="gacha-trophy-notice__head">
-                <strong>里程达成</strong>
+                <strong>里程碑达成</strong>
                 <button type="button" className="gacha-text-button" onClick={onClose}>
                     关闭
                 </button>
@@ -27,7 +27,7 @@ export default function TrophyNotice({ gains, exp, onClose }: TrophyNoticeProps)
                     </li>
                 ))}
             </ul>
-            {gains.length > visible.length && <p>另有 {gains.length - visible.length} 个里程达成。</p>}
+            {gains.length > visible.length && <p>另有 {gains.length - visible.length} 个里程碑达成。</p>}
             <p className="gacha-trophy-notice__total">共获得 {exp} 点经验</p>
         </div>
     );

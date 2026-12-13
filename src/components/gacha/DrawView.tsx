@@ -90,11 +90,11 @@ export default function DrawView({ cards, save, outcomes, drawNonce, onOpenPack,
                 <h3>距离保底</h3>
                 <dl>
                     <div className="gacha-pity__row" data-rarity="SR">
-                        <dt>{RARITY_LABELS.SR} 或以上</dt>
+                        <dt>{RARITY_LABELS.SR}或以上</dt>
                         <dd>{pity.sr} 抽内</dd>
                     </div>
                     <div className="gacha-pity__row" data-rarity="SSR">
-                        <dt>{RARITY_LABELS.SSR} 或以上</dt>
+                        <dt>{RARITY_LABELS.SSR}或以上</dt>
                         <dd>{pity.ssr} 抽内</dd>
                     </div>
                     <div className="gacha-pity__row" data-rarity="UR">

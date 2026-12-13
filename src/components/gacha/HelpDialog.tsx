@@ -27,9 +27,9 @@ const TROPHY_GRADES: TrophyGrade[] = [0, 1, 2, 3, 4];
 
 export default function HelpDialog({ onClose }: HelpDialogProps) {
     return (
-        <GachaModal label="概率与规则" className="gacha-help" onClose={onClose}>
+        <GachaModal label="规则说明" className="gacha-help" onClose={onClose}>
             <div className="gacha-modal__head">
-                <h2 className="gacha-modal__title">概率与规则</h2>
+                <h2 className="gacha-modal__title">规则说明</h2>
                 <button type="button" className="gacha-icon-button" aria-label="关闭" onClick={onClose} autoFocus>
                     ×
                 </button>
@@ -38,7 +38,7 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
             <section className="gacha-help__section">
                 <h3>基础概率</h3>
                 <p>{formatOdds(DRAW_ODDS)}</p>
-                <p>等级不改变招纳概率。</p>
+                <p>等级不影响招纳概率。</p>
             </section>
 
             <section className="gacha-help__section">
@@ -56,13 +56,13 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
             </section>
 
             <section className="gacha-help__section">
-                <h3>定档</h3>
+                <h3>定档规则</h3>
                 <p>人物卡按「胆识 + 冷静」与「特质分」定档，从上往下取第一个满足的档位：</p>
                 <ul>
                     {BASE_RARITY_RULES.map((rule) => (
                         <li key={rule.rarity}>
                             <strong>{RARITY_LABELS[rule.rarity]}</strong>：
-                            {rule.conditions.map((condition) => `胆识+冷静 ≥${condition.secondary} 且特质分 ≥${condition.traits}`).join('；或 ')}
+                            {rule.conditions.map((condition) => `胆识 + 冷静 ≥ ${condition.secondary} 且特质分 ≥ ${condition.traits}`).join('；或 ')}
                         </li>
                     ))}
                     <li>其余为{RARITY_LABELS.R}</li>
@@ -78,7 +78,7 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
             </section>
 
             <section className="gacha-help__section">
-                <h3>保底</h3>
+                <h3>保底规则</h3>
                 <p>
                     {RARITY_LABELS.SR} {PITY.sr} 抽、{RARITY_LABELS.SSR} {PITY.ssr} 抽、{RARITY_LABELS.UR} 首张 {PITY.urFirst} 抽，之后 {PITY.ur}{' '}
                     抽。保底跨求贤令累计；当前求贤令不含对应稀有度时等待下一个能兑现的求贤令，不降档兑现。
@@ -90,13 +90,13 @@ export default function HelpDialog({ onClose }: HelpDialogProps) {
                 <p>
                     招纳按卡面稀有度获得经验：{RARITY_LABELS.N} {EXP_BY_RARITY.N} / {RARITY_LABELS.R} {EXP_BY_RARITY.R} / {RARITY_LABELS.SR} {EXP_BY_RARITY.SR}{' '}
                     / {RARITY_LABELS.SSR} {EXP_BY_RARITY.SSR} / {RARITY_LABELS.UR} {EXP_BY_RARITY.UR}，重复卡同样计算。升到下一级所需经验为「当前等级 ×{' '}
-                    {LEVEL_EXP_FACTOR}」（1 级 {expToNextLevel(1)} 点、2 级 {expToNextLevel(2)} 点，依次递增），升级获得 1 个清议，每 {GOLD_PACK_MILESTONE}{' '}
+                    {LEVEL_EXP_FACTOR}」（1 级 {expToNextLevel(1)} 点、2 级 {expToNextLevel(2)} 点，依次递增），升级使清议次数 +1，每 {GOLD_PACK_MILESTONE}{' '}
                     级额外获得 1 个逸群。直接兑换指定卡不给经验。
                 </p>
             </section>
 
             <section className="gacha-help__section">
-                <h3>清议</h3>
+                <h3>清议掉落</h3>
                 <p>{CHEST_TABLE.map((row) => `${PACK_TYPES[row.pack].label} ${row.weight}%`).join(' / ')}</p>
             </section>
 

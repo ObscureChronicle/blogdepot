@@ -17,7 +17,7 @@ export default function TrophyView({ cards, save }: TrophyViewProps) {
                 <div>
                     <h2>里程</h2>
                     <p>
-                        已获得 {total} / {TROPHY_TOTAL_STEPS} 个里程。每次达成新里程碑都会获得经验。
+                        已获得 {total} / {TROPHY_TOTAL_STEPS} 个里程碑。每次达成新里程碑都会获得经验。
                     </p>
                 </div>
                 <p className="gacha-jade">霸府等级 {save.level.lv}</p>
@@ -49,7 +49,7 @@ export default function TrophyView({ cards, save }: TrophyViewProps) {
                                 <span style={{ width: `${ratio * 100}%` }} />
                             </div>
                             <div className="gacha-trophy__foot">
-                                <span>{next ? `${Math.min(value, next.goal)} / ${next.goal}` : '完成'}</span>
+                                <span>{next ? `${Math.min(value, next.goal)} / ${next.goal}` : '全部达成'}</span>
                                 {next && <span>下一里程碑 +{TROPHY_EXP_BY_GRADE[next.grade]} 经验</span>}
                             </div>
                             <div className="gacha-trophy__steps" aria-hidden="true">

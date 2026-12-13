@@ -18,7 +18,7 @@ export default function LevelUpDialog({ before, after, chests, gold, onClose }: 
             </p>
             <ul className="gacha-levelup__rewards">
                 <li>
-                    清议 <strong>+{chests}</strong>
+                    清议次数 <strong>+{chests}</strong>
                 </li>
                 {gold > 0 && (
                     <li>
@@ -26,7 +26,7 @@ export default function LevelUpDialog({ before, after, chests, gold, onClose }: 
                     </li>
                 )}
             </ul>
-            <p>清议可在「清议」页签中开启，每 10 级还会额外获得 1 个逸群。</p>
+            <p>所得清议可在「清议」页签开启，每 10 级还会额外获得 1 个逸群。</p>
             <button type="button" className="gacha-button gacha-button--primary" autoFocus onClick={onClose}>
                 继续
             </button>

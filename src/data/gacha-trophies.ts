@@ -129,7 +129,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'peak',
         name: '极致',
         metric: 'peak',
-        describe: (goal) => `收集 ${goal} 张至少一项五维 ≥90 的卡`,
+        describe: (goal) => `收集 ${goal} 张至少一项五维 ≥ 90 的卡`,
         steps: steps([1, 0], [5, 1], [20, 2], [50, 3], [100, 4])
     },
     {
@@ -171,14 +171,14 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'night',
         name: '夜猫',
         metric: 'nightPacks',
-        describe: (goal) => `在凌晨 0–5 点开启 ${goal} 个求贤令`,
+        describe: (goal) => `在凌晨 0 点至 5 点开启 ${goal} 个求贤令`,
         steps: steps([1, 0], [20, 1], [60, 2], [90, 3])
     },
     {
         id: 'dawn',
         name: '早起',
         metric: 'dawnPacks',
-        describe: (goal) => `在清晨 5–8 点开启 ${goal} 个求贤令`,
+        describe: (goal) => `在清晨 5 点至 8 点开启 ${goal} 个求贤令`,
         steps: steps([1, 0], [20, 1], [60, 2], [90, 3])
     },
     {
@@ -248,7 +248,7 @@ export const TROPHY_TRACKS: TrophyTrack[] = [
         id: 'total',
         name: '里程',
         metric: 'total',
-        describe: (goal) => `获得 ${goal} 个里程`,
+        describe: (goal) => `获得 ${goal} 个里程碑`,
         steps: steps([10, 0], [30, 1], [60, 2], [100, 3], [140, 4])
     }
 ];

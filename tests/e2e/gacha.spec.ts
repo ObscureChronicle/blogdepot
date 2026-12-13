@@ -58,10 +58,10 @@ test('求贤页招纳人才、升级、清议、查看里程与记录、标记�
     await page.getByRole('button', { name: '规则说明' }).click();
     await expect(page.locator('.gacha-help')).toContainText('基础概率');
     await expect(page.locator('.gacha-help')).toContainText('上品');
-    // 定档说明按新的胆识+冷静 / 特质分规则渲染
-    await expect(page.locator('.gacha-help')).toContainText('定档');
+    // 定档说明按新的胆识 + 冷静 / 特质分规则渲染
+    await expect(page.locator('.gacha-help')).toContainText('定档规则');
     await expect(page.locator('.gacha-help')).toContainText('特质分');
-    await expect(page.locator('.gacha-help')).toContainText('胆识+冷静 ≥16');
+    await expect(page.locator('.gacha-help')).toContainText('胆识 + 冷静 ≥ 16');
     await page.locator('.gacha-help').getByRole('button', { name: '关闭' }).click();
 
     await page.getByRole('button', { name: '图鉴', exact: true }).click();
@@ -79,7 +79,7 @@ test('求贤页招纳人才、升级、清议、查看里程与记录、标记�
     await expect(page.locator('.gacha-trophy-grid')).toBeVisible();
 
     await page.getByRole('button', { name: '记录', exact: true }).click();
-    await expect(page.getByRole('heading', { name: '招纳记录' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '记录', exact: true })).toBeVisible();
     await expect(page.locator('.gacha-history li').first()).toBeVisible();
 
     await page.reload();

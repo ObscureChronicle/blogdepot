@@ -48,8 +48,8 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                     </dd>
                 </div>
                 <div>
-                    <dt>清议</dt>
-                    <dd>{save.chests} 个</dd>
+                    <dt>清议次数</dt>
+                    <dd>{save.chests}</dd>
                 </div>
                 <div>
                     <dt>收集</dt>
@@ -72,7 +72,7 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                     <dd>{save.favorites.length} 张</dd>
                 </div>
                 <div>
-                    <dt>里程</dt>
+                    <dt>里程碑</dt>
                     <dd>{trophyCount(save)} 个</dd>
                 </div>
             </dl>
@@ -85,7 +85,7 @@ export default function SaveView({ cards, save, onImport, onReset }: SaveViewPro
                 ))}
             </ul>
             <p className="gacha-pity-line">
-                保底：{RARITY_LABELS.SR} 或以上再 {pity.sr} 抽 · {RARITY_LABELS.SSR} 或以上再 {pity.ssr} 抽 · {RARITY_LABELS.UR} 再 {pity.ur} 抽
+                保底：{RARITY_LABELS.SR}或以上再 {pity.sr} 抽 · {RARITY_LABELS.SSR}或以上再 {pity.ssr} 抽 · {RARITY_LABELS.UR}再 {pity.ur} 抽
             </p>
             <div className="gacha-draw-actions">
                 <button type="button" className="gacha-button" onClick={() => downloadSave(save)}>

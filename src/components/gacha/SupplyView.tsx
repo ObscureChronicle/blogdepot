@@ -34,9 +34,9 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
 
             <div className="gacha-chest">
                 <div>
-                    <h3>清议 ×{save.chests}</h3>
+                    <h3>清议次数 ×{save.chests}</h3>
                     <p>
-                        霸府等级每提升 1 级获得 1 个清议，可开出：{chestOdds}；每 10 级额外获得 1 个逸群（下一份在霸府等级{' '}
+                        霸府等级每提升 1 级使清议次数 +1，可开出：{chestOdds}；每 10 级额外获得 1 个逸群（下一份在霸府等级{' '}
                         {nextGoldLevel(save.level.lv)}）。
                     </p>
                 </div>
@@ -84,7 +84,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                 <div className="gacha-supply__row">
                     <div className="gacha-supply__body">
                         <h4>品中正</h4>
-                        <p>每天可领 1 个中品，3 张，众以上。</p>
+                        <p>每天可领 1 个中品（3 张，众以上）。</p>
                         <p className="gacha-supply__count">{daily.claimed ? '今日已领取' : '今日尚未领取'}</p>
                         <p className="gacha-timer">{daily.claimed ? `明日刷新 ${formatDuration(daily.nextIn)}` : '按本地日期 0 点刷新'}</p>
                     </div>
@@ -106,7 +106,7 @@ export default function SupplyView({ save, onClaimBase, onClaimDaily, onClaimShe
                     </div>
 
                     {shelf.offers.length === 0 ? (
-                        <p className="gacha-empty">正在打听乡里传闻…</p>
+                        <p className="gacha-empty">正在打听乡里传闻……</p>
                     ) : (
                         <ul className="gacha-shelf">
                             {shelf.offers.map((key, index) => {
