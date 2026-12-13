@@ -156,7 +156,7 @@ export const TRAIT_MAP: Record<string, TraitInfo> = {
     '羌战': { link: '/projects/trait/qiangzhan/' },
     '强运': { link: '/projects/trait/qiangyun/' },
     '巧匠': { link: '/projects/trait/qiaojiang/' },
-    '侵攻': { link: '/projects/trait/qinggong/' },
+    '侵攻': { link: '/projects/trait/qingong/' },
     '穷经': { link: '/projects/trait/qiongjing/' },
     '饶用': { link: '/projects/trait/raoyong/' },
     '神工': { link: '/projects/trait/shengong2/' },
