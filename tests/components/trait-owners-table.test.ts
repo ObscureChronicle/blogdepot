@@ -31,6 +31,10 @@ describe('Table_TraitOwners.astro', () => {
         const pinyinAt = personal.indexOf('data-trait-view-panel="pinyin"');
         expect(unclassifiedAt).toBeGreaterThan(lineageAt);
         expect(unclassifiedAt).toBeLessThan(pinyinAt);
+        // 族内按档位从高到低：回天（3）→ 悬壶（2）→ 针砭（1）
+        const lineagePanel = personal.slice(lineageAt, pinyinAt);
+        expect(lineagePanel.indexOf('/projects/trait/huitian/')).toBeLessThan(lineagePanel.indexOf('/projects/trait/xuanhu/'));
+        expect(lineagePanel.indexOf('/projects/trait/xuanhu/')).toBeLessThan(lineagePanel.indexOf('/projects/trait/zhenbian/'));
     });
 
     it('地域特性表不显示谱系 / 拼音切换', () => {

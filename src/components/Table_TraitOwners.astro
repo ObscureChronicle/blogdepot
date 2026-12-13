@@ -72,7 +72,8 @@ for (const trait of rankedTraits) {
     const family = lineageOf(trait)!.lineage;
     familyMembers.set(family, [...(familyMembers.get(family) ?? []), trait]);
 }
-for (const members of familyMembers.values()) members.sort((a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b, 'zh-Hans'));
+// 族内按档位从高到低排列（最高档在最上），同档再按拼音；族与族之间仍按登记顺序
+for (const members of familyMembers.values()) members.sort((a, b) => rankOf(b) - rankOf(a) || a.localeCompare(b, 'zh-Hans'));
 // 已登记的族按登记顺序排列，未登记的（check:content 会报错）排在后面，保证不丢行
 const registeredNames: readonly string[] = TRAIT_LINEAGE_NAMES;
 const familyNames = [
