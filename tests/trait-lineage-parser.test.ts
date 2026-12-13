@@ -64,6 +64,6 @@ test('真实词条：谱系校验没有错误，只有单成员族与无法校�
         []
     );
     const singles = findings.filter((f) => f.message.includes('只有一个成员')).map((f) => f.message);
-    assert.equal(singles.length, 4);
-    assert.ok(singles.every((message) => /裂缯系|内圣系|仁王系|稽考系/.test(message)));
+    assert.equal(singles.length, 1);
+    assert.ok(singles.every((message) => /裂缯系/.test(message)));
 });
