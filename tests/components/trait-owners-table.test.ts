@@ -41,4 +41,17 @@ describe('Table_TraitOwners.astro', () => {
         expect(regional).not.toContain('data-trait-view-root');
         expect(regional).toContain('>地区</th>');
     });
+
+    it('无配色、无等级的特性链接显式继承正文色，不会被 .wiki a 染成链接色', () => {
+        const linksOf = (html: string) => [...html.matchAll(/<a href="\/projects\/trait\/[^"]+"[^>]*>/g)].map((m) => m[0]);
+        const personalLinks = linksOf(personal);
+        expect(personalLinks.length).toBeGreaterThan(0);
+        // 有档位的特性带自己的颜色，普通特性必须显式 color: inherit；两者都不能没有 style
+        expect(personalLinks.every((link) => link.includes('style='))).toBe(true);
+        expect(personalLinks.some((link) => /style="color:\s?inherit"/.test(link))).toBe(true);
+        // 地域特性不设等级，全部应为正文色
+        const regionalLinks = linksOf(regional);
+        expect(regionalLinks.length).toBeGreaterThan(0);
+        expect(regionalLinks.every((link) => /style="color:\s?inherit"/.test(link))).toBe(true);
+    });
 });

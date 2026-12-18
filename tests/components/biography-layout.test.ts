@@ -88,6 +88,14 @@ describe('BiographyLayout.astro 能力区', () => {
         expect(html).toContain('背景人物。');
         expect(html).not.toContain('>能力</h2>');
     });
+
+    it('普通特性（无配色、无等级）的链接继承正文色，不会被 .wiki a 染成链接色', async () => {
+        const html = await render({ baseForms: [form('初期', 1, ['中原'])] });
+        // 排除「地域 / 个人」表头那种指向总表的锚点，只看特性词条链接
+        const links = [...html.matchAll(/<a href="\/projects\/trait\/(?!00_trait\/)[^"]+"[^>]*>/g)].map((m) => m[0]);
+        expect(links.length).toBeGreaterThan(0);
+        expect(links.every((link) => /style="color:\s?inherit/.test(link))).toBe(true);
+    });
 });
 
 describe('BiographyLayout.astro 可操控人物的数据栏目', () => {

@@ -17,8 +17,9 @@ const { mode } = Astro.props as Props;
 const getTraitInfo = (trait: string) => TRAIT_MAP[trait] ?? null;
 
 // 特质名样式：颜色与顶级发光由 trait-style 统一判定，与 Table_Traits.jsx、TraitChips.tsx 共用
+// 无配色时必须显式继承正文色：.wiki a 会盖掉文字颜色（global.css），否则普通特性会显示成链接色
 const presentation = (trait: string) => traitPresentation(trait, TRAIT_LEVELS);
-const traitStyle = (trait: string) => traitStyleAttr(presentation(trait));
+const traitStyle = (trait: string) => traitStyleAttr(presentation(trait)) ?? 'color: inherit';
 
 // 地域特性：TRAIT_MAP 中带 region（所属地区）的条目
 const isRegional = (trait: string) => !!TRAIT_MAP[trait]?.region;

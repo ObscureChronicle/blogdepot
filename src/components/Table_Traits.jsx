@@ -29,7 +29,8 @@ export default function FiveStringTable({ data = [], traitLevels = {} }) {
                     {tableData.map((value, index) => {
                         const presentation = traitPresentation(value, traitLevels);
                         // 地域特性按 trait-meta 的 region 判断，不依赖排在第几行
-                        const textStyle = traitStyleObject(presentation);
+                        // 无配色时必须显式继承正文色：.wiki a 会盖掉文字颜色（global.css），否则普通特性会显示成链接色
+                        const textStyle = traitStyleObject(presentation) ?? { color: 'inherit' };
 
                         return (
                             <tr key={index}>
